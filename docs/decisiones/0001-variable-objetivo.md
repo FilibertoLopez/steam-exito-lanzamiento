@@ -21,7 +21,7 @@ El proyecto busca qué factores conocidos antes del lanzamiento se asocian con e
 
 ## Decisión
 
-Objetivo principal: **proporción de reseñas positivas** (`y_pct_pos`), confirmada en la [sesión del 2026-11-25](../equipo/sesiones/2026-11-25-EDA-y-sprint-1.md). Como variantes se construyen el límite de Wilson, el percentil por cohorte y la etiqueta de cuartil superior de la cohorte (`y_bueno`) como objetivo de clasificación secundario (S1-10). `dif_cohorte` y los percentiles por cohorte solo se usan para análisis y objetivos secundarios (D-013).
+Objetivo principal: **proporción de reseñas positivas** (`y_pct_pos`), confirmada en la [sesión del 2026-11-25](../equipo/sesiones/2026-11-25-EDA-y-sprint-1.md). Como variantes se construyen el límite de Wilson, el percentil por cohorte y la etiqueta de cuartil superior de la cohorte (`y_bueno`) como objetivo de clasificación secundario (S1-10). `dif_cohorte` y los percentiles de la proporción de reseñas positivas por cohorte (`y_pct_cohorte`) solo se usan para análisis y objetivos secundarios (D-013); los predictores relativos a la cohorte, como `precio_pct_cohorte`, sí se permiten (regla anti-fuga 5.5).
 
 ## Consecuencias
 
