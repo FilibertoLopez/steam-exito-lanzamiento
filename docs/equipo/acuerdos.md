@@ -1,6 +1,6 @@
 ---
 titulo: Acuerdos del equipo
-actualizado: 2026-11-26
+actualizado: 2026-11-28
 ---
 
 # Acuerdos del equipo
@@ -69,7 +69,7 @@ Decisiones del equipo que condicionan el análisis. No tienen status: siguen vig
 | D-010 | 2026-11-25 | Las variables Pre\* (precio, categorías, idiomas: valor actual de la tienda) entran con reserva; se audita la deriva por año y se hace ablación con y sin Pre\* en el Sprint 2 | [2026-11-25](sesiones/2026-11-25-EDA-y-sprint-1.md) | [05 Ingeniería de variables](../05-ingenieria-variables.md) |
 | D-011 | 2026-11-25 | El historial de desarrollador y publisher solo cuenta juegos con ≥12 meses de antigüedad y ≥ umbral de reseñas, usa todos los desarrolladores del juego e incluye un indicador de «sin historial» | [2026-11-25](sesiones/2026-11-25-EDA-y-sprint-1.md) | [05 Ingeniería de variables](../05-ingenieria-variables.md) |
 | D-012 | 2026-11-25 | Se excluyen las variables POST como predictoras, incluyendo `metacritic_score`, `user_score` y `dlc_count`; `positive` y `negative` solo construyen el objetivo | [2026-11-25](sesiones/2026-11-25-EDA-y-sprint-1.md) | [05 Ingeniería de variables](../05-ingenieria-variables.md) |
-| D-013 | 2026-11-25 | `dif_cohorte` y los percentiles por cohorte solo se usan para análisis y objetivos secundarios; ni el año ni la antigüedad son variables | [2026-11-25](sesiones/2026-11-25-EDA-y-sprint-1.md) | [0001 Variable objetivo](../decisiones/0001-variable-objetivo.md) |
+| D-013 | 2026-11-25 | `dif_cohorte` y los percentiles de la proporción de reseñas positivas por cohorte (`y_pct_cohorte`) solo se usan para análisis y objetivos secundarios; ni el año ni la antigüedad son variables. Los predictores relativos a la cohorte, como `precio_pct_cohorte`, sí se permiten (regla anti-fuga 5.5). *Texto precisado el 2026-11-28 para reflejar la intención acordada en [sprint-1-tareas.md](sprint-1-tareas.md) (S1-02 pide `precio_pct_cohorte`); el sentido de la decisión no cambia.* | [2026-11-25](sesiones/2026-11-25-EDA-y-sprint-1.md) | [0001 Variable objetivo](../decisiones/0001-variable-objetivo.md) |
 | D-014 | 2026-11-25 | Umbral mínimo de reseñas: 50 por defecto (`config.UMBRAL_RESENAS`) para que nadie quede bloqueado; el valor final sale del análisis de sensibilidad (S1-12) | [2026-11-25](sesiones/2026-11-25-EDA-y-sprint-1.md) | [0002 Mínimo de reseñas](../decisiones/0002-minimo-de-resenas.md) |
 | D-015 | 2026-11-25 | Una sola semilla aleatoria para todo el equipo (`config.SEMILLA`), para que los resultados sean reproducibles | [2026-11-25](sesiones/2026-11-25-EDA-y-sprint-1.md) | [Reglas de integración](reglas-de-integracion.md) |
 | D-016 | 2026-11-25 | Python es el lenguaje del proyecto; R solo si alguien lo necesita para su trabajo individual (carpeta `R/`) | [2026-11-25](sesiones/2026-11-25-EDA-y-sprint-1.md) | — |
