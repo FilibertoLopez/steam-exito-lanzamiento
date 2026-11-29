@@ -92,8 +92,49 @@ def filtrarMuestra(df: pd.DataFrame, umbral: int = config.UMBRAL_RESENAS,
 
 def sensibilidadMuestra(df: pd.DataFrame, umbrales=config.UMBRALES_SENSIBILIDAD,
                         aniosMin=(None, config.ANIO_MIN_SENSIBILIDAD)) -> pd.DataFrame:
-    """Tabla (A-003): para cada combinación umbral x año mínimo, # de juegos, media y desviación
-    de ``y_pct_pos`` y % de la base. No es un bloque ni un paso: devuelve una tabla para el
-    reporte y se guarda en ``reports/metrics/``. Issue: S1-12.
+    """Resume la sensibilidad de la muestra a umbral de reseñas y año mínimo (A-003).
+
+    Devuelve una fila por combinación, ordenada por umbral y luego por año mínimo (``"todo"``
+    antes de los años), con las columnas ``umbral``, ``anio_min``, ``n_juegos``,
+    ``pct_pos_media``, ``pct_pos_desv`` y ``pct_universo``. La media y la desviación muestral
+    (ddof=1) se calculan sobre ``y_pct_pos`` de los juegos que devuelve ``filtrarMuestra``.
+    ``pct_universo`` es el porcentaje de esos juegos respecto del universo de entrada con año de
+    lanzamiento válido menor o igual a ``config.ANIO_MAX``, sin importar su número de reseñas.
+    Una combinación vacía tiene cero juegos y NaN en media y desviación. La función no modifica
+    la entrada ni registra pasos en la bitácora.
     """
-    raise NotImplementedError("Pendiente: Alejandra (S1-12)")
+    fechas = pd.to_datetime(df["release_date"], errors="coerce")
+    universo = int((fechas.dt.year <= config.ANIO_MAX).sum())
+    filas = []
+
+    for umbral in sorted(umbrales):
+        for anioMin in sorted(aniosMin, key=lambda anio: (anio is not None, anio)):
+            # functools.wraps conserva la función original y evita registrar cada combinación.
+            seleccion = filtrarMuestra.__wrapped__(
+                df,
+                umbral=umbral,
+                anioMax=config.ANIO_MAX,
+                anioMin=anioMin,
+            )
+            pctPos = pd.to_numeric(seleccion["y_pct_pos"], errors="coerce")
+            nJuegos = len(seleccion)
+            filas.append({
+                "umbral": umbral,
+                "anio_min": "todo" if anioMin is None else anioMin,
+                "n_juegos": nJuegos,
+                "pct_pos_media": pctPos.mean(),
+                "pct_pos_desv": pctPos.std(),
+                "pct_universo": nJuegos / universo * 100 if universo else np.nan,
+            })
+
+    return pd.DataFrame(
+        filas,
+        columns=[
+            "umbral",
+            "anio_min",
+            "n_juegos",
+            "pct_pos_media",
+            "pct_pos_desv",
+            "pct_universo",
+        ],
+    )
