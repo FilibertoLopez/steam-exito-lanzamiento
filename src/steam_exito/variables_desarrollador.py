@@ -22,9 +22,10 @@ def variablesDesarrollador(df: pd.DataFrame, mesesMinimos: int = config.MESES_AN
 
     - ``dev_n_previos``: juegos del desarrollador lanzados antes de la fecha (máximo entre sus
       desarrolladores); los del mismo día no cuentan entre sí.
-    - ``dev_n_previos_maduros``: de esos, los lanzados con >= ``mesesMinimos`` de anticipación.
-    - ``dev_pct_pos_previo``: promedio de la proporción positiva de los previos maduros con
-      >= ``umbralResenas`` reseñas; NaN si no hay.
+    - ``dev_n_previos_maduros``: juegos anteriores **únicos por app_id**, lanzados con
+      >= ``mesesMinimos`` de anticipación y >= ``umbralResenas`` reseñas.
+    - ``dev_pct_pos_previo``: promedio simple de la recepción positiva de esos juegos
+      elegibles únicos, sin contar dos veces colaboraciones; NaN si no hay.
     - ``dev_sin_historial``: indicador (cold start, sin previos maduros con calificación).
     - ``dev_n_juegos_total``: NO se permite (usa el futuro).
     Debe incluir una prueba que verifique que cambiar el pct_pos de un juego futuro no altera la
@@ -71,36 +72,56 @@ def variablesDesarrollador(df: pd.DataFrame, mesesMinimos: int = config.MESES_AN
                               & entidades["pct_pos"].notna())
     entidades["valor"] = entidades["pct_pos"].where(entidades["elegible"], 0.0)
 
-    # Las entidades con un único lanzamiento no pueden aportar antecedentes.
+    # Cada desarrollador aporta: (a) su historial individual para el máximo y
+    # (b) parejas (juego actual, antecedente elegible). Estas últimas se deduplican
+    # por (app_id actual, app_id anterior) antes de contar y promediar.
+    # Así una colaboración entre desarrolladores no da doble peso al mismo juego.
     repetidos = entidades[entidades.groupby("desarrollador")["app_id"].transform("size") > 1]
-    parciales = []
+    previos_individuales = []
+    parejas_elegibles = []
     for _, grupo in repetidos.groupby("desarrollador", sort=False):
         fechas = grupo["fecha"].to_numpy(dtype="datetime64[ns]")
         limites = grupo["fecha_limite"].to_numpy(dtype="datetime64[ns]")
-        elegibles = grupo["elegible"].to_numpy(dtype=np.int64)
-        valores = grupo["valor"].to_numpy(dtype=float)
-        acumulado_n = np.r_[0, np.cumsum(elegibles)]
-        acumulado_pct = np.r_[0.0, np.cumsum(valores)]
+        apps = grupo["app_id"].to_numpy()
         anterior = np.searchsorted(fechas, fechas, side="left")
-        # Con 0 meses seguimos excluyendo el mismo día.
-        lado = "right" if mesesMinimos > 0 else "left"
-        maduro = np.searchsorted(fechas, limites, side=lado)
-        parciales.append(pd.DataFrame({
-            "app_id": grupo["app_id"].to_numpy(),
-            "n_prev": anterior,
-            "n_cal": acumulado_n[maduro],
-            "suma": acumulado_pct[maduro],
+        previos_individuales.append(pd.DataFrame({
+            "app_id": apps, "n_prev": anterior,
         }))
 
-    if parciales:
-        historial = (pd.concat(parciales, ignore_index=True)
-                     .groupby("app_id", sort=False)
-                     .agg(n_prev=("n_prev", "max"),
-                          n_cal=("n_cal", "sum"), suma=("suma", "sum")))
-        salida["dev_n_previos"] = historial["n_prev"].reindex(salida.index).fillna(0).astype("int64")
-        salida["dev_n_previos_maduros"] = historial["n_cal"].reindex(salida.index).fillna(0).astype("int64")
-        salida["dev_pct_pos_previo"] = ((historial["suma"] / historial["n_cal"])
-                                       .where(historial["n_cal"] > 0).reindex(salida.index))
+        # Posiciones de los lanzamientos que sí tienen reseñas suficientes.
+        pos_elegibles = np.flatnonzero(grupo["elegible"].to_numpy(dtype=bool))
+        if not len(pos_elegibles):
+            continue
+        fechas_elegibles = fechas[pos_elegibles]
+        # 'left' para 0 meses impide incluir un juego del mismo día.
+        lado = "right" if mesesMinimos > 0 else "left"
+        cantidades = np.searchsorted(fechas_elegibles, limites, side=lado)
+        total = int(cantidades.sum())
+        if not total:
+            continue
+        # Crear pares vectorizados evitando un apply por juego o un producto cruzado.
+        offsets = np.repeat(np.cumsum(cantidades) - cantidades, cantidades)
+        indice_previo = np.arange(total) - offsets
+        parejas_elegibles.append(pd.DataFrame({
+            "app_id": np.repeat(apps, cantidades),
+            "app_id_previo": apps[pos_elegibles][indice_previo],
+            "pct_pos_previo": grupo["pct_pos"].to_numpy()[pos_elegibles][indice_previo],
+        }))
+
+    if previos_individuales:
+        experiencia = (pd.concat(previos_individuales, ignore_index=True)
+                      .groupby("app_id", sort=False)["n_prev"].max())
+        salida["dev_n_previos"] = experiencia.reindex(salida.index).fillna(0).astype("int64")
+
+    if parejas_elegibles:
+        antecedentes = (pd.concat(parejas_elegibles, ignore_index=True)
+                        .drop_duplicates(["app_id", "app_id_previo"]))
+        resumen = antecedentes.groupby("app_id", sort=False).agg(
+            n_cal=("app_id_previo", "size"),
+            promedio=("pct_pos_previo", "mean"),
+        )
+        salida["dev_n_previos_maduros"] = resumen["n_cal"].reindex(salida.index).fillna(0).astype("int64")
+        salida["dev_pct_pos_previo"] = resumen["promedio"].reindex(salida.index)
         salida["dev_sin_historial"] = salida["dev_n_previos_maduros"].eq(0)
     return salida
 

@@ -63,3 +63,33 @@ def test_no_modifica_entrada_y_respeta_faltantes():
     salida = variablesDesarrollador(df)
     pd.testing.assert_frame_equal(df, original)
     assert bool(salida.loc[1, "dev_sin_historial"])
+
+
+def test_colaboraciones_no_duplican_antecedentes():
+    """Un juego de A y B aparece una sola vez en el historial del siguiente."""
+    datos = pd.DataFrame([
+        (10, "2019-01-01", '["A"]', 80, 20),
+        (11, "2019-03-01", '["A", "B"]', 90, 10),
+        (12, "2019-05-01", '["B"]', 70, 30),
+        (13, "2021-01-01", '["A", "B"]', 50, 50),
+    ], columns=["app_id", "release_date", "developers", "positive", "negative"])
+    resultado = variablesDesarrollador(datos, mesesMinimos=12, umbralResenas=50)
+    # A tiene dos antecedentes y B tiene dos: el máximo individual es 2.
+    assert resultado.loc[13, "dev_n_previos"] == 2
+    # Los tres juegos anteriores son distintos: el 11 no debe contarse dos veces.
+    assert resultado.loc[13, "dev_n_previos_maduros"] == 3
+    assert resultado.loc[13, "dev_pct_pos_previo"] == pytest.approx(.8)
+    assert not bool(resultado.loc[13, "dev_sin_historial"])
+
+
+def test_deduplicacion_despues_de_los_filtros():
+    """Los antecedentes compartidos inmaduros o sin reseñas no aportan."""
+    datos = pd.DataFrame([
+        (20, "2018-01-01", '["A", "B"]', 60, 40),
+        (21, "2019-06-01", '["A", "B"]', 90, 10),  # 6 meses, inmaduro
+        (22, "2018-03-01", '["B"]', 1, 0),         # solo una reseña
+        (23, "2020-01-01", '["A", "B"]', 50, 50),
+    ], columns=["app_id", "release_date", "developers", "positive", "negative"])
+    resultado = variablesDesarrollador(datos, mesesMinimos=12, umbralResenas=50)
+    assert resultado.loc[23, "dev_n_previos_maduros"] == 1
+    assert resultado.loc[23, "dev_pct_pos_previo"] == pytest.approx(.6)
