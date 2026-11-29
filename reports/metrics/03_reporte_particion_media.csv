@@ -1,0 +1,4 @@
+conjunto,n_juegos,fecha_min,fecha_max,media_pct_pos
+train,20333,1997-06-30,2021-10-27,0.7642
+valid,4356,2021-10-28,2023-07-28,0.8143
+test,4354,2023-07-29,2024-12-31,0.8313
