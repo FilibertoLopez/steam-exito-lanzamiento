@@ -128,7 +128,7 @@ La Tabla 7.2 muestra dos regularidades. Al subir el umbral, la media de la propo
 
 ![Figura 7.4. Sensibilidad de la muestra](../reports/figures/03_sensibilidad_muestra.png)
 
-*Figura 7.4. Sensibilidad del tamaño de la muestra y de la dispersión del objetivo al umbral de reseñas y al periodo. **[PENDIENTE: verificar el nombre del archivo que genera el script de S1-12 y regenerarlo con S1-04 antes de entregar la versión final.]***
+*Figura 7.4. Sensibilidad del tamaño de la muestra y de la dispersión del objetivo al umbral de reseñas y al periodo. **[PENDIENTE: regenerarlo con S1-04 antes de entregar la versión final.]***
 
 **[PENDIENTE: decisión final de las decisiones 0002 y 0004 en la sesión del 30-nov, con base en la Tabla 7.2. Redactar aquí qué se decidió y por qué.]**
 
@@ -243,6 +243,6 @@ La Tabla 7.4 muestra el efecto de la deriva: la media de la proporción es 0.067
 | 4 | Completar el número de columnas por bloque y validar las filas de la Tabla 7.3 | S1-02 a S1-09 y notebook 04 | §7.5 |
 | 5 | Decidir y redactar el escalamiento | Reunión del 30-nov y Sprint 2 | §7.5.3 |
 | 6 | Redactar la decisión final de 0002 y 0004 | Reunión del 30-nov | §7.4 |
-| 7 | Correr `scripts/generar_figuras_reporte.py` y subir los PNG (y volver a correrlo tras S1-04) | S1-04 integrada | §7.1 a §7.7 |
+| 7 | Volver a correr `scripts/generar_figuras_reporte.py` tras S1-04 y subir los PNG | S1-04 integrada | §7.1 a §7.7 |
 | 8 | §7.8 | S1-14 | §7.8 |
 | 9 | Verificar el formato de las referencias | Lineamientos del curso | Referencias |
