@@ -1,5 +1,8 @@
-"""Pruebas de construirObjetivo (S1-10). Los valores esperados se calcularon a mano sobre
-tests/datos_mini.py; la tabla de referencia está en el docstring de cada prueba."""
+"""Pruebas de construirObjetivo (S1-10) y filtrarMuestra (S1-11).
+
+Los valores esperados se calcularon a mano sobre tests/datos_mini.py; la tabla de referencia está
+en el docstring de cada prueba.
+"""
 import numpy as np
 import pandas as pd
 import pytest
@@ -143,17 +146,22 @@ def test_filtrar_umbral_exacto_limites_anio_y_fecha_nula():
     assert salida["app_id"].tolist() == [2, 3, 8]
 
 
-def test_filtrar_anio_minimo_incluido():
-    df = _dfMuestra()
-    salida = filtrarMuestra(df, umbral=50, anioMax=2024, anioMin=2019)
-    assert 2 in salida["app_id"].values
-    assert 1 not in salida["app_id"].values
-
-
 def test_filtrar_anio_minimo_none_sin_limite_inferior():
     df = _dfMuestra()
     salida = filtrarMuestra(df, umbral=50, anioMax=2024, anioMin=None)
     assert 1 in salida["app_id"].values
+
+
+def test_filtrar_valores_por_defecto():
+    df = _dfMuestra()
+    salidaPorDefecto = filtrarMuestra(df)
+    salidaExplicita = filtrarMuestra(
+        df,
+        umbral=config.UMBRAL_RESENAS,
+        anioMax=config.ANIO_MAX,
+        anioMin=config.ANIO_MIN,
+    )
+    pd.testing.assert_frame_equal(salidaPorDefecto, salidaExplicita)
 
 
 def test_filtrar_resenas_exactas_y_umbral_personalizado():
