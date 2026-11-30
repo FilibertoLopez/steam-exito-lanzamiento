@@ -39,7 +39,7 @@ Varias de estas señales no están en los datos públicos de la tienda: seguidor
 
 ### 3.3 Relevancia
 
-Steam no publica cifras de ventas. La industria las aproxima con el número de reseñas multiplicado por un factor, de unas 30 a 60 ventas por reseña para juegos posteriores a 2020 ([Trapster](https://www.trapster.gg/blog/how-much-do-indie-games-make)). La proporción de reseñas positivas, en cambio, se publica para cada juego y es la medida de recepción que ven los compradores en la ficha de la tienda.
+Steam no publica cifras de ventas. La industria las aproxima con el número de reseñas multiplicado por un factor, que para los juegos lanzados en 2020 tiene una mediana de 38 ventas por reseña, con la mayoría entre 20 y 60 ([Trapster](https://www.trapster.gg/blog/how-much-do-indie-games-make)). La proporción de reseñas positivas, en cambio, se publica para cada juego y es la medida de recepción que ven los compradores en la ficha de la tienda.
 
 Para un inversionista o un estudio, saber qué decisiones de producto acompañan a una buena recepción, comparada con la de los juegos del mismo año, sirve para tres cosas: evaluar un proyecto antes de financiarlo, priorizar funciones durante el desarrollo y fijar expectativas realistas para el lanzamiento.
 
