@@ -188,9 +188,9 @@ Etiquetas: tipo: tarea, resp: Diana, status: pendiente
 
 | Tarea | Responsable | Rama | PR | Revisor | Status |
 |---|---|---|---|---|---|
-| S1-01 | Filiberto | `filiberto/s1-01-limpieza-basica` | [#25](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/25) | Alejandra | En curso (PR en revisión) |
-| S1-02 | Filiberto | `filiberto/s1-02-precio-fecha` | [#27](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/27) | Alejandra | En curso (PR en revisión; depende de #25) |
-| S1-03 | Filiberto | | | Alejandra | Pendiente |
+| S1-01 | Filiberto | `filiberto/s1-01-limpieza-basica` | [#25](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/25) | Alejandra | Cumplido |
+| S1-02 | Filiberto | `filiberto/s1-02-precio-fecha` | [#37](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/37) | Alejandra | Cumplido |
+| S1-03 | Filiberto | `filiberto/s1-03-ficha` | [#38](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/38) | Alejandra | En curso (PR en revisión) |
 | S1-04 | Luis | | | Filiberto | Pendiente |
 | S1-05 | Luis | | | Filiberto | Pendiente |
 | S1-06 | Luis | | | Filiberto | Pendiente |

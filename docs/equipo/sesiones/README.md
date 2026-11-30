@@ -11,6 +11,7 @@ Una fila por sesión de Zoom (F = Filiberto, D = Diana, A = Alejandra, L = Luis)
 
 - **Fecha:** 2026-11-30 (lunes), 21:05 (hora de Ciudad de México), después de la clase de Filiberto
 - **Lugar:** Zoom (Filiberto envía la invitación, A-019)
+- **Agenda:** [2026-11-30 Cierre del Sprint 1 y plan del Sprint 2](2026-11-30-cierre-sprint-1.md)
 - **Temas previstos:** cierre del Sprint 1, revisión del pipeline integrado de punta a punta, arranque y plan del Sprint 2 (A-014) y la pregunta sobre duplicados de contenido (ver la tabla siguiente). Ver [notas del 2026-11-25](2026-11-25-EDA-y-sprint-1.md#próxima-sesión).
 - **Antes de la sesión:** funciones del Sprint 1 con pruebas y PR abiertos a más tardar el domingo 29 (A-017) y revisión cruzada hecha (A-018).
 - **Acuerdos a revisar:** A-003, A-004, A-007 a A-010 y A-012 a A-019 ([acuerdos](../acuerdos.md#acuerdos-abiertos)).
