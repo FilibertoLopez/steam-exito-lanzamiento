@@ -29,7 +29,7 @@ def _aBool(serie: pd.Series) -> pd.Series:
 def variablesFicha(df: pd.DataFrame) -> pd.DataFrame:
     """Columnas esperadas (índice app_id):
 
-    - ``ficha_mac``, ``ficha_linux`` (booleanos; NaN -> False) y ``ficha_n_plataformas`` (1 a 3,
+    - ``ficha_mac``, ``ficha_linux`` (booleanos; NaN -> False) y ``ficha_n_plataformas`` (0 a 3,
       contando Windows). ``windows`` casi no varía y no se devuelve por separado.
     - ``ficha_logros_log``: log1p(achievements) y ``ficha_tiene_logros``.
     - ``ficha_tiene_sitio``, ``ficha_tiene_soporte_url``, ``ficha_tiene_correo_soporte``,
@@ -40,7 +40,9 @@ def variablesFicha(df: pd.DataFrame) -> pd.DataFrame:
     - ``ficha_n_plataformas`` suma Windows, Mac y Linux con los nulos como False. Puede valer 0 en
       los pocos juegos que no marcan ninguna plataforma; no se recorta para no ocultar el dato.
     - ``achievements`` nulo se trata como «sin logros» (0), igual que en el EDA §5
-      (``achievements.fillna(0) > 0``): la tienda omite el campo cuando el juego no define logros.
+      (``achievements.fillna(0) > 0``). Con los datos congelados, los nulos se comportan como los
+      ceros: solo el 0.6 % de los 26,937 juegos con nulo y de los 43,540 con 0 tiene la categoría
+      «Steam Achievements», contra el 88.7 % de los juegos con logros.
     - Los indicadores ``has_*`` nulos se tratan como False (no hay sitio, soporte o aviso).
     """
     mac = _aBool(df["mac"])
