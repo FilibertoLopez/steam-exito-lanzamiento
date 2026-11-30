@@ -3,7 +3,7 @@ titulo: Planteamiento del problema (§3 y §4 del reporte)
 estado: borrador (S1-R1)
 datos: versión congelada del 2026-11-24 (151,023 filas)
 notebook: 
-actualizado: 2026-11-29
+actualizado: 2026-11-30
 acuerdos: [A-008, A-012, A-014, D-002, D-003, D-004, D-005, D-006, D-007, D-008, D-009, D-010, D-011, D-012, D-013, D-014, D-020, D-021, D-022]
 ---
 
@@ -15,6 +15,7 @@ acuerdos: [A-008, A-012, A-014, D-002, D-003, D-004, D-005, D-006, D-007, D-008,
 > - Las hipótesis H1 a H6 conservan su texto original; solo se agregan la evidencia del EDA y el estado (§4.6).
 > - Las referencias salen de la revisión de literatura del 2026-11-21. Falta pasarlas a `references/referencias.bib` y darles el formato que se acuerde en A-013.
 > - **[PENDIENTE]**: periodo de la muestra (0004) y umbral final (0002), que se deciden el 2026-11-30 con la sensibilidad de S1-12.
+> - **[PENDIENTE]**: revisar la Tabla 4.1 cuando se regenere la partición con S1-04 integrado (S1-13); el conjunto de entrenamiento puede pasar de 20,098 a 20,099 juegos.
 
 ---
 
@@ -22,7 +23,7 @@ acuerdos: [A-008, A-012, A-014, D-002, D-003, D-004, D-005, D-006, D-007, D-008,
 
 ### 3.1 Un mercado cada vez más saturado
 
-Steam, la tienda de Valve, es uno de los principales canales de distribución digital de videojuegos para PC. Cada año se publican en ella más títulos: en el conjunto de datos del proyecto, la cohorte de 2015 tiene 2,461 lanzamientos y la de 2024 tiene 19,748 ([EDA §3](03-analisis-exploratorio.md)). La atención de los jugadores no crece al mismo ritmo, así que se reparte entre más juegos. En 2015, el 77 % de los lanzamientos llegó a 50 reseñas; en 2024, solo el 16 %. A esto se suma la competencia del catálogo existente: el 64 % del tiempo de juego se dedica a títulos con más de un año en el mercado (McKinsey & Company: [Sehdev et al., 2026](https://www.mckinsey.com/industries/technology-media-and-telecommunications/our-insights/gamings-next-growth-era-unlocking-the-value-of-attention)).
+Steam, la tienda de Valve, es uno de los principales canales de distribución digital de videojuegos para PC. Cada año se publican en ella más títulos: en el conjunto de datos del proyecto, la cohorte de 2015 tiene 2,461 lanzamientos y la de 2024 tiene 19,748 ([EDA §3](03-analisis-exploratorio.md)). La atención de los jugadores no crece al mismo ritmo, así que se reparte entre más juegos. En 2015, el 77 % de los lanzamientos llegó a 50 reseñas; en 2024, solo el 16 %. A esto se suma la competencia del catálogo existente: según una encuesta de 2024 a 3,000 jugadores de Estados Unidos, el 64 % del tiempo de juego se dedica a títulos con más de un año en el mercado (McKinsey & Company: [Sehdev et al., 2026](https://www.mckinsey.com/industries/technology-media-and-telecommunications/our-insights/gamings-next-growth-era-unlocking-the-value-of-attention)).
 
 Quien financia o desarrolla un juego tiene que tomar varias decisiones **antes del lanzamiento**: cuánto cobrar, qué géneros y funciones incluir, a cuántos idiomas traducir y en qué sistemas operativos publicar. En ese momento no existe ninguna de las señales que después se usan para juzgar el resultado, como las reseñas, los propietarios estimados, los jugadores simultáneos o la calificación de Metacritic.
 
@@ -30,16 +31,16 @@ Quien financia o desarrolla un juego tiene que tomar varias decisiones **antes d
 
 La literatura académica y de la industria asocia el éxito comercial de un juego con cuatro grupos de factores. Casi todos los hallazgos son asociaciones, no efectos causales.
 
-- **Calidad percibida.** Es el factor que más se repite. En un estudio de 1,480 juegos, las reseñas de críticos influyeron en las ventas más que el boca a boca ([Cox y Kaimann, 2014](http://groups.uni-paderborn.de/wp-wiwi/RePEc/pdf/dispap/DP10.pdf)). En Steam, los juegos que superaron las expectativas tuvieron una mediana de 91 % de reseñas positivas en su primera semana, contra 67 % de los de bajo desempeño (GameDiscoverCo vía GameDev Reports: [Byshonkov, 2025](https://gamedevreports.substack.com/p/gamediscoverco-the-state-of-steam)).
+- **Calidad percibida.** Es el factor que más se repite. En un estudio de 1,480 juegos, las reseñas de críticos influyeron en las ventas más que el boca a boca ([Cox y Kaimann, 2014](http://groups.uni-paderborn.de/wp-wiwi/RePEc/pdf/dispap/DP10.pdf)). En Steam, entre los juegos de 2024–2025, los que convirtieron sus listas de deseos (*wishlists*) en ventas por encima de lo esperado tuvieron una mediana de 91 % de reseñas positivas en su primera semana, contra 67 % de los que quedaron por debajo (GameDiscoverCo vía GameDev Reports: [Byshonkov, 2025](https://gamedevreports.substack.com/p/gamediscoverco-the-state-of-steam)).
 - **Marca y reputación.** Ser secuela o franquicia, tener un editor grande y salir en una plataforma popular se asocian con más ventas ([Cox, 2014](https://onlinelibrary.wiley.com/doi/10.1002/mde.2608); [Marchand y Weber, 2025](https://journals.sagepub.com/doi/full/10.1177/10949968241274693)).
 - **Demanda previa al lanzamiento.** Los seguidores en Steam fueron el predictor más fuerte de los ingresos estimados en un estudio que cruzó datos de Steam, Twitch y Metacritic ([Ma, 2025](https://onlinelibrary.wiley.com/doi/10.1155/ijcg/5776632)), y las búsquedas previas en Google mejoran el pronóstico de ventas ([Schaer, Kourentzes y Fildes, 2026](https://ideas.repec.org/a/eee/ejores/v333y2026i1p88-100.html)).
-- **Diseño y modelo de negocio.** En Steam, Early Access, los logros y los géneros de acción y simulación se asocian con más ingresos estimados; *free-to-play* e *indie*, con menos ([Ma, 2025](https://onlinelibrary.wiley.com/doi/10.1155/ijcg/5776632)). Las reseñas durante Early Access son en promedio más positivas, aunque menos jugadores las escriben ([Lin, Bezemer y Hassan, 2018](https://link.springer.com/article/10.1007/s10664-017-9531-3)).
+- **Diseño y modelo de negocio.** En Steam, Early Access, los logros y los géneros de acción y simulación se asocian con más ingresos estimados; *free-to-play* e *indie*, con menos ([Ma, 2025](https://onlinelibrary.wiley.com/doi/10.1155/ijcg/5776632)). Las reseñas durante Early Access son en promedio más positivas, aunque menos jugadores las escriben ([Lin, Bezemer y Hassan, 2018](https://link.springer.com/article/10.1007/s10664-017-9531-3)). Ma mide ingresos y este proyecto mide recepción, que no siempre van juntos: en nuestros datos, los juegos en Early Access quedan 0.068 por debajo de la proporción positiva de su cohorte ([EDA §5](03-analisis-exploratorio.md)).
 
 Varias de estas señales no están en los datos públicos de la tienda: seguidores, listas de deseos (*wishlists*), búsquedas y presupuesto de marketing. El proyecto se concentra en lo que sí está disponible para cualquier juego: precio, géneros, categorías de Steam, idiomas, sistemas operativos, fecha de lanzamiento e historial del desarrollador.
 
 ### 3.3 Relevancia
 
-Steam no publica cifras de ventas. La industria las aproxima con el número de reseñas multiplicado por un factor, que para los juegos lanzados en 2020 tiene una mediana de 38 ventas por reseña, con la mayoría entre 20 y 60 ([Trapster Team, 2026](https://www.trapster.gg/blog/how-much-do-indie-games-make)). La proporción de reseñas positivas, en cambio, se publica para cada juego y es la medida de recepción que ven los compradores en la ficha de la tienda.
+Steam no publica cifras de ventas. La industria las aproxima con el número de reseñas multiplicado por un factor, que para los juegos lanzados en 2020 tiene una mediana de 38 ventas por reseña, con la mayoría entre 20 y 60, según datos de ventas que enviaron 237 desarrolladores (GameDiscoverCo: [Carless, 2020](https://newsletter.gamediscover.co/p/how-that-game-sold-on-steam-using)). La proporción de reseñas positivas, en cambio, se publica para cada juego y es la medida de recepción que ven los compradores en la ficha de la tienda.
 
 Para un inversionista o un estudio, saber qué decisiones de producto acompañan a una buena recepción, comparada con la de los juegos del mismo año, sirve para tres cosas: evaluar un proyecto antes de financiarlo, priorizar funciones durante el desarrollo y fijar expectativas realistas para el lanzamiento.
 
@@ -47,7 +48,7 @@ Para un inversionista o un estudio, saber qué decisiones de producto acompañan
 
 - **Sesgo de antigüedad.** El número de reseñas crece con el tiempo en la tienda. El 98.7 % de los juegos con menos de un año en ella no tiene reseñas, y la mediana sube a 351 en los juegos con 12 años ([antigüedad vs. reseñas](../reports/metrics/antiguedadVsResenas_resumen.csv)). Comparar volúmenes de reseñas entre años mezcla éxito con exposición; por eso el objetivo es una proporción y no un conteo ([0001](decisiones/0001-variable-objetivo.md)).
 - **La recepción cambia según el año de lanzamiento.** La media de la proporción de reseñas positivas sube de 0.713 en 2014 a 0.834 en 2024 ([EDA §4](03-analisis-exploratorio.md)). Un modelo evaluado con juegos de todas las épocas mezclados sobreestimaría su desempeño.
-- **Fuga de información.** Once columnas se generan después del lanzamiento: reseñas, propietarios estimados, tiempos de juego, jugadores simultáneos y Metacritic, entre otras. Las etiquetas de usuarios y las *Steam Trading Cards* también dependen del éxito. Ninguna puede usarse como predictor, como tampoco `dlc_count`, `metacritic_score` ni `user_score`; `positive` y `negative` solo construyen el objetivo (D-012).
+- **Fuga de información.** Once columnas se generan después del lanzamiento: reseñas, propietarios estimados, tiempos de juego, jugadores simultáneos y Metacritic, entre otras. Las etiquetas de usuarios y las *Steam Trading Cards* también dependen del éxito. Ninguna puede usarse como predictor, y tampoco `dlc_count`, que guarda el número actual de DLC y no el del lanzamiento; `positive` y `negative` solo construyen el objetivo (D-012).
 - **Datos que no son estáticos.** El precio, los idiomas y las categorías son los de la tienda el día de la descarga, no necesariamente los del lanzamiento. Estas variables se marcan como Pre\* (D-010).
 - **Alta cardinalidad.** Hay 94,211 desarrolladores y 79,912 distribuidores, casi todos con un solo juego, así que el nombre no sirve como variable directa ([EDA §6](03-analisis-exploratorio.md)).
 
@@ -102,8 +103,12 @@ La distribución de `y_pct_pos` en la muestra es asimétrica a la izquierda (med
 
 - **Unidad de análisis:** un juego publicado en Steam. Se excluye el software que no es juego, como *Animation & Modeling* o *Design & Illustration*.
 - **Periodo:** por defecto, juegos lanzados hasta 2024 y sin límite inferior, con sensibilidad desde 2019 (D-022). La propuesta es excluir 2025 y 2026 porque aún no acumulan reseñas suficientes (D-002, todavía abierta); con eso no hace falta una regla de antigüedad mínima (D-021). **[PENDIENTE: decisión 0004.]**
-- **Muestra de modelado:** 28,708 juegos (al menos 50 reseñas, hasta 2024) de un universo limpio de 95,904 juegos hasta 2024 ([EDA §2](03-analisis-exploratorio.md)).
-- **Predictores:** solo atributos conocidos antes del lanzamiento: precio, géneros, etiquetas de marketing (Indie, Early Access, Free to Play) tratadas aparte de los géneros, categorías de Steam, idiomas, sistemas operativos, mes y día de la semana del lanzamiento, e historial del desarrollador y del publisher (nunca su nombre, D-006) calculado solo con juegos previos que llevan al menos 12 meses en la tienda y alcanzan el umbral de reseñas, con un indicador para los juegos sin historial (D-011). Ni el año ni la antigüedad son predictores, aunque sí se permiten predictores relativos a la cohorte, como el percentil del precio (D-013). Los textos de descripciones y reseñas no se usan (D-007).
+- **Muestra de modelado:** 28,708 juegos (al menos 50 reseñas, hasta 2024) de un universo limpio de 95,904 juegos hasta 2024 ([EDA §2](03-analisis-exploratorio.md)). La cifra se confirmó con el filtro de no-juegos de S1-04 ya integrado (#30).
+- **Predictores:** solo atributos conocidos antes del lanzamiento.
+    - De la ficha: precio, géneros, etiquetas de marketing (Indie, Early Access, Free to Play) tratadas aparte de los géneros, categorías de Steam, idiomas y sistemas operativos.
+    - De la fecha: mes y día de la semana del lanzamiento. Ni el año ni la antigüedad son predictores, aunque sí se permiten predictores relativos a la cohorte, como el percentil del precio (D-013).
+    - Del historial: desempeño previo del desarrollador y del publisher, nunca su nombre (D-006). Se calcula solo con juegos previos que llevan al menos 12 meses en la tienda y alcanzan el umbral de reseñas, con un indicador para los juegos sin historial (D-011).
+    - Los textos de descripciones y reseñas no se usan (D-007).
 - **Evaluación:** partición temporal 70/15/15 por fecha de lanzamiento (D-020), como muestra la Tabla 4.1.
 
 **Tabla 4.1.** Partición temporal de la muestra por defecto ([0003](decisiones/0003-particion-temporal.md)).
@@ -159,11 +164,11 @@ Las hipótesis se contrastan en el Sprint 2 con el modelo final, en el conjunto 
 ## Referencias
 
 - Byshonkov, D. (2025, 3 de noviembre). *GameDiscoverCo: The state of Steam wishlist conversions (2024–2025)*. GameDev Reports. https://gamedevreports.substack.com/p/gamediscoverco-the-state-of-steam
+- Carless, S. (2020, 3 de agosto). *How that game sold on Steam, using the "NB number"*. The GameDiscoverCo newsletter. https://newsletter.gamediscover.co/p/how-that-game-sold-on-steam-using
 - Cox, J. (2014). What makes a blockbuster video game? An empirical analysis of US sales data. *Managerial and Decision Economics*, *35*(3), 189–198. https://doi.org/10.1002/mde.2608
-- Cox, J. y Kaimann, D. (2014, agosto). *The signaling effect of critics: Do professionals outweigh word-of-mouth? Evidence from the video game industry* (Working Paper n.º 2015-01). Faculty of Business Administration and Economics, Paderborn University. http://groups.uni-paderborn.de/wp-wiwi/RePEc/pdf/dispap/DP10.pdf
+- Cox, J. y Kaimann, D. (2014, agosto). *The signaling effect of critics: Do professionals outweigh word-of-mouth? Evidence from the video game industry* (Working Papers Dissertations n.º 10; la portada lo numera como Working Paper n.º 2015-01). Faculty of Business Administration and Economics, Paderborn University. http://groups.uni-paderborn.de/wp-wiwi/RePEc/pdf/dispap/DP10.pdf
 - Lin, D., Bezemer, C.-P. y Hassan, A. E. (2018). An empirical study of early access games on the Steam platform. *Empirical Software Engineering*, *23*(2), 771–799. https://doi.org/10.1007/s10664-017-9531-3
 - Ma, J. (2025). Unveiling success drivers in gaming: A machine learning study across Steam, Twitch, and Metacritic. *International Journal of Computer Games Technology*, *2025*(1), artículo 5776632. https://doi.org/10.1155/ijcg/5776632
 - Marchand, A. y Weber, N. R. (2025). How star power drives video game success. *Journal of Interactive Marketing*, *60*(3), 237–249. https://doi.org/10.1177/10949968241274693 (publicado en línea el 30 de octubre de 2024)
 - Schaer, O., Kourentzes, N. y Fildes, R. (2026). Analogy-based life cycle forecasts with pre-release buzz. *European Journal of Operational Research*, *333*(1), 88–100. https://doi.org/10.1016/j.ejor.2025.12.003
 - Sehdev, A., Macdonald, C., Ahuja, K., Dixit, P., Otobe, I., Weaving, K. y McCann, S. (2026, 5 de marzo). *Gaming's next growth era: Unlocking the value of attention*. McKinsey & Company. https://www.mckinsey.com/industries/technology-media-and-telecommunications/our-insights/gamings-next-growth-era-unlocking-the-value-of-attention
-- Trapster Team. (2026, 17 de noviembre). *How much do indie games make on Steam? Gross to net math*. Trapster. https://www.trapster.gg/blog/how-much-do-indie-games-make
