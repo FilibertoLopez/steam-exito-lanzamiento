@@ -1,6 +1,6 @@
 ---
 titulo: Acuerdos del equipo
-actualizado: 2026-11-28
+actualizado: 2026-11-30
 ---
 
 # Acuerdos del equipo
@@ -36,7 +36,6 @@ Lista única de acuerdos tomados en las sesiones. Cada acuerdo tiene un responsa
 | A-016 | 2026-11-25 | Subir después de cada sesión el resumen de Zoom, la transcripción y el enlace a la grabación | Filiberto | 2026-11-26 | En curso | [2026-11-25](sesiones/2026-11-25-EDA-y-sprint-1.md) |  | En la sesión del 2026-11-25 Filiberto se comprometió a llenar el registro de sesiones y a actualizar acuerdos y decisiones después de cada sesión (antes se proponía a Luis). Del 2026-11-25 ya están el resumen, la transcripción y el enlace a la grabación. |
 | A-017 | 2026-11-25 | Terminar las funciones asignadas del Sprint 1 con al menos una prueba por función (`datos_mini`), `pytest` en verde y PR a `main` | Todos | 2026-11-29 | Pendiente | [2026-11-25](sesiones/2026-11-25-EDA-y-sprint-1.md) | #3 a #20 | Detalle por tarea en [sprint-1-tareas.md](sprint-1-tareas.md). Anotar aquí quién ya abrió su PR. |
 | A-018 | 2026-11-25 | Revisar el PR del compañero asignado (revisión cruzada) antes de la reunión del lunes 30 | Todos | 2026-11-30 | Pendiente | [2026-11-25](sesiones/2026-11-25-EDA-y-sprint-1.md) |  | Según la tabla de [reglas-de-integracion.md](reglas-de-integracion.md): Alejandra revisa a Filiberto, Diana a Alejandra, Luis a Diana y Filiberto a Luis. El resumen de Zoom lo invierte; confirmar el lunes 30. |
-| A-019 | 2026-11-25 | Enviar la invitación de Zoom para la reunión del lunes 30 de noviembre a las 21:05 | Filiberto | 2026-11-29 | Pendiente | [2026-11-25](sesiones/2026-11-25-EDA-y-sprint-1.md) |  | Filiberto tiene clase de 18:00 a 21:00. |
 
 ## Acuerdos cerrados
 
@@ -49,6 +48,7 @@ Mueve aquí los acuerdos *Cumplidos* o *Cancelados* para mantener corta la tabla
 | A-005 | 2026-11-22 | Definir una fecha de corte fija para la descarga de datos y usar esa versión en todo el proyecto | Todos | 2026-11-25 | Cumplido | [2026-11-22](sesiones/2026-11-22-exploracion-de-datos.md) |  | Se cumple con A-008: versión del 2026-11-24, registrada en `data/README.md` y `config.py`. Confirmar en la sesión. |
 | A-006 | 2026-11-22 | Acordar las variables del modelo a partir de las propuestas de cada integrante y repartir la limpieza de datos | Alejandra | 2026-11-25 | Cumplido | [2026-11-22](sesiones/2026-11-22-exploracion-de-datos.md) |  | Cerrado en la sesión del 2026-11-25: reparto aprobado según [sprint-1-tareas.md](sprint-1-tareas.md) e issues #3 a #20. |
 | A-011 | 2026-11-25 | Reparar `main`: restaurar `notebooks/02_eda.ipynb` desde el commit `96f8bec`, reemplazar `docs/03-analisis-exploratorio.md` por la versión reparada, ejecutar el notebook con el archivo congelado y subir figuras y tablas (`02_eda_*`) | Alejandra | 2026-11-25 | Cumplido | [2026-11-25](sesiones/2026-11-25-EDA-y-sprint-1.md) |  | Cumplido con el PR #22 (`alejandra/arreglar-merge-eda`, merge el 2026-11-25): EDA unificado, `docs/03` y figuras y tablas `02_eda_*` restaurados. |
+| A-019 | 2026-11-25 | Enviar la invitación de Zoom para la reunión del lunes 30 de noviembre a las 21:05 | Filiberto | 2026-11-30 | Cumplido | [2026-11-25](sesiones/2026-11-25-EDA-y-sprint-1.md) |  | Filiberto confirmó el 2026-11-30 que envió la invitación. Filiberto tiene clase de 18:00 a 21:00. |
 | A-020 | 2026-11-25 | Subir el dataset congelado del 24-nov a `data/raw/` | Alejandra | 2026-11-25 | Cumplido | [2026-11-25](sesiones/2026-11-25-EDA-y-sprint-1.md) |  | PR #23 (merge el 2026-11-25): 8 partes `steam_parte_*.parquet`; `.gitignore` actualizado. |
 
 ## Decisiones vigentes
