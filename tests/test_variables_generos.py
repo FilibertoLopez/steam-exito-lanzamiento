@@ -240,3 +240,22 @@ def test_variablesGenerosDatosMini():
 
     # Validar ausencia de valores nulos
     assert resultado.isna().sum().sum() == 0
+
+def test_generosConDtypeString():
+    """El parquet congelado guarda genres como texto de pandas (dtype string)."""
+
+    df = pd.DataFrame({
+        "app_id": [1, 2, 3],
+        "genres": pd.Series(
+            ['["Action", "Indie"]', '["Utilities"]', "[]"],
+            dtype="string"
+        ),
+    })
+
+    resultado = quitarNoJuegos(df)
+    assert set(resultado["app_id"]) == {1, 3}
+
+    variables = variablesGeneros(resultado)
+    assert variables.loc[1, "gen_Action"] == 1
+    assert variables.loc[1, "gen_mkt_Indie"] == 1
+    assert variables.loc[3, "gen_sin_dato"] == 1

@@ -34,7 +34,12 @@ def quitarNoJuegos(df: pd.DataFrame) -> pd.DataFrame:
     """
 
     # Normalizar los géneros de cada registro
-    generos = df["genres"].map(_normalizarGeneros)
+
+    generos = pd.Series(
+        [_normalizarGeneros(v) for v in df["genres"]],
+        index=df.index,
+        dtype=object
+    )
 
     # Obtener las clasificaciones definidas en config.py
     generosNoJuego = set(config.GENEROS_NO_JUEGO)
@@ -77,13 +82,19 @@ def variablesGeneros(df: pd.DataFrame) -> pd.DataFrame:
     - ``gen_<Genero>`` para cada uno de ``config.GENEROS_JUEGO`` (0/1).
     - ``gen_mkt_Indie``, ``gen_mkt_EarlyAccess``, ``gen_mkt_FreeToPlay`` (``config.ETIQUETAS_MARKETING``).
     - ``gen_aviso_maduro``: algún valor de ``config.AVISO_CONTENIDO``.
-    - ``gen_n_generos``: número de géneros de juego (sin marketing ni aviso).
+    - ``gen_n_generos``: número de géneros presentes entre los 9 definidos en
+      ``config.GENEROS_JUEGO`` (sin marketing ni aviso).
     - ``gen_sin_dato``: lista de géneros vacía.
     Issue: S1-04.
     """
 
     # Normalizar los géneros de cada registro
-    generos = df["genres"].map(_normalizarGeneros)
+
+    generos = pd.Series(
+        [_normalizarGeneros(v) for v in df["genres"]],
+        index=df.index,
+        dtype=object
+    )
 
     # Obtener las clasificaciones oficiales
     generosJuego = set(config.GENEROS_JUEGO)
@@ -92,9 +103,9 @@ def variablesGeneros(df: pd.DataFrame) -> pd.DataFrame:
     # Diccionario para almacenar las variables generadas
     columnas = {}
 
-    
+
     # Multi-hot de géneros de videojuegos
-    
+
 
     for genero in config.GENEROS_JUEGO:
 
@@ -105,9 +116,9 @@ def variablesGeneros(df: pd.DataFrame) -> pd.DataFrame:
             for lista in generos
         ]
 
-    
+
     # Indicadores de marketing
-    
+
 
     for etiqueta in config.ETIQUETAS_MARKETING:
 
@@ -118,36 +129,36 @@ def variablesGeneros(df: pd.DataFrame) -> pd.DataFrame:
             for lista in generos
         ]
 
-    
+
     # Indicador de contenido maduro
-    
+
 
     columnas["gen_aviso_maduro"] = [
         int(bool(lista & avisosContenido))
         for lista in generos
     ]
 
-    
+
     # Número de géneros de videojuegos
-    
+
 
     columnas["gen_n_generos"] = [
         len(lista & generosJuego)
         for lista in generos
     ]
 
-    
+
     # Indicador de ausencia de información
-    
+
 
     columnas["gen_sin_dato"] = [
         int(len(lista) == 0)
         for lista in generos
     ]
 
-    
+
     # Construir DataFrame indexado por app_id
-    
+
 
     resultado = pd.DataFrame(
         columnas,
