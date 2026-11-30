@@ -7,7 +7,9 @@ Ejecutar en orden numérico. Cada notebook exporta sus figuras a `reports/figure
 
 ## Datos
 
-Los notebooks buscan `steam_games.csv.gz` (versión del 2026-11-19) en este orden:
+`02_eda`, `02a` y `02b` leen la versión congelada del 2026-11-24 con `cargarSlim()` desde `data/raw/` y la comprueban con `verificarVersion()` (A-008, A-012).
+
+`02c` y `02d` todavía buscan `steam_games.csv.gz` (versión del 2026-11-19) en este orden:
 
 1. La ruta de la variable de entorno `STEAM_GAMES_CSV`.
 2. `data/raw/steam_games.csv.gz` o `data/raw/steam_games.csv`.
