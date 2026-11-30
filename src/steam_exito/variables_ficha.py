@@ -27,7 +27,10 @@ def _aBool(serie: pd.Series) -> pd.Series:
 
 @bloqueVariables("ficha_")
 def variablesFicha(df: pd.DataFrame) -> pd.DataFrame:
-    """Columnas esperadas (índice app_id):
+    """Espera ``mac``, ``linux`` y ``windows`` como booleanos anulables, es decir, después de
+    ``limpieza_basica.convertirTipos`` (S1-01).
+
+    Columnas esperadas (índice app_id):
 
     - ``ficha_mac``, ``ficha_linux`` (booleanos; NaN -> False) y ``ficha_n_plataformas`` (0 a 3,
       contando Windows). ``windows`` casi no varía y no se devuelve por separado.
@@ -42,13 +45,15 @@ def variablesFicha(df: pd.DataFrame) -> pd.DataFrame:
     - ``achievements`` nulo se trata como «sin logros» (0), igual que en el EDA §5
       (``achievements.fillna(0) > 0``). Con los datos congelados, los nulos se comportan como los
       ceros: solo el 0.6 % de los 26,937 juegos con nulo y de los 43,540 con 0 tiene la categoría
-      «Steam Achievements», contra el 88.7 % de los juegos con logros.
+      «Steam Achievements», contra el 88.7 % de los juegos con logros. Por robustez, un valor
+      negativo se recorta a 0 antes de ``log1p``.
     - Los indicadores ``has_*`` nulos se tratan como False (no hay sitio, soporte o aviso).
     """
     mac = _aBool(df["mac"])
     linux = _aBool(df["linux"])
     windows = _aBool(df["windows"])
     logros = pd.to_numeric(df["achievements"], errors="coerce").fillna(0).astype(float)
+    logros = logros.clip(lower=0)
     salida = pd.DataFrame({
         "ficha_mac": mac,
         "ficha_linux": linux,

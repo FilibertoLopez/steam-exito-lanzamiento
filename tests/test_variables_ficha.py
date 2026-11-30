@@ -37,6 +37,17 @@ def test_plataformas(dfLimpio):
     assert salida.loc[11, "ficha_linux"] and salida.loc[11, "ficha_n_plataformas"] == 2
 
 
+def test_n_plataformas_extremos(dfLimpio):
+    df = dfLimpio.copy()
+    for col in ("windows", "mac", "linux"):
+        df[col] = df[col].astype("boolean")
+        df.loc[df.app_id == 2, col] = False                            # ninguna plataforma
+        df.loc[df.app_id == 3, col] = True                             # las tres
+    salida = variablesFicha(df)
+    assert salida.loc[2, "ficha_n_plataformas"] == 0
+    assert salida.loc[3, "ficha_n_plataformas"] == 3
+
+
 def test_mac_nulo_es_false(dfLimpio):
     df = dfLimpio.copy()
     df["mac"] = df["mac"].astype("boolean")
