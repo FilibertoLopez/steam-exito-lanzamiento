@@ -8,7 +8,7 @@ notebook:
   - notebooks/02b_percentiles_cohorte.ipynb
   - notebooks/02c_resenas_genero_categoria.ipynb
   - notebooks/02d_evolucion_top100.ipynb
-actualizado: 2026-11-25
+actualizado: 2026-11-30
 ---
 
 # Análisis exploratorio de datos
@@ -16,7 +16,7 @@ actualizado: 2026-11-25
 Resumen del EDA unificado. Las secciones 1 a 12 salen de `notebooks/02_eda.ipynb`; las tablas están en `reports/metrics/02_eda_*.csv` y las figuras en `reports/figures/02_eda_*.png` (se generan al ejecutar el notebook). La sección 13 reúne los análisis complementarios de los notebooks 02a a 02d y la sección 14 los hallazgos de los EDA individuales. Este texto es la base de la §6 del reporte (tarea S1-R3): al pasarlo al reporte hay que convertirlo en prosa continua, numerar tablas y figuras e interpretarlas.
 
 > [!info] Versión de datos
-> Todas las cifras de las secciones 1 a 12 usan la **versión congelada del 2026-11-24** (acuerdo A-008). Las cifras de la sección 13 se calcularon originalmente con la descarga del 2026-11-19 (150,199 filas) y se marcan como tales hasta que los notebooks 02a a 02d se vuelvan a ejecutar con el archivo congelado (acuerdo A-012).
+> Todas las cifras de las secciones 1 a 12 usan la **versión congelada del 2026-11-24** (acuerdo A-008). En la sección 13, las cifras de 13.2 y 13.3 ya usan la versión congelada (notebooks 02a y 02b, A-012); las de 13.4 y 13.5 siguen con la descarga del 2026-11-19 (150,199 filas) hasta que se vuelvan a ejecutar 02c y 02d, y 13.6 cita la exploración del 19-nov.
 
 Las columnas y su momento (Id, Pre, Pre\*, Post) están descritas en el [diccionario de datos](02-diccionario-datos.md). Lo que se hará con cada una está en la [estrategia de limpieza](04-estrategia-limpieza.md).
 
@@ -171,13 +171,13 @@ La tabla completa de 17 hallazgos con su evidencia y la decisión para el pipeli
 - [ ] Cerrar las decisiones 0001 (objetivo), 0002 (umbral) y 0003 (partición).
 - [ ] Auditar con la tienda una muestra de juegos de 2021–2024 con cero reseñas.
 - [ ] Normalizar los nombres de idiomas traducidos (Luis, S1-06).
-- [ ] Volver a ejecutar los notebooks 02a a 02d con el archivo congelado y actualizar la sección 13 (A-012).
+- [ ] Volver a ejecutar los notebooks 02c y 02d con el archivo congelado y actualizar las secciones 13.4 y 13.5 (A-012; 02a y 02b ya están, #39).
 - [ ] Idiomas como «mercado potencial» (número de hablantes): extensión opcional, fuera del alcance del Sprint 1.
 
 ## 13. Análisis complementarios (notebooks 02a a 02d)
 
 > [!warning] Cifras de la descarga del 2026-11-19
-> Los números de esta sección se calcularon con la descarga del 2026-11-19 (150,199 filas). Las conclusiones cualitativas se mantienen; las cifras exactas cambiarán al volver a ejecutar con la versión congelada (A-012).
+> Las secciones 13.2 y 13.3 usan la versión congelada del 2026-11-24 (notebooks 02a y 02b, A-012). Las secciones 13.4 y 13.5 todavía usan la descarga del 2026-11-19 (150,199 filas); sus conclusiones cualitativas se mantienen, pero las cifras exactas cambiarán al volver a ejecutar 02c y 02d con la versión congelada.
 
 ### 13.1 Lanzamientos por año
 
@@ -193,8 +193,8 @@ El volumen de reseñas (`positive + negative`) está extremadamente sesgado: la 
 
 ![Antigüedad del juego vs volumen de reseñas](../reports/figures/antiguedadVsResenas.png)
 
-- **La relación es fuerte:** la correlación de Spearman entre antigüedad y número de reseñas es de 0.69.
-- **Los juegos recientes casi no tienen reseñas:** de los que tienen menos de un año, el 98.6 % tiene 0. Hasta los 5 años, menos del 25 % llega a 50 reseñas.
+- **La relación es fuerte:** la correlación de Spearman entre antigüedad y número de reseñas es de 0.696.
+- **Los juegos recientes casi no tienen reseñas:** de los que tienen menos de un año, el 98.7 % tiene 0. Hasta los 5 años, menos del 25 % llega a 50 reseñas.
 - **Un umbral fijo de 50 reseñas se alcanza tarde:** la mediana pasa de 50 reseñas hasta los 9–10 años. Entre los 12 y 15 años, más del 90 % de los juegos lo supera.
 - **Consecuencia:** un mínimo fijo de reseñas deja fuera sobre todo a los juegos recientes y la muestra se carga hacia los títulos antiguos.
 
@@ -208,11 +208,11 @@ Para neutralizar la exposición, cada juego se compara solo con los lanzados el 
 
 | Medida | Spearman con la antigüedad |
 |---|---:|
-| Reseñas totales (crudas) | 0.555 |
-| Percentil global | 0.555 |
-| **Percentil dentro de la cohorte** | **0.006** |
+| Reseñas totales (crudas) | 0.558 |
+| Percentil global | 0.558 |
+| **Percentil dentro de la cohorte** | **0.008** |
 
-- **El percentil por cohorte elimina la tendencia con la antigüedad:** la correlación baja de 0.555 a 0.006, y cada cohorte conserva 25 % de sus juegos en el cuartil superior.
+- **El percentil por cohorte elimina la tendencia con la antigüedad:** la correlación baja de 0.558 a 0.008, y cada cohorte conserva 25 % de sus juegos en el cuartil superior.
 - **Un umbral fijo no sirve:** para estar en el cuartil superior hacen falta unas 4,231 reseñas en 2013 y solo 19 en 2024.
 - **Las cohortes anteriores a 2014 son atípicas:** son pocas y reflejan un catálogo curado, anterior a Steam Greenlight y a la apertura de la tienda. Esto motiva probar 2014 como inicio del periodo en la sensibilidad de la muestra (S1-12).
 - **La cohorte 2025 no es fiable:** 74 % de sus juegos tiene 0 reseñas y la antigüedad todavía influye dentro del año (ρ = 0.51; en las demás cohortes está entre −0.16 y 0.20). Esto respalda la decisión D-002.
@@ -263,7 +263,7 @@ La correlación de Spearman entre volumen de reseñas y proporción positiva es 
 
 ### 13.7 Conclusiones de los análisis complementarios
 
-1. **La antigüedad domina las métricas de volumen.** El número de reseñas, los propietarios y las recomendaciones se acumulan con el tiempo (ρ = 0.69). Ninguna comparación entre juegos de distintos años es justa sin normalizar por cohorte.
+1. **La antigüedad domina las métricas de volumen.** El número de reseñas, los propietarios y las recomendaciones se acumulan con el tiempo (ρ = 0.70). Ninguna comparación entre juegos de distintos años es justa sin normalizar por cohorte.
 2. **La proporción de positivas es una buena variable objetivo.** Casi no depende del volumen y responde a qué tan bien se recibe un juego, aunque su mediana sube entre cohortes.
 3. **Las cohortes anteriores a 2014 son atípicas** y 2025–2026 no tienen exposición suficiente.
 4. **El umbral mínimo de reseñas es un compromiso entre tamaño y ruido** (A-003).
