@@ -36,7 +36,7 @@ Antes de empezar: activar la grabación en la nube con transcripción. Definir q
 | S1-01 Limpieza básica | Filiberto | [#25](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/25) | Alejandra | Cumplido (en `main`) |
 | S1-02 Precio y fecha | Filiberto | [#37](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/37) | Alejandra | Cumplido (en `main`; reemplaza a #27) |
 | S1-03 Ficha | Filiberto | [#38](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/38) | Alejandra | Cumplido (en `main` desde el 29-nov) |
-| S1-04 Géneros y no-juegos | Luis | [#30](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/30) | Filiberto | Aprobado el 29-nov (corrección para pandas 3 aplicada); falta el merge |
+| S1-04 Géneros y no-juegos | Luis | [#30](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/30) | Filiberto | Cumplido (en `main` desde el 29-nov) |
 | S1-05 Categorías | Luis | — | Filiberto | Sin PR |
 | S1-06 Idiomas (A-007) | Luis | — | Filiberto | Sin PR |
 | S1-07 Historial del desarrollador | Diana | [#28](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/28) | Luis | PR abierto, sin revisión |
@@ -54,21 +54,20 @@ Antes de empezar: activar la grabación en la nube con transcripción. Definir q
 | A-012 Notebooks 02a y 02b | Filiberto | [#39](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/39) | Alejandra | PR abierto, sin revisión; faltan 02c, 02d y la §13 de `docs/03` |
 
 - Cada integrante: qué le falta, qué lo bloquea y para cuándo lo tiene.
-- Luis: #30 ya está aprobado; acordar quién lo fusiona y fecha para S1-05, S1-06 y S1-R2.
+- Luis: fecha para S1-05, S1-06 y S1-R2.
 - Filiberto: A-012 avanza en #39 (02a y 02b con la versión congelada; el planteamiento va en #40). Faltan 02c, 02d y la §13 de `docs/03`; no bloquea.
 
 ### 2. Revisiones cruzadas y orden de merge (A-017, A-018)
 
-Al 29-nov por la noche, #30 es el único PR abierto con revisión (aprobado); los demás siguen sin revisión. Confirmar los pares (A-018): Alejandra revisa a Filiberto, Diana a Alejandra, Luis a Diana, Filiberto a Luis.
+Al 29-nov por la noche, ninguno de los PR abiertos tiene revisión. Confirmar los pares (A-018): Alejandra revisa a Filiberto, Diana a Alejandra, Luis a Diana, Filiberto a Luis.
 
 Orden de merge propuesto:
 
-1. **#30 (S1-04)**, ya aprobado: con él quedan 149,384 filas y la muestra de 28,708 juegos. De este PR dependen las cifras definitivas de S1-12 (universo de 95,904) y la aceptación de S1-03.
-2. **#39 (A-012) y luego #40 (S1-R1)**, cuando Alejandra los apruebe. #38 (S1-03) ya está en `main`.
-3. **Cadena de Alejandra, en orden: #29 → #31 → #32 → #34 → #36.** Cada rama contiene a la anterior; al fusionar en otro orden se mezclan cambios sin revisar. Varias tocan `config.py` y `muestra.py`.
-4. **Cadena de Diana: #28 → #33 → #35.** Antes de fusionar #33, **cambiar su base a `main`**: hoy apunta a `diana/s1-07-historial-dev` y, si se fusiona así, el código no llega a `main` (pasó con #27 de S1-02).
-5. Después de cada merge: borrar la rama, cerrar el issue y cambiar la etiqueta a `status: cumplido`.
-6. **S1-14 (Filiberto)** arranca con todo en `main`: pipeline de punta a punta y notebooks 03 y 04.
+1. **#39 (A-012) y luego #40 (S1-R1)**, cuando Alejandra los apruebe. #38 (S1-03) y #30 (S1-04) ya están en `main`.
+2. **Cadena de Alejandra, en orden: #29 → #31 → #32 → #34 → #36.** Cada rama contiene a la anterior; al fusionar en otro orden se mezclan cambios sin revisar. Varias tocan `config.py` y `muestra.py`.
+3. **Cadena de Diana: #28 → #33 → #35.** Antes de fusionar #33, **cambiar su base a `main`**: hoy apunta a `diana/s1-07-historial-dev` y, si se fusiona así, el código no llega a `main` (pasó con #27 de S1-02).
+4. Después de cada merge: borrar la rama, cerrar el issue y cambiar la etiqueta a `status: cumplido`.
+5. **S1-14 (Filiberto)** arranca con todo en `main`: pipeline de punta a punta y notebooks 03 y 04.
 
 Acordar quién fusiona (el revisor o el autor) y que siempre sea con *Create a merge commit*.
 
