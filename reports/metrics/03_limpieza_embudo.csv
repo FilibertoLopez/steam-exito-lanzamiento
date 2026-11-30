@@ -1,0 +1,7 @@
+etapa,filas,regla,fuente,quitadas,pct_archivo
+Archivo congelado,151023,—,cargarSlim(),0,100.0
+Después de `fechas`,150941,"Fecha vacía o inválida (A-005, A-008)",bitácora,82,99.9
+Después de `precios`,150939,"Precio > 100,000 USD (D-004)",bitácora,2,99.9
+Después de `no_juegos`,149384,"Software, videos y otros no-juegos (S1-04)",bitácora,1555,98.9
+Lanzados hasta 2024,95904,"Periodo de la muestra (D-002, D-022)",regla provisional (S1-11 pendiente),53480,63.5
+Con ≥ 50 reseñas,28708,Mínimo de reseñas (D-014),regla provisional (S1-11 pendiente),67196,19.0

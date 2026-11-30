@@ -1,7 +1,7 @@
 """Integración con los datos congelados (S1-14): limpieza y bloques que ya están en ``main``.
 
 Corre el pipeline completo con ``permitirPendientes=True`` sobre la versión congelada del
-2026-11-24 y fija las cifras de aceptación de lo que ya está integrado (S1-01 a S1-04). Las
+2026-11-24 y fija las cifras de aceptación de lo que ya está integrado (S1-01 a S1-06). Las
 funciones pendientes se omiten; cuando entren, esta prueba sigue siendo válida porque solo
 revisa los pasos y bloques ya implementados. Se omite si los datos no están en ``data/raw/``.
 """
@@ -17,9 +17,9 @@ PASOS_ESPERADOS = [            # paso, filas antes, filas después
     ("sin_dato", 150_939, 150_939),
     ("no_juegos", 150_939, 149_384),
 ]
-COLUMNAS_POR_BLOQUE = {"precio_": 5, "fecha_": 5, "ficha_": 9, "gen_": 15}
+COLUMNAS_POR_BLOQUE = {"precio_": 5, "fecha_": 5, "ficha_": 9, "gen_": 15, "cat_": 44, "idi_": 7}
 IMPLEMENTADOS = ["tipos", "fechas", "precios", "sin_dato", "no_juegos",
-                 "precio", "fecha", "ficha", "generos"]
+                 "precio", "fecha", "ficha", "generos", "categorias", "idiomas"]
 
 
 def _hayDatos() -> bool:
@@ -55,9 +55,13 @@ def test_tabla_ensamblada(resultado):
 
 def test_nulos_de_los_bloques(resultado):
     tabla = resultado["tabla"]
-    for prefijo in ("fecha_", "ficha_", "gen_"):
+    for prefijo in ("fecha_", "ficha_", "gen_", "cat_"):
         assert int(tabla.filter(regex=f"^{prefijo}").isna().sum().sum()) == 0, prefijo
     sinPrecio = tabla["precio_sin_dato"]
     assert int(sinPrecio.sum()) == 1_291          # juegos retirados de la venta, tras quitar no-juegos
     for columna in ("precio_log", "precio_rango", "precio_pct_cohorte"):
         assert tabla[columna].isna().equals(sinPrecio), columna
+    # idi_n_audio es la única columna de idiomas con nulos: doblaje desconocido (S1-06)
+    idiomas = tabla.filter(regex="^idi_")
+    assert idiomas.drop(columns="idi_n_audio").isna().sum().sum() == 0
+    assert int(idiomas["idi_n_audio"].isna().sum()) == 31_707
