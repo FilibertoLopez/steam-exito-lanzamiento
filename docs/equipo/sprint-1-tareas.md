@@ -202,4 +202,5 @@ Etiquetas: tipo: tarea, resp: Diana, status: pendiente
 | S1-12 | Alejandra | | | Diana | Pendiente | |
 | S1-13 | Alejandra | | | Diana | Pendiente | |
 | S1-14 | Filiberto | | | Alejandra | Pendiente | |
-| S1-R1 a S1-R4 | ver tabla de reporte | | | cruzada | Pendiente | |
+| S1-R1 | Filiberto | `filiberto/s1-r1-planteamiento` | [#40](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/40) | Alejandra | En revisión | |
+| S1-R2 a S1-R4 | ver tabla de reporte | | | cruzada | Pendiente | |
