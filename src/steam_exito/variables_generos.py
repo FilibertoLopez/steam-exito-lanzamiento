@@ -2,6 +2,10 @@
 
 Usa SIEMPRE ``parsers.aLista`` para leer las columnas (maneja los dos formatos).
 """
+
+import re
+from collections import Counter
+
 import pandas as pd
 
 from steam_exito import config
@@ -170,7 +174,7 @@ def variablesGeneros(df: pd.DataFrame) -> pd.DataFrame:
 
 
 
-# S1-05: Variables categóricas (pendiente)
+# S1-05: Variables categóricas
 
 
 @bloqueVariables("cat_")
@@ -182,4 +186,86 @@ def variablesCategorias(df: pd.DataFrame, frecuenciaMinima: float = 0.01) -> pd.
     - NO usar el formato original (texto o diccionario) como variable: es un artefacto del año.
     Issue: S1-05.
     """
-    raise NotImplementedError("Pendiente: Luis (S1-05)")
+
+    # Validar el parámetro de frecuencia mínima
+    if not 0 <= frecuenciaMinima <= 1:
+        raise ValueError(
+            "frecuenciaMinima debe estar entre 0 y 1."
+        )
+
+    # Obtener las categorías excluidas en config.py
+    categoriasExcluir = set(config.CATEGORIAS_EXCLUIR)
+
+    # Interpretar las categorías y eliminar las excluidas
+    categorias = pd.Series(
+        [
+            set(aLista(valor)) - categoriasExcluir
+            for valor in df["categories"]
+        ],
+        index=df.index,
+        dtype=object
+    )
+
+    # Calcular la frecuencia absoluta de cada categoría
+    conteos = Counter(
+        categoria
+        for lista in categorias
+        for categoria in lista
+    )
+
+    totalJuegos = len(df)
+
+    # Identificar las categorías que cumplen la frecuencia mínima
+    categoriasFrecuentes = {
+        categoria
+        for categoria, conteo in conteos.items()
+        if totalJuegos > 0
+        and conteo / totalJuegos >= frecuenciaMinima
+    }
+
+    # Crear un diccionario para almacenar las variables generadas
+    columnas = {}
+
+    # Aplicar multi-hot encoding a las categorías frecuentes
+    for categoria in sorted(categoriasFrecuentes):
+
+        nombre = re.sub(
+            r"[^\w]+", "_", categoria
+        ).strip("_").lower()
+
+        nombre = f"cat_{nombre}"
+
+        # Evitar nombres de columnas duplicados
+        if nombre in columnas or nombre in {
+            "cat_n_otras",
+            "cat_n_total"
+        }:
+            raise ValueError(
+                f"Nombre de columna duplicado: {nombre}"
+            )
+
+        columnas[nombre] = [
+            int(categoria in lista)
+            for lista in categorias
+        ]
+
+    # Contabilizar las categorías poco frecuentes por juego
+    columnas["cat_n_otras"] = [
+        len(lista - categoriasFrecuentes)
+        for lista in categorias
+    ]
+
+    # Contabilizar el total de categorías válidas por juego
+    columnas["cat_n_total"] = [
+        len(lista)
+        for lista in categorias
+    ]
+
+    # Construir el DataFrame indexado por app_id
+    resultado = pd.DataFrame(
+        columnas,
+        index=pd.Index(df["app_id"], name="app_id"),
+        dtype="int32"
+    )
+
+    return resultado

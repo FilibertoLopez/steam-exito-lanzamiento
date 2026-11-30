@@ -10,7 +10,8 @@ from tests.datos_mini import crearDfMini
 
 from steam_exito.variables_generos import (
     quitarNoJuegos,
-    variablesGeneros
+    variablesGeneros,
+    variablesCategorias
 )
 
 
@@ -241,6 +242,171 @@ def test_variablesGenerosDatosMini():
     # Validar ausencia de valores nulos
     assert resultado.isna().sum().sum() == 0
 
+
+def test_variablesCategorias():
+    """Comprueba la codificación multi-hot de categorías."""
+
+    df = pd.DataFrame({
+        "app_id": [1, 2, 3, 4],
+        "categories": [
+            ["Single-player", "Multi-player"],
+            ["Single-player"],
+            ["Multi-player"],
+            []
+        ]
+    })
+
+    resultado = variablesCategorias(df)
+
+    # verificar dimensiones e índice
+    assert resultado.shape == (4, 4)
+    assert resultado.index.name == "app_id"
+    assert resultado.index.tolist() == [1, 2, 3, 4]
+
+    # verificar la codificación de categorías
+    assert resultado.loc[1, "cat_single_player"] == 1
+    assert resultado.loc[1, "cat_multi_player"] == 1
+    assert resultado.loc[2, "cat_multi_player"] == 0
+
+    # verificar el conteo de categorías
+    assert resultado.loc[1, "cat_n_total"] == 2
+    assert resultado.loc[4, "cat_n_total"] == 0
+    assert resultado.loc[4, "cat_n_otras"] == 0
+
+
+def test_frecuenciaMinimaCategorias():
+    """Comprueba la selección de categorías frecuentes y raras."""
+
+    df = pd.DataFrame({
+        "app_id": range(1, 201),
+        "categories": (
+            [["Single-player", "Categoria rara"]]
+            + [["Single-player", "Categoria limite"]] * 2
+            + [["Single-player"]] * 197
+        )
+    })
+
+    resultado = variablesCategorias(df)
+
+    # la categoría rara aparece en el 0.5% de los juegos
+    assert "cat_categoria_rara" not in resultado.columns
+
+    # la categoría límite aparece exactamente en el 1%
+    assert "cat_categoria_limite" in resultado.columns
+
+    # verificar el conteo de categorías raras
+    assert resultado.loc[1, "cat_n_otras"] == 1
+    assert resultado.loc[2, "cat_n_otras"] == 0
+
+    assert resultado.loc[1, "cat_n_total"] == 2
+
+
+def test_excluirSteamTradingCards():
+    """Comprueba la exclusión de Steam Trading Cards."""
+
+    df = pd.DataFrame({
+        "app_id": [1, 2, 3],
+        "categories": [
+            ["Single-player", "Steam Trading Cards"],
+            ["Steam Trading Cards"],
+            ["Multi-player"]
+        ]
+    })
+
+    resultado = variablesCategorias(df)
+
+    # verificar que no se genere una variable excluida
+    assert "cat_steam_trading_cards" not in resultado.columns
+
+    # verificar que tampoco se incluya en los conteos
+    assert resultado.loc[1, "cat_n_total"] == 1
+    assert resultado.loc[2, "cat_n_total"] == 0
+    assert resultado.loc[2, "cat_n_otras"] == 0
+
+
+def test_formatosCategorias():
+    """Comprueba la equivalencia entre formatos de almacenamiento."""
+
+    df = pd.DataFrame({
+        "app_id": [1, 2, 3],
+        "categories": [
+            ["Single-player"],
+            '["Single-player"]',
+            '[{"id": 2, "description": "Single-player"}]'
+        ]
+    })
+
+    resultado = variablesCategorias(df)
+
+    assert resultado.loc[1].equals(resultado.loc[2])
+    assert resultado.loc[1].equals(resultado.loc[3])
+
+
+def test_categoriasDuplicadasYNulas():
+    """Comprueba el tratamiento de duplicados y valores faltantes."""
+
+    df = pd.DataFrame({
+        "app_id": [1, 2, 3],
+        "categories": [
+            ["Single-player", "Single-player"],
+            None,
+            []
+        ]
+    })
+
+    resultado = variablesCategorias(df)
+
+    # una categoría repetida debe contabilizarse una sola vez
+    assert resultado.loc[1, "cat_n_total"] == 1
+
+    # verificar el tratamiento de valores faltantes
+    assert resultado.loc[2, "cat_n_total"] == 0
+    assert resultado.loc[3, "cat_n_total"] == 0
+
+    assert resultado.isna().sum().sum() == 0
+
+
+def test_variablesCategoriasDatosMini():
+    """Comprueba las categorías con los datos oficiales del equipo."""
+
+    df = crearDfMini()
+    dfLimpio = quitarNoJuegos(df)
+
+    resultado = variablesCategorias(dfLimpio)
+
+    # verificar dimensiones e índice
+    assert resultado.shape == (11, 4)
+    assert resultado.index.name == "app_id"
+    assert resultado.index.is_unique
+    assert resultado.index.tolist() == dfLimpio["app_id"].tolist()
+
+    # verificar las categorías presentes
+    assert resultado.loc[1, "cat_single_player"] == 1
+    assert resultado.loc[1, "cat_steam_achievements"] == 1
+
+    assert resultado.loc[4, "cat_single_player"] == 1
+    assert resultado.loc[4, "cat_steam_achievements"] == 0
+
+    # verificar los conteos
+    assert resultado.loc[1, "cat_n_total"] == 2
+    assert resultado.loc[4, "cat_n_total"] == 1
+
+    # verificar los prefijos y la ausencia de nulos
+    assert all(c.startswith("cat_") for c in resultado.columns)
+    assert resultado.isna().sum().sum() == 0
+
+
+def test_categoriasNoModificarEntrada():
+    """Comprueba que la función no modifique los datos originales."""
+
+    df = crearDfMini()
+
+    original = df.copy(deep=True)
+
+    variablesCategorias(df)
+
+    pd.testing.assert_frame_equal(df, original)
+
 def test_generosConDtypeString():
     """El parquet congelado guarda genres como texto de pandas (dtype string)."""
 
@@ -259,3 +425,41 @@ def test_generosConDtypeString():
     assert variables.loc[1, "gen_Action"] == 1
     assert variables.loc[1, "gen_mkt_Indie"] == 1
     assert variables.loc[3, "gen_sin_dato"] == 1
+
+def test_categoriasConDtypeString():
+    """Comprueba la compatibilidad con columnas de tipo string."""
+
+    df = pd.DataFrame({
+        "app_id": [1, 2, 3, 4],
+        "categories": pd.Series(
+            [
+                '["Single-player", "Steam Trading Cards"]',
+                '["Multi-player", "Multi-player"]',
+                "[]",
+                None
+            ],
+            dtype="string"
+        )
+    })
+
+    resultado = variablesCategorias(df)
+
+    # verificar dimensiones e índice
+    assert resultado.shape == (4, 4)
+    assert resultado.index.name == "app_id"
+    assert resultado.index.tolist() == [1, 2, 3, 4]
+
+    # verificar la codificación de categorías
+    assert resultado.loc[1, "cat_single_player"] == 1
+    assert resultado.loc[2, "cat_multi_player"] == 1
+
+    # verificar la exclusión de Steam Trading Cards
+    assert "cat_steam_trading_cards" not in resultado.columns
+
+    # verificar los conteos y valores faltantes
+    assert resultado.loc[1, "cat_n_total"] == 1
+    assert resultado.loc[2, "cat_n_total"] == 1
+    assert resultado.loc[3, "cat_n_total"] == 0
+    assert resultado.loc[4, "cat_n_total"] == 0
+
+    assert resultado.isna().sum().sum() == 0
