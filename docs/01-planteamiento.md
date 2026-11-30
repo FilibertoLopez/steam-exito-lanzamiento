@@ -11,7 +11,7 @@ acuerdos: [A-008, A-012, A-014, D-002, D-003, D-004, D-005, D-006, D-007, D-008,
 
 > [!note] Notas del borrador (borrar antes de entregar)
 > - Borrador de S1-R1: §3 Introducción y contexto y §4 Formulación y objetivos. Numeración de tablas «3.x» y «4.x», para no chocar con las Figuras 1 a 15 de la §6 ni con las 7.x de la §7.
-> - Las cifras sin marca usan la versión congelada del 2026-11-24 (A-008) y salen de [03-analisis-exploratorio.md](03-analisis-exploratorio.md) y de las decisiones 0001 a 0004. Las marcadas **[19-nov]** vienen de los notebooks 02a y 02b, calculados con la descarga del 2026-11-19; se actualizan al volver a ejecutarlos (A-012).
+> - Todas las cifras usan la versión congelada del 2026-11-24 (A-008) y salen de [03-analisis-exploratorio.md](03-analisis-exploratorio.md), de las decisiones 0001 a 0004 y del notebook 02a, que se volvió a ejecutar con esa versión (A-012).
 > - Las hipótesis H1 a H6 conservan su texto original; solo se agregan la evidencia del EDA y el estado (§4.6).
 > - Las referencias salen de la revisión de literatura del 2026-11-21. Falta pasarlas a `references/referencias.bib` y darles el formato que se acuerde en A-013.
 > - **[PENDIENTE]**: periodo de la muestra (0004) y umbral final (0002), que se deciden el 2026-11-30 con la sensibilidad de S1-12.
@@ -45,7 +45,7 @@ Para un inversionista o un estudio, saber qué decisiones de producto acompañan
 
 ### 3.4 Dificultades del problema
 
-- **Sesgo de antigüedad.** El número de reseñas crece con el tiempo en la tienda. El 98.6 % de los juegos con menos de un año en ella no tiene reseñas, y la mediana sube a 352 en los juegos con 12 años **[19-nov]** ([antigüedad vs. reseñas](../reports/metrics/antiguedadVsResenas_resumen.csv)). Comparar volúmenes de reseñas entre años mezcla éxito con exposición; por eso el objetivo es una proporción y no un conteo ([0001](decisiones/0001-variable-objetivo.md)).
+- **Sesgo de antigüedad.** El número de reseñas crece con el tiempo en la tienda. El 98.7 % de los juegos con menos de un año en ella no tiene reseñas, y la mediana sube a 351 en los juegos con 12 años ([antigüedad vs. reseñas](../reports/metrics/antiguedadVsResenas_resumen.csv)). Comparar volúmenes de reseñas entre años mezcla éxito con exposición; por eso el objetivo es una proporción y no un conteo ([0001](decisiones/0001-variable-objetivo.md)).
 - **La recepción cambia según el año de lanzamiento.** La media de la proporción de reseñas positivas sube de 0.713 en 2014 a 0.834 en 2024 ([EDA §4](03-analisis-exploratorio.md)). Un modelo evaluado con juegos de todas las épocas mezclados sobreestimaría su desempeño.
 - **Fuga de información.** Once columnas se generan después del lanzamiento: reseñas, propietarios estimados, tiempos de juego, jugadores simultáneos y Metacritic, entre otras. Las etiquetas de usuarios y las *Steam Trading Cards* también dependen del éxito. Ninguna puede usarse como predictor, como tampoco `dlc_count`, `metacritic_score` ni `user_score`; `positive` y `negative` solo construyen el objetivo (D-012).
 - **Datos que no son estáticos.** El precio, los idiomas y las categorías son los de la tienda el día de la descarga, no necesariamente los del lanzamiento. Estas variables se marcan como Pre\* (D-010).
