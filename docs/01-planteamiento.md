@@ -22,7 +22,7 @@ acuerdos: [A-008, A-012, A-014, D-002, D-003, D-004, D-005, D-006, D-007, D-008,
 
 ### 3.1 Un mercado cada vez más saturado
 
-Steam, la tienda de Valve, es uno de los principales canales de distribución digital de videojuegos para PC. Cada año se publican en ella más títulos: en el conjunto de datos del proyecto, la cohorte de 2015 tiene 2,461 lanzamientos y la de 2024 tiene 19,748 ([EDA §3](03-analisis-exploratorio.md)). La atención de los jugadores no crece al mismo ritmo, así que se reparte entre más juegos. En 2015, el 77 % de los lanzamientos llegó a 50 reseñas; en 2024, solo el 16 %. A esto se suma la competencia del catálogo existente: el 64 % del tiempo de juego se dedica a títulos con más de un año en el mercado ([McKinsey, 2026](https://www.mckinsey.com/industries/technology-media-and-telecommunications/our-insights/gamings-next-growth-era-unlocking-the-value-of-attention)).
+Steam, la tienda de Valve, es uno de los principales canales de distribución digital de videojuegos para PC. Cada año se publican en ella más títulos: en el conjunto de datos del proyecto, la cohorte de 2015 tiene 2,461 lanzamientos y la de 2024 tiene 19,748 ([EDA §3](03-analisis-exploratorio.md)). La atención de los jugadores no crece al mismo ritmo, así que se reparte entre más juegos. En 2015, el 77 % de los lanzamientos llegó a 50 reseñas; en 2024, solo el 16 %. A esto se suma la competencia del catálogo existente: el 64 % del tiempo de juego se dedica a títulos con más de un año en el mercado (McKinsey & Company: [Sehdev et al., 2026](https://www.mckinsey.com/industries/technology-media-and-telecommunications/our-insights/gamings-next-growth-era-unlocking-the-value-of-attention)).
 
 Quien financia o desarrolla un juego tiene que tomar varias decisiones **antes del lanzamiento**: cuánto cobrar, qué géneros y funciones incluir, a cuántos idiomas traducir y en qué sistemas operativos publicar. En ese momento no existe ninguna de las señales que después se usan para juzgar el resultado, como las reseñas, los propietarios estimados, los jugadores simultáneos o la calificación de Metacritic.
 
@@ -39,7 +39,7 @@ Varias de estas señales no están en los datos públicos de la tienda: seguidor
 
 ### 3.3 Relevancia
 
-Steam no publica cifras de ventas. La industria las aproxima con el número de reseñas multiplicado por un factor, que para los juegos lanzados en 2020 tiene una mediana de 38 ventas por reseña, con la mayoría entre 20 y 60 ([Trapster](https://www.trapster.gg/blog/how-much-do-indie-games-make)). La proporción de reseñas positivas, en cambio, se publica para cada juego y es la medida de recepción que ven los compradores en la ficha de la tienda.
+Steam no publica cifras de ventas. La industria las aproxima con el número de reseñas multiplicado por un factor, que para los juegos lanzados en 2020 tiene una mediana de 38 ventas por reseña, con la mayoría entre 20 y 60 ([Trapster Team, 2026](https://www.trapster.gg/blog/how-much-do-indie-games-make)). La proporción de reseñas positivas, en cambio, se publica para cada juego y es la medida de recepción que ven los compradores en la ficha de la tienda.
 
 Para un inversionista o un estudio, saber qué decisiones de producto acompañan a una buena recepción, comparada con la de los juegos del mismo año, sirve para tres cosas: evaluar un proyecto antes de financiarlo, priorizar funciones durante el desarrollo y fijar expectativas realistas para el lanzamiento.
 
@@ -158,12 +158,12 @@ Las hipótesis se contrastan en el Sprint 2 con el modelo final, en el conjunto 
 
 ## Referencias
 
-- Cox, J. (2014). What makes a blockbuster video game? *Managerial and Decision Economics*, 35(3). https://onlinelibrary.wiley.com/doi/10.1002/mde.2608
+- Cox, J. (2014). What makes a blockbuster video game? An empirical analysis of US sales data. *Managerial and Decision Economics*, *35*(3), 189–198. https://doi.org/10.1002/mde.2608
 - GameDiscoverCo vía GameDev Reports (2025). The state of Steam wishlist conversions. https://gamedevreports.substack.com/p/gamediscoverco-the-state-of-steam
 - Kaimann, D. y Cox, J. (2014). The signaling effect of critics. https://www.semanticscholar.org/paper/171180039f9f4ab2b6e55a78b8f8371ba37c9de7
 - Lin, D., Bezemer, C.-P. y Hassan, A. E. (2018). An empirical study of early access games on the Steam platform. *Empirical Software Engineering*, 23. https://link.springer.com/article/10.1007/s10664-017-9531-3
 - Ma, J. (2025). Unveiling success drivers in gaming. *International Journal of Computer Games Technology*. https://onlinelibrary.wiley.com/doi/10.1155/ijcg/5776632
 - Marchand, A. y Weber, N. (2024). How star power drives video game success. *Journal of Interactive Marketing*, 60(3). https://journals.sagepub.com/doi/full/10.1177/10949968241274693
-- McKinsey & Company (2026). Gaming's next growth era: Unlocking the value of attention. https://www.mckinsey.com/industries/technology-media-and-telecommunications/our-insights/gamings-next-growth-era-unlocking-the-value-of-attention
 - Schaer, O., Kourentzes, N. y Fildes, R. (2026). Analogy-based life cycle forecasts with pre-release buzz. *European Journal of Operational Research*, 333(1). https://ideas.repec.org/a/eee/ejores/v333y2026i1p88-100.html
-- Trapster. How much do indie games make on Steam? https://www.trapster.gg/blog/how-much-do-indie-games-make
+- Sehdev, A., Macdonald, C., Ahuja, K., Dixit, P., Otobe, I., Weaving, K. y McCann, S. (2026, 5 de marzo). *Gaming's next growth era: Unlocking the value of attention*. McKinsey & Company. https://www.mckinsey.com/industries/technology-media-and-telecommunications/our-insights/gamings-next-growth-era-unlocking-the-value-of-attention
+- Trapster Team. (2026, 17 de noviembre). *How much do indie games make on Steam? Gross to net math*. Trapster. https://www.trapster.gg/blog/how-much-do-indie-games-make
