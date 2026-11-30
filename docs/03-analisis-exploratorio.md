@@ -242,7 +242,7 @@ El conjunto es una sola fotografía, así que no trae historia. El ranking se to
 ![Evolución del top 10 y total del top 100](../reports/figures/evolucion_top10_y_total.png)
 
 - **Los lanzamientos exitosos concentran sus reseñas al inicio:** juegos como Black Myth: Wukong, HELLDIVERS 2, Palworld o Baldur's Gate 3 tienen un pico muy fuerte el mes de salida y luego bajan.
-- **Los veteranos se mantienen:** Counter-Strike 2 recibe entre 54,000 y 158,000 reseñas al mes, varias veces más que cualquier otro juego.
+- **Los veteranos se mantienen:** Counter-Strike 2 recibe entre 54,000 y 158,000 reseñas al mes, con una mediana mensual de 76,000, unas 4.5 veces la del siguiente juego (Grand Theft Auto V Legacy, 17,000). Solo lo superan algunos juegos en los meses siguientes a su lanzamiento, como Black Myth: Wukong, con 504,000 reseñas en agosto de 2024.
 - **El total del top 100 no crece:** suma entre 380,000 y 990,000 reseñas al mes, con picos cuando sale un juego grande.
 - **Implicación:** el volumen de reseñas premia tanto el tiempo en tienda como el éxito, lo que refuerza usar la proporción de positivas como objetivo.
 
