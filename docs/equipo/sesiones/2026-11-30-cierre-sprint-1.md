@@ -82,7 +82,7 @@ Acordar quién fusiona (el revisor o el autor) y que siempre sea con *Create a m
 | **Plataformas** (2026-11-22) | S1-03: Mac 28.5 % y Linux 19.0 % de la muestra; Windows casi constante | Usar Mac, Linux y número de plataformas; dejar Windows fuera del modelo |
 | **Detalles de `config.py` de S1-03** | `ficha_logros` y `ficha_sitio_web` no están en `VARIABLES_PRE_ASTERISCO`; `windows` está en `COLUMNAS_DESCARTAR` pero se usa para contar plataformas | Decidir si van como Pre\* (la auditoría S1-09 de Diana muestra deriva por año en logros y sitio web) |
 | **Desarrollador y publisher (D-009)** | S1-07 y S1-08 | Se deja para la ablación del Sprint 2 |
-| **Versión de pandas** | El error de #30 aparece solo con pandas 3 | Fijar `pandas>=3` en las dependencias |
+| **Versión de pandas** | El error de #30 (S1-04) aparece solo con pandas 3, que lee `genres` como `string`; `requirements.txt` hoy dice solo `pandas`, sin versión. El código y las pruebas del Sprint 1 se validaron con pandas 3.1.1 | Fijar `pandas>=3` en `requirements.txt` y que cada quien confirme su versión con `python -c "import pandas; print(pandas.__version__)"` |
 
 Al resolver cada pregunta: registrarla en [acuerdos](../acuerdos.md) y quitarla de la tabla de preguntas abiertas del [registro de sesiones](README.md).
 
