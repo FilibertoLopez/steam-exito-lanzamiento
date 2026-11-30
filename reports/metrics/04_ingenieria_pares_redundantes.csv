@@ -1,0 +1,12 @@
+columna_a,columna_b,rho
+precio_log,precio_pct_cohorte,0.9817
+precio_log,precio_rango,0.9765
+precio_rango,precio_pct_cohorte,0.9631
+ficha_mac,ficha_n_plataformas,0.936
+cat_online_pvp,cat_pvp,0.8727
+ficha_tiene_logros,cat_steam_achievements,0.8644
+cat_dualsense_controller_support,cat_dualshock_controller_support,0.8596
+cat_tracked_controller_support,cat_vr_only,0.8448
+cat_remote_play_together,cat_shared_split_screen,0.8351
+idi_n_idiomas,idi_tiene_espanol,0.8313
+ficha_linux,ficha_n_plataformas,0.8085

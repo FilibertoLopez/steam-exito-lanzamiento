@@ -1,0 +1,10 @@
+bloque,prefijo,responsable,estado,columnas,disponibilidad,columnas_con_nulos
+precio,precio_,Filiberto,en main,5,Pre*,3.0
+fecha,fecha_,Filiberto,en main,5,Pre,0.0
+ficha,ficha_,Filiberto,en main,9,Pre,0.0
+generos,gen_,Luis,en main,15,Pre,0.0
+categorias,cat_,Luis,en main,44,Pre*,0.0
+idiomas,idi_,Luis,en main,7,Pre*,1.0
+desarrollador,dev_,Diana,pendiente,0,Pre,
+publisher,pub_,Diana,pendiente,0,Pre,
+objetivo,y_,Alejandra,pendiente,0,Objetivo,
