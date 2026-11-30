@@ -426,4 +426,40 @@ def test_generosConDtypeString():
     assert variables.loc[1, "gen_mkt_Indie"] == 1
     assert variables.loc[3, "gen_sin_dato"] == 1
 
+def test_categoriasConDtypeString():
+    """Comprueba la compatibilidad con columnas de tipo string."""
 
+    df = pd.DataFrame({
+        "app_id": [1, 2, 3, 4],
+        "categories": pd.Series(
+            [
+                '["Single-player", "Steam Trading Cards"]',
+                '["Multi-player", "Multi-player"]',
+                "[]",
+                None
+            ],
+            dtype="string"
+        )
+    })
+
+    resultado = variablesCategorias(df)
+
+    # verificar dimensiones e índice
+    assert resultado.shape == (4, 4)
+    assert resultado.index.name == "app_id"
+    assert resultado.index.tolist() == [1, 2, 3, 4]
+
+    # verificar la codificación de categorías
+    assert resultado.loc[1, "cat_single_player"] == 1
+    assert resultado.loc[2, "cat_multi_player"] == 1
+
+    # verificar la exclusión de Steam Trading Cards
+    assert "cat_steam_trading_cards" not in resultado.columns
+
+    # verificar los conteos y valores faltantes
+    assert resultado.loc[1, "cat_n_total"] == 1
+    assert resultado.loc[2, "cat_n_total"] == 1
+    assert resultado.loc[3, "cat_n_total"] == 0
+    assert resultado.loc[4, "cat_n_total"] == 0
+
+    assert resultado.isna().sum().sum() == 0

@@ -197,8 +197,13 @@ def variablesCategorias(df: pd.DataFrame, frecuenciaMinima: float = 0.01) -> pd.
     categoriasExcluir = set(config.CATEGORIAS_EXCLUIR)
 
     # Interpretar las categorías y eliminar las excluidas
-    categorias = df["categories"].map(
-        lambda valor: set(aLista(valor)) - categoriasExcluir
+    categorias = pd.Series(
+        [
+            set(aLista(valor)) - categoriasExcluir
+            for valor in df["categories"]
+        ],
+        index=df.index,
+        dtype=object
     )
 
     # Calcular la frecuencia absoluta de cada categoría
