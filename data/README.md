@@ -5,7 +5,8 @@
 - **Conjunto:** Steam Games Dataset – All Games (Kaggle), con estimaciones de SteamSpy.
 - **Autor:** Hubert Sidorowicz · **Licencia:** MIT
 - **URL:** <https://www.kaggle.com/datasets/hubertsidorowicz/steam-games-dataset-daily-updates>
-- **Frecuencia de actualización:** diaria. **Por eso el proyecto trabaja con una versión congelada** (acuerdo A-005).
+- **Frecuencia de actualización:** diaria. **Por eso el proyecto trabaja con una versión congelada** (acuerdos A-005 y A-008).
+- **Columnas:** el significado, el tipo, el momento (Pre, Pre\* o Post) y el tratamiento de cada columna están en el [diccionario de datos](../docs/02-diccionario-datos.md).
 
 ## Versión congelada del proyecto
 
@@ -28,19 +29,31 @@ descargar el dataset de Kaggle**: cambia todos los días y rompería la reproduc
 
 | Carpeta | Contenido | ¿Se versiona? |
 |---|---|---|
-| `raw/` | `steam_games_slim.parquet` o las partes `steam_parte_*.parquet` | Sí (8 archivos congelados) |
-| `interim/` | Resultados intermedios de limpieza | No |
-| `processed/` | Datos listos para modelar y partición | No |
-| `sample/` | Muestra pequeña con semilla fija | Sí |
+| `raw/` | Las 8 partes `steam_parte_*.parquet` de la versión congelada (PR #23, A-020) | Sí, con Git LFS |
+| `interim/` | Resultados intermedios: `top100.csv` y `hist.csv` del notebook `02d` | No |
+| `processed/` | Tabla para modelar (`steam_modelo.parquet`), partición (`particion.parquet`) y salidas de notebooks como `percentilesCohorte_juegos.csv` (`02b`) | No |
+| `sample/` | Reservada para una muestra pequeña con semilla fija; hoy está vacía. Las pruebas usan `tests/datos_mini.py` | Sí (solo `.gitkeep`) |
+
+`.gitignore` excluye todo lo de `raw/` salvo las partes congeladas, y todo lo de `interim/` y `processed/`.
 
 ## Cómo obtener los datos
 
 `carga.cargarSlim()` busca en `data/raw/`, en este orden: `steam_games_slim.parquet`, `steam_parte_*.parquet` y
 `steam_games.csv`. Elige **una** de estas formas.
 
-### Opción 1 (recomendada): el parquet congelado desde un dataset privado de Kaggle
+### Opción 1 (recomendada): las partes del repositorio
 
-Es la versión exacta con la que se calcularon todas las cifras del EDA.
+Las 8 partes de la versión congelada ya están en `data/raw/`, guardadas con Git LFS (`.gitattributes` manda los
+`*.parquet` a LFS). Si después de clonar los archivos pesan unos cuantos bytes, son los punteros de LFS y faltan los datos:
+
+```bash
+git lfs install
+git lfs pull
+```
+
+### Opción 2: el parquet congelado desde un dataset privado de Kaggle
+
+Es el mismo archivo, compartido como dataset privado `steam-games-slim` (A-008).
 
 1. **Quien tiene el archivo** (el notebook de Kaggle donde se creó `steam_games_slim.parquet`): *Output → New Dataset*,
    nombre `steam-games-slim`, visibilidad **Private**, y lo comparte con los demás integrantes.
@@ -52,7 +65,7 @@ pip install kaggle
 kaggle datasets download -d <usuario-kaggle>/steam-games-slim -p data/raw --unzip
 ```
 
-### Opción 2: el CSV público de Kaggle (versión distinta)
+### Opción 3: el CSV público de Kaggle (versión distinta)
 
 ```bash
 kaggle datasets download -d hubertsidorowicz/steam-games-dataset-daily-updates -p data/raw --unzip
@@ -61,7 +74,7 @@ kaggle datasets download -d hubertsidorowicz/steam-games-dataset-daily-updates -
 Deja `data/raw/steam_games.csv`. `cargarSlim()` lo lee, descarta las columnas pesadas y crea los indicadores `has_*`.
 **Advertencia:** ese conjunto se actualiza a diario, así que **no es la versión congelada**: los conteos pueden variar
 (p. ej., la muestra de 28,708 juegos) y `verificarVersion()` avisará. Sirve para trabajar y probar, pero las cifras
-finales del reporte deben salir de la Opción 1.
+finales del reporte deben salir de la versión congelada (opciones 1 o 2).
 
 ### Comprobar la versión
 
@@ -69,7 +82,40 @@ finales del reporte deben salir de la Opción 1.
 python -c "from steam_exito.carga import cargarSlim, verificarVersion; verificarVersion(cargarSlim())"
 ```
 
+## Del archivo a la muestra de modelado
+
+La limpieza (`pipeline.PASOS_LIMPIEZA`) y el filtro de la muestra dejan estas filas con la versión congelada. El detalle
+de cada regla está en la [estrategia de limpieza](../docs/04-estrategia-limpieza.md) y las figuras en
+[`notebooks/03_limpieza.ipynb`](../notebooks/03_limpieza.ipynb).
+
+| Etapa | Juegos | Quitados | Regla |
+|---|---:|---:|---|
+| Archivo congelado | 151,023 | — | `cargarSlim()` |
+| Fecha válida | 150,941 | 82 | Fecha vacía o inválida (A-005, A-008) |
+| Precio válido | 150,939 | 2 | Precio mayor que 100,000 USD (D-004) |
+| Solo videojuegos (universo limpio) | 149,384 | 1,555 | Software, videos y otros no-juegos (S1-04) |
+| Lanzados hasta 2024 | 95,904 | 53,480 | Periodo de la muestra (D-002, D-022) |
+| Con 50 reseñas o más (muestra) | 28,708 | 67,196 | Mínimo de reseñas (D-014) |
+
+Si la muestra no da 28,708 juegos con `config.UMBRAL_RESENAS = 50`, hay que investigar antes de seguir
+([reglas de integración](../docs/equipo/reglas-de-integracion.md), §9).
+
+## Archivos que genera el proyecto
+
+| Archivo | Lo genera | Cómo reproducirlo |
+|---|---|---|
+| `processed/steam_modelo.parquet` | `pipeline.correrPipeline(guardar=True)`: la muestra con todos los bloques de variables (`precio_`, `fecha_`, `ficha_`, `gen_`, `cat_`, `idi_`, `dev_`, `pub_`, `y_`) | `python -m steam_exito.pipeline` |
+| `processed/particion.parquet` | `evaluacion.particionTemporal` (S1-13): conjunto `train`, `valid` o `test` de cada juego, por fecha de lanzamiento | `python -m steam_exito.pipeline`, cuando la partición esté en `main` |
+| `processed/percentilesCohorte_juegos.csv` | Notebook `02b_percentiles_cohorte` | Ejecutar el notebook |
+| `interim/top100.csv` | Notebook `02d_evolucion_top100`: los 100 juegos con más recomendaciones en la versión congelada | Ejecutar el notebook |
+| `interim/hist.csv` | Notebook `02d_evolucion_top100`: historial mensual de reseñas descargado de Steam el 2026-11-22 | Pedirlo a Filiberto; con `descargarHistorial = True` se vuelve a consultar Steam, pero los datos cambian |
+
+Mientras haya funciones pendientes del Sprint 1, `python -m steam_exito.pipeline` las omite, lo indica y guarda la tabla
+sin esos bloques. Las figuras y tablas de los notebooks se guardan en `reports/figures/` y `reports/metrics/`, que sí
+se versionan.
+
 ## Partición
 
 Los índices de entrenamiento / validación / prueba salen de `evaluacion.particionTemporal` (por fecha de
-lanzamiento, sin aleatoriedad) y se guardan en `data/processed/`.
+lanzamiento, 70/15/15, sin aleatoriedad, D-020 y [decisión 0003](../docs/decisiones/0003-particion-temporal.md)) y se
+guardan en `data/processed/particion.parquet`.
