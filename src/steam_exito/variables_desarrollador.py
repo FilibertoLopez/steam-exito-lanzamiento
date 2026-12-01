@@ -132,7 +132,152 @@ def variablesPublisher(df: pd.DataFrame, mesesMinimos: int = config.MESES_ANTIGU
     """Mismas reglas que ``variablesDesarrollador`` para ``publishers`` (prefijo ``pub_``) más:
 
     - ``pub_es_autopublicado``: algún desarrollador es también publisher (booleano).
-    - ``pub_n_publicados_previos``: juegos previos del publisher.
+    - ``pub_n_publicados_previos``: cantidad de juegos previos DISTINTOS publicados
+      por cualquiera de los publishers asociados, sin duplicar títulos compartidos.
+    - ``pub_n_previos_maduros`` y ``pub_pct_pos_previo``: al considerar varios
+      publishers, cada app_id elegible se cuenta una sola vez.
+      A diferencia de ``pub_n_previos`` (máximo individual), este es el tamaño
+      de la unión histórica de publicaciones.
     Control del efecto "fama" (D-009). Issue: S1-08.
     """
-    raise NotImplementedError("Pendiente: Diana (S1-08)")
+    # Copia de trabajo: el bloque no modifica el DataFrame recibido.
+    columnas = ["app_id", "publishers", "release_date", "positive", "negative"]
+    if "developers" not in df.columns:
+        raise ValueError("variablesPublisher: falta columna developers")
+    faltantes = [c for c in columnas if c not in df.columns]
+    if faltantes:
+        raise ValueError(f"variablesPublisher: faltan columnas {faltantes}")
+
+    base = df[columnas].copy()
+    base["fecha"] = pd.to_datetime(base["release_date"], errors="coerce")
+    positivos = pd.to_numeric(base["positive"], errors="coerce")
+    negativos = pd.to_numeric(base["negative"], errors="coerce")
+    base["n_resenas"] = positivos + negativos
+    base["pct_pos"] = (positivos / base["n_resenas"]).where(base["n_resenas"] > 0)
+
+    # Interpretar listas mediante el parser oficial (nunca split manual).
+    # explode crea una fila por pareja (app_id, publisher).
+    base["publisher"] = base["publishers"].map(aLista)
+    entidades = (base[["app_id", "fecha", "n_resenas", "pct_pos", "publisher"]]
+                 .explode("publisher")
+                 .dropna(subset=["publisher", "fecha"])
+                 .drop_duplicates(["app_id", "publisher"])
+                 .sort_values(["publisher", "fecha", "app_id"], kind="stable"))
+
+    salida = pd.DataFrame(index=pd.Index(df["app_id"].to_numpy(), name="app_id"))
+    salida["pub_n_previos"] = 0
+    salida["pub_n_previos_maduros"] = 0
+    salida["pub_pct_pos_previo"] = np.nan
+    salida["pub_sin_historial"] = True
+    salida["pub_es_autopublicado"] = False
+    salida["pub_n_publicados_previos"] = 0
+    # Identificar autopublicación por coincidencia entre los nombres registrados.
+    # Comparación normalizada únicamente para este indicador (sin codificar nombres).
+    devs = df["developers"].map(aLista)
+    pubs = df["publishers"].map(aLista)
+    salida["pub_es_autopublicado"] = [
+        bool({x.casefold().strip() for x in ds} & {x.casefold().strip() for x in ps})
+        for ds, ps in zip(devs, pubs)
+    ]
+    if entidades.empty:
+        return salida
+
+    # Para cada juego, un antecedente es maduro si su fecha es <= fecha actual - mesesMinimos.
+    # Las búsquedas en arrays ordenados impiden incluir juegos futuros o del mismo día.
+    mesesMinimos = int(mesesMinimos)
+    umbralResenas = int(umbralResenas)
+    if mesesMinimos < 0 or umbralResenas < 0:
+        raise ValueError("mesesMinimos y umbralResenas deben ser no negativos")
+    entidades["fecha_limite"] = entidades["fecha"] - pd.DateOffset(months=mesesMinimos)
+    entidades["elegible"] = (entidades["n_resenas"].ge(umbralResenas)
+                              & entidades["pct_pos"].notna())
+    entidades["valor"] = entidades["pct_pos"].where(entidades["elegible"], 0.0)
+
+    # Las entidades con un único lanzamiento no pueden aportar antecedentes.
+    repetidos = entidades[entidades.groupby("publisher")["app_id"].transform("size") > 1]
+    parciales = []
+    for _, grupo in repetidos.groupby("publisher", sort=False):
+        fechas = grupo["fecha"].to_numpy(dtype="datetime64[ns]")
+        limites = grupo["fecha_limite"].to_numpy(dtype="datetime64[ns]")
+        elegibles = grupo["elegible"].to_numpy(dtype=np.int64)
+        valores = grupo["valor"].to_numpy(dtype=float)
+        acumuladoN = np.r_[0, np.cumsum(elegibles)]
+        acumuladoPct = np.r_[0.0, np.cumsum(valores)]
+        anterior = np.searchsorted(fechas, fechas, side="left")
+        # Con 0 meses seguimos excluyendo el mismo día.
+        lado = "right" if mesesMinimos > 0 else "left"
+        maduro = np.searchsorted(fechas, limites, side=lado)
+        parciales.append(pd.DataFrame({
+            "app_id": grupo["app_id"].to_numpy(),
+            "n_prev": anterior,
+            "n_cal": acumuladoN[maduro],
+            "suma": acumuladoPct[maduro],
+        }))
+
+    if parciales:
+        historial = (pd.concat(parciales, ignore_index=True)
+                     .groupby("app_id", sort=False)
+                     .agg(n_prev=("n_prev", "max"),
+                          n_cal=("n_cal", "sum"), suma=("suma", "sum")))
+        salida["pub_n_previos"] = historial["n_prev"].reindex(salida.index).fillna(0).astype("int64")
+        salida["pub_n_previos_maduros"] = historial["n_cal"].reindex(salida.index).fillna(0).astype("int64")
+        salida["pub_pct_pos_previo"] = ((historial["suma"] / historial["n_cal"])
+                                       .where(historial["n_cal"] > 0).reindex(salida.index))
+        salida["pub_sin_historial"] = salida["pub_n_previos_maduros"].eq(0)
+    # Para un solo publisher la unión coincide con su conteo individual.
+    salida["pub_n_publicados_previos"] = salida["pub_n_previos"].copy()
+
+    # Con varios publishers, un mismo app_id anterior puede aparecer en varias
+    # asociaciones. Se reúne la unión de videojuegos y se deduplica por app_id
+    # tanto en el conteo general como en los maduros y en su recepción promedio.
+    # Se procesan solo los juegos multipublisher para evitar un cruce global.
+    nPorJuego = entidades.groupby("app_id", sort=False)["publisher"].size()
+    idsMultipublisher = nPorJuego[nPorJuego > 1].index
+    if len(idsMultipublisher):
+        historiales = {
+            publisher: (
+                grupo["fecha"].to_numpy(dtype="datetime64[ns]"),
+                grupo["app_id"].to_numpy(),
+                grupo["elegible"].to_numpy(dtype=bool),
+                grupo["pct_pos"].to_numpy(dtype=float),
+            )
+            for publisher, grupo in entidades.groupby("publisher", sort=False)
+        }
+        multiples = entidades[entidades["app_id"].isin(idsMultipublisher)]
+        for app_id, grupo in multiples.groupby("app_id", sort=False):
+            fecha = grupo["fecha"].iloc[0]
+            fechaActual = fecha.to_datetime64()
+            limite = (fecha - pd.DateOffset(months=mesesMinimos)).to_datetime64()
+            antecedentes = []
+            maduros = []
+            for publisher in grupo["publisher"]:
+                fechas, ids, elegibles, porcentajes = historiales[publisher]
+                # side='left' excluye siempre lanzamientos del mismo día.
+                nAnteriores = np.searchsorted(fechas, fechaActual, side="left")
+                if nAnteriores:
+                    antecedentes.append(ids[:nAnteriores])
+                lado = "right" if mesesMinimos > 0 else "left"
+                nMaduros = np.searchsorted(fechas, limite, side=lado)
+                if nMaduros:
+                    validos = elegibles[:nMaduros]
+                    if np.any(validos):
+                        maduros.append(pd.DataFrame({
+                            "app_id": ids[:nMaduros][validos],
+                            "pct_pos": porcentajes[:nMaduros][validos],
+                        }))
+            salida.at[app_id, "pub_n_publicados_previos"] = (
+                np.unique(np.concatenate(antecedentes)).size if antecedentes else 0
+            )
+            if maduros:
+                # La recepción de un videojuego previo es única y no debe
+                # ponderarse más por aparecer ligado a varios publishers.
+                juegosUnicos = (pd.concat(maduros, ignore_index=True)
+                                 .drop_duplicates(subset="app_id"))
+                salida.at[app_id, "pub_n_previos_maduros"] = len(juegosUnicos)
+                salida.at[app_id, "pub_pct_pos_previo"] = juegosUnicos["pct_pos"].mean()
+                salida.at[app_id, "pub_sin_historial"] = False
+            else:
+                salida.at[app_id, "pub_n_previos_maduros"] = 0
+                salida.at[app_id, "pub_pct_pos_previo"] = np.nan
+                salida.at[app_id, "pub_sin_historial"] = True
+    return salida
