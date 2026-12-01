@@ -104,18 +104,20 @@ Si la muestra no da 28,708 juegos con `config.UMBRAL_RESENAS = 50`, hay que inve
 
 | Archivo | Lo genera | Cómo reproducirlo |
 |---|---|---|
-| `processed/steam_modelo.parquet` | `pipeline.correrPipeline(guardar=True)`: la muestra con todos los bloques de variables (`precio_`, `fecha_`, `ficha_`, `gen_`, `cat_`, `idi_`, `dev_`, `pub_`, `y_`) | `python -m steam_exito.pipeline` |
-| `processed/particion.parquet` | `evaluacion.particionTemporal` (S1-13): conjunto `train`, `valid` o `test` de cada juego, por fecha de lanzamiento | `python -m steam_exito.pipeline`, cuando la partición esté en `main` |
+| `processed/steam_modelo.parquet` | `pipeline.correrPipeline(guardar=True)`: la muestra de 28,708 juegos × 103 columnas (`app_id`, `name`, `release_date`, 95 predictoras en los bloques `precio_`, `fecha_`, `ficha_`, `gen_`, `cat_`, `idi_`, `dev_` y `pub_`, y 5 del objetivo `y_`) | `python -m steam_exito.pipeline` |
+| `processed/particion.parquet` | `evaluacion.particionTemporal` (S1-13): columna `conjunto` (`train`, `valid` o `test`) indexada por `app_id`; 20,098 / 4,311 / 4,299 juegos | `python -m steam_exito.pipeline` |
 | `processed/percentilesCohorte_juegos.csv` | Notebook `02b_percentiles_cohorte` | Ejecutar el notebook |
 | `interim/top100.csv` | Notebook `02d_evolucion_top100`: los 100 juegos con más recomendaciones en la versión congelada | Ejecutar el notebook |
 | `interim/hist.csv` | Notebook `02d_evolucion_top100`: historial mensual de reseñas descargado de Steam el 2026-11-22 | Pedirlo a Filiberto; con `descargarHistorial = True` se vuelve a consultar Steam, pero los datos cambian |
 
-Mientras haya funciones pendientes del Sprint 1, `python -m steam_exito.pipeline` las omite, lo indica y guarda la tabla
-sin esos bloques. Las figuras y tablas de los notebooks se guardan en `reports/figures/` y `reports/metrics/`, que sí
+`python -m steam_exito.pipeline` corre de punta a punta sin pasos pendientes (alrededor de 1 minuto), imprime la bitácora
+de filas y guarda los dos parquet. Si en el futuro falta alguna función, la omite, lo indica en «Pendientes» y guarda la
+tabla sin ese bloque. Las figuras y tablas de los notebooks se guardan en `reports/figures/` y `reports/metrics/`, que sí
 se versionan.
 
 ## Partición
 
 Los índices de entrenamiento / validación / prueba salen de `evaluacion.particionTemporal` (por fecha de
 lanzamiento, 70/15/15, sin aleatoriedad, D-020 y [decisión 0003](../docs/decisiones/0003-particion-temporal.md)) y se
-guardan en `data/processed/particion.parquet`.
+guardan en `data/processed/particion.parquet`: entrenamiento hasta el 2021-11-01, validación hasta el 2023-08-02 y prueba
+hasta el 2024-12-31.
