@@ -196,11 +196,12 @@ Etiquetas: tipo: tarea, resp: Diana, status: pendiente
 | S1-06 | Luis | `luis/s1-06-idiomas` | [#42](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/42) | Filiberto | Cumplido | 2026-11-30 |
 | S1-07 | Diana | | | Luis | Pendiente | |
 | S1-08 | Diana | | | Luis | Pendiente | |
-| S1-09 | Diana | | | Luis | Pendiente | |
-| S1-10 | Alejandra | | | Diana | Pendiente | |
-| S1-11 | Alejandra | | | Diana | Pendiente | |
-| S1-12 | Alejandra | | | Diana | Pendiente | |
-| S1-13 | Alejandra | | | Diana | Pendiente | |
-| S1-14 | Filiberto | | | Alejandra | Pendiente | |
+| S1-09 | Diana | `diana/s1-09-auditoria-pre` | [#35](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/35) | Luis | Cumplido | 2026-11-30 |
+| S1-10 | Alejandra | `alejandra/s1-10-objetivo` | [#29](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/29) | Diana | Cumplido | 2026-11-30 |
+| S1-11 | Alejandra | `alejandra/s1-11-filtrar-muestra` | [#31](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/31) | Diana | Cumplido | 2026-11-30 |
+| S1-12 | Alejandra | `alejandra/s1-12-sensibilidad` | [#32](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/32) | Diana | Cumplido | 2026-11-30 |
+| S1-13 | Alejandra | `alejandra/s1-13-particion-temp` | [#34](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/34) | Diana | Cumplido | 2026-11-30 |
+| S1-14 | Filiberto | `filiberto/s1-14-integracion` | [#45](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/45) | Alejandra | En curso | |
 | S1-R1 | Filiberto | `filiberto/s1-r1-planteamiento` | [#40](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/40) | Alejandra | Cumplido | 2026-11-30 |
-| S1-R2 a S1-R4 | ver tabla de reporte | | | cruzada | Pendiente | |
+| S1-R2 | Luis | `luis/s1-r2-fuentes-datos` | [#44](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/44) | Filiberto | Cumplido | 2026-11-30 |
+| S1-R3 y S1-R4 | ver tabla de reporte | | | cruzada | Pendiente | |
