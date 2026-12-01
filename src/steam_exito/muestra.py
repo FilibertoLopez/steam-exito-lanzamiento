@@ -77,9 +77,20 @@ def filtrarMuestra(df: pd.DataFrame, umbral: int = config.UMBRAL_RESENAS,
     """Filtra la tabla unificada a la muestra de modelado (D-002, D-008).
 
     Conserva juegos con ``y_n_resenas >= umbral`` y año de lanzamiento en [anioMin, anioMax]
-    (anioMin=None = sin límite inferior). Sin pesos. Con los datos congelados debe dar 28,708 juegos. Issue: S1-11.
+    (anioMin=None = sin límite inferior). Sin pesos. Con el pipeline completo y los datos congelados
+    debe dar 28,708 juegos. Issue: S1-11.
     """
-    raise NotImplementedError("Pendiente: Alejandra (S1-11)")
+    salida = df.copy()
+    nResenas = pd.to_numeric(salida["y_n_resenas"], errors="coerce")
+    fechas = pd.to_datetime(salida["release_date"], errors="coerce")
+    anios = fechas.dt.year
+
+    conserva = nResenas.notna() & nResenas.ge(umbral) & anios.notna()
+    conserva &= anios.le(anioMax)
+    if anioMin is not None:
+        conserva &= anios.ge(anioMin)
+
+    return salida.loc[conserva].copy()
 
 
 def sensibilidadMuestra(df: pd.DataFrame, umbrales=config.UMBRALES_SENSIBILIDAD,

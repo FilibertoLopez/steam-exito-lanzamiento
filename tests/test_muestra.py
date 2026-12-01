@@ -1,11 +1,15 @@
-"""Pruebas de construirObjetivo (S1-10). Los valores esperados se calcularon a mano sobre
-tests/datos_mini.py; la tabla de referencia está en el docstring de cada prueba."""
+"""Pruebas de construirObjetivo (S1-10) y filtrarMuestra (S1-11).
+
+Los valores esperados se calcularon a mano sobre tests/datos_mini.py; la tabla de referencia está
+en el docstring de cada prueba.
+"""
 import numpy as np
 import pandas as pd
 import pytest
 
 from steam_exito import config
-from steam_exito.muestra import construirObjetivo
+from steam_exito import contrato
+from steam_exito.muestra import construirObjetivo, filtrarMuestra
 from tests.datos_mini import crearDfMini
 
 
@@ -115,3 +119,116 @@ def test_cohortes_pequenas_se_agrupan(monkeypatch):
     assert y.loc[2, "y_pct_cohorte"] == pytest.approx(1.0)                      # el mejor
     assert y.loc[[2, 5], "y_bueno"].eq(1).all() and y.loc[[1, 3, 4, 10], "y_bueno"].eq(0).all()
     assert y.loc[8, "y_pct_cohorte"] == pytest.approx(2 / 3)                    # 2024 no cambia
+
+
+def _dfMuestra():
+    return pd.DataFrame({
+        "app_id": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+        "release_date": pd.to_datetime([
+            "2018-01-01",
+            "2019-01-01",
+            "2024-12-31",
+            "2025-01-01",
+            "2024-06-01",
+            None,
+            "2024-06-01",
+            "2024-06-01",
+            "2020-06-01",
+        ]),
+        "y_n_resenas": [50, 50, 100, 100, np.nan, 100, 30, 101, 49],
+        "otro": list("abcdefghi"),
+    })
+
+
+def test_filtrar_umbral_exacto_limites_anio_y_fecha_nula():
+    df = _dfMuestra()
+    salida = filtrarMuestra(df, umbral=50, anioMax=2024, anioMin=2019)
+    assert salida["app_id"].tolist() == [2, 3, 8]
+
+
+def test_filtrar_anio_minimo_none_sin_limite_inferior():
+    df = _dfMuestra()
+    salida = filtrarMuestra(df, umbral=50, anioMax=2024, anioMin=None)
+    assert 1 in salida["app_id"].values
+
+
+def test_filtrar_valores_por_defecto():
+    df = _dfMuestra()
+    salidaPorDefecto = filtrarMuestra(df)
+    salidaExplicita = filtrarMuestra(
+        df,
+        umbral=config.UMBRAL_RESENAS,
+        anioMax=config.ANIO_MAX,
+        anioMin=config.ANIO_MIN,
+    )
+    pd.testing.assert_frame_equal(salidaPorDefecto, salidaExplicita)
+
+
+def test_filtrar_resenas_exactas_y_umbral_personalizado():
+    df = _dfMuestra()
+
+    salida50 = filtrarMuestra(df, umbral=50, anioMax=2024, anioMin=None)
+    salida30 = filtrarMuestra(df, umbral=30, anioMax=2024, anioMin=None)
+
+    assert 2 in salida50["app_id"].values
+    assert 1 in salida50["app_id"].values
+    assert 9 not in salida50["app_id"].values
+    assert 7 in salida30["app_id"].values
+    assert len(salida30) > len(salida50)
+
+
+def test_filtrar_anio_maximo_incluido_y_superior_excluido():
+    df = pd.DataFrame({
+        "app_id": [1, 2],
+        "release_date": pd.to_datetime(["2024-12-31", "2025-01-01"]),
+        "y_n_resenas": [50, 50],
+    })
+    salida = filtrarMuestra(df, umbral=50, anioMax=2024, anioMin=None)
+    assert salida["app_id"].tolist() == [1]
+
+
+def test_filtrar_excluye_fecha_y_resenas_nulas():
+    df = _dfMuestra()
+    salida = filtrarMuestra(df, umbral=1, anioMax=2024, anioMin=None)
+    assert 5 not in salida["app_id"].values
+    assert 6 not in salida["app_id"].values
+
+
+def test_filtrar_no_modifica_y_conserva_columnas_y_orden():
+    df = _dfMuestra()
+    copia = df.copy()
+
+    salida = filtrarMuestra(df, umbral=100, anioMax=2024, anioMin=None)
+
+    pd.testing.assert_frame_equal(df, copia)
+    assert salida is not df
+    assert list(salida.columns) == list(df.columns)
+    assert salida["app_id"].tolist() == [3, 8]
+
+
+def test_filtrar_sin_resultados_devuelve_vacio_con_mismas_columnas():
+    df = _dfMuestra()
+    salida = filtrarMuestra(df, umbral=1000, anioMax=2024, anioMin=None)
+    assert salida.empty
+    assert list(salida.columns) == list(df.columns)
+    pd.testing.assert_frame_equal(
+        salida.dtypes.to_frame().T,
+        df.iloc[:0].dtypes.to_frame().T,
+    )
+
+
+def test_bajar_umbral_nunca_reduce_filas():
+    df = _dfMuestra()
+    conteoMayor = len(filtrarMuestra(df, umbral=30, anioMax=2024, anioMin=None))
+    conteoMenor = len(filtrarMuestra(df, umbral=10, anioMax=2024, anioMin=None))
+    assert conteoMenor >= conteoMayor
+
+
+def test_filtrar_registra_bitacora():
+    contrato.BITACORA.clear()
+    df = _dfMuestra()
+    filtrarMuestra(df)
+    bitacora = contrato.resumenBitacora()
+    assert list(bitacora["paso"]) == ["muestra"]
+    assert bitacora.loc[0, "funcion"] == "filtrarMuestra"
+    assert bitacora.loc[0, "filas_antes"] == len(df)
