@@ -197,7 +197,7 @@ Etiquetas: tipo: tarea, resp: Diana, status: pendiente
 | S1-07 | Diana | | | Luis | Pendiente | |
 | S1-08 | Diana | | | Luis | Pendiente | |
 | S1-09 | Diana | | | Luis | Pendiente | |
-| S1-10 | Alejandra | | | Diana | Pendiente | |
+| S1-10 | Alejandra | `alejandra/s1-10-objetivo` | [#29](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/29) | Diana | Cumplido | 2026-11-30 |
 | S1-11 | Alejandra | | | Diana | Pendiente | |
 | S1-12 | Alejandra | | | Diana | Pendiente | |
 | S1-13 | Alejandra | | | Diana | Pendiente | |
