@@ -16,7 +16,7 @@ actualizado: 2026-11-30
 Resumen del EDA unificado. Las secciones 1 a 12 salen de `notebooks/02_eda.ipynb`; las tablas están en `reports/metrics/02_eda_*.csv` y las figuras en `reports/figures/02_eda_*.png` (se generan al ejecutar el notebook). La sección 13 reúne los análisis complementarios de los notebooks 02a a 02d y la sección 14 los hallazgos de los EDA individuales. Este texto es la base de la §6 del reporte (tarea S1-R3): al pasarlo al reporte hay que convertirlo en prosa continua, numerar tablas y figuras e interpretarlas.
 
 > [!info] Versión de datos
-> Todas las cifras de las secciones 1 a 12 usan la **versión congelada del 2026-11-24** (acuerdo A-008). En la sección 13, las cifras de 13.2 y 13.3 ya usan la versión congelada (notebooks 02a y 02b, A-012); las de 13.4 y 13.5 siguen con la descarga del 2026-11-19 (150,199 filas) hasta que se vuelvan a ejecutar 02c y 02d, y 13.6 cita la exploración del 19-nov.
+> Todas las cifras de las secciones 1 a 12 usan la **versión congelada del 2026-11-24** (acuerdo A-008). En la sección 13, las cifras de 13.2 a 13.5 también usan la versión congelada (notebooks 02a a 02d, A-012); solo 13.6 cita la exploración del 19-nov.
 
 Las columnas y su momento (Id, Pre, Pre\*, Post) están descritas en el [diccionario de datos](02-diccionario-datos.md). Lo que se hará con cada una está en la [estrategia de limpieza](04-estrategia-limpieza.md).
 
@@ -171,13 +171,13 @@ La tabla completa de 17 hallazgos con su evidencia y la decisión para el pipeli
 - [ ] Cerrar las decisiones 0001 (objetivo), 0002 (umbral) y 0003 (partición).
 - [ ] Auditar con la tienda una muestra de juegos de 2021–2024 con cero reseñas.
 - [ ] Normalizar los nombres de idiomas traducidos (Luis, S1-06).
-- [ ] Volver a ejecutar los notebooks 02c y 02d con el archivo congelado y actualizar las secciones 13.4 y 13.5 (A-012; 02a y 02b ya están, #39).
+- [x] Volver a ejecutar los notebooks 02a a 02d con el archivo congelado y actualizar la sección 13 (A-012).
 - [ ] Idiomas como «mercado potencial» (número de hablantes): extensión opcional, fuera del alcance del Sprint 1.
 
 ## 13. Análisis complementarios (notebooks 02a a 02d)
 
-> [!warning] Cifras de la descarga del 2026-11-19
-> Las secciones 13.2 y 13.3 usan la versión congelada del 2026-11-24 (notebooks 02a y 02b, A-012). Las secciones 13.4 y 13.5 todavía usan la descarga del 2026-11-19 (150,199 filas); sus conclusiones cualitativas se mantienen, pero las cifras exactas cambiarán al volver a ejecutar 02c y 02d con la versión congelada.
+> [!warning] Versión de los datos en esta sección
+> Las secciones 13.1 a 13.5 usan la versión congelada del 2026-11-24 (notebooks 02a a 02d, A-012). La sección 13.6 resume una exploración previa con la descarga del 2026-11-19 y así se indica.
 
 ### 13.1 Lanzamientos por año
 
@@ -235,14 +235,14 @@ Un juego cuenta en cada género o categoría que tenga. Las barras muestran la m
 
 *Notebook:* [02d_evolucion_top100](../notebooks/02d_evolucion_top100.ipynb)
 
-El conjunto es una sola fotografía, así que no trae historia. El ranking se tomó de `recommendations` y la evolución mensual del histograma de reseñas que publica Steam para cada juego (historial descargado el 2026-11-22 y guardado en `data/interim/`).
+El conjunto es una sola fotografía, así que no trae historia. El ranking se tomó de `recommendations` en la versión congelada y la evolución mensual del histograma de reseñas que publica Steam para cada juego (historial descargado el 2026-11-22 y guardado en `data/interim/hist.csv`). Ni `hist.csv` ni `top100.csv` se versionan (`.gitignore` excluye `data/interim/`): `top100.csv` se regenera al ejecutar el notebook y, para obtener exactamente estas gráficas, hay que pedir `hist.csv` a Filiberto; con `descargarHistorial = True` se vuelve a consultar Steam, pero los datos cambian. Con la versión congelada quedan los mismos 100 juegos que con la descarga del 19-nov; solo cambian de lugar algunos de ellos.
 
 ![Reseñas mensuales del top 100](../reports/figures/evolucion_top100_mapa_calor.png)
 
 ![Evolución del top 10 y total del top 100](../reports/figures/evolucion_top10_y_total.png)
 
 - **Los lanzamientos exitosos concentran sus reseñas al inicio:** juegos como Black Myth: Wukong, HELLDIVERS 2, Palworld o Baldur's Gate 3 tienen un pico muy fuerte el mes de salida y luego bajan.
-- **Los veteranos se mantienen:** Counter-Strike 2 recibe entre 54,000 y 158,000 reseñas al mes, varias veces más que cualquier otro juego.
+- **Los veteranos se mantienen:** Counter-Strike 2 recibe entre 54,000 y 158,000 reseñas al mes, con una mediana mensual de 76,000, unas 4.5 veces la del siguiente juego (Grand Theft Auto V Legacy, 17,000). Solo lo superan algunos juegos en los meses siguientes a su lanzamiento, como Black Myth: Wukong, con 504,000 reseñas en agosto de 2024.
 - **El total del top 100 no crece:** suma entre 380,000 y 990,000 reseñas al mes, con picos cuando sale un juego grande.
 - **Implicación:** el volumen de reseñas premia tanto el tiempo en tienda como el éxito, lo que refuerza usar la proporción de positivas como objetivo.
 
