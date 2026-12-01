@@ -1,17 +1,161 @@
 ---
-titulo: Diccionario de datos
-estado: en revisión
+titulo: Diccionario de datos (§5 del reporte)
+estado: borrador (S1-R2)
+datos: versión congelada del 2026-11-24 (151,023 filas)
 notebook: notebooks/01_carga_perfilado.ipynb
-version_datos: 2026-11-19
-filas: 150199
-columnas: 42
+version_datos: 2026-11-24
+filas: 151023
+columnas: 33
+actualizado: 2026-11-30
+acuerdos: [A-005, A-008, D-003, D-007, D-010, D-011, D-012, D-013]
 ---
 
 # Diccionario de datos
 
+> [!note] Notas del borrador (borrar antes de entregar)
+> - Las tablas 5.1 a 5.4 se numeran por sección, de acuerdo con el formato de S1-R1.
+> - El diccionario original corresponde a la descarga del 19 de noviembre de 2026. La clasificación de esta sección se actualiza con el EDA unificado, el README de datos y las decisiones del Sprint 1.
+> - El anexo conserva el perfilado original como referencia técnica interna; no forma parte del cuerpo de la sección 5 que se integrará al reporte final.
+> - La clasificación de las 33 columnas se verificó contra `config.py` de la rama `main`.
+> - [PENDIENTE] Ajustar las referencias al formato bibliográfico definitivo que acuerde el equipo (A-013).
+
+## 5. Descripción de las fuentes de datos
+
+### 5.1 Origen y procedencia
+
+La descripción de los campos se basa en el perfilado del equipo y la documentación de Kaggle; no se dispone de un diccionario oficial campo por campo del autor. La fuente principal del proyecto es *Steam Games Dataset – All Games*, conjunto de datos publicado por Hubert Sidorowicz en Kaggle bajo licencia MIT, según la documentación del repositorio. Integra información de dos fuentes: Steam Store, la tienda de distribución digital de videojuegos de Valve, y SteamSpy, que proporciona estimaciones y estadísticas de actividad de los juegos en Steam (Sidorowicz, s. f.). El conjunto se actualiza diariamente.
+
+La información de la tienda permite caracterizar los juegos por su precio, géneros, categorías, idiomas, plataformas compatibles, fecha de lanzamiento, desarrolladores y distribuidores. También se dispone de señales posteriores al lanzamiento, como los conteos de reseñas positivas y negativas y las estimaciones de propietarios. Esta distinción es central para el proyecto: se busca estimar la recepción de un juego a partir de información que podría conocerse antes de su lanzamiento, no a partir de los resultados que obtiene posteriormente (§4).
+
+El conjunto es observacional y corresponde a una instantánea del catálogo en la fecha de descarga. No constituye una serie histórica de las fichas de los juegos ni contiene una asignación experimental de sus características. Por ello, permite estudiar asociaciones predictivas, pero no identificar por sí mismo efectos causales.
+
+### 5.2 Archivos y estructura del conjunto de datos
+
+La unidad de registro es una aplicación de Steam, identificada por `app_id`. Aunque el interés del proyecto son los videojuegos, la fuente incluye también aplicaciones de software y otros contenidos; el filtro correspondiente se describe en la §7. El identificador es único en la tabla principal y se utiliza para relacionar registros y variables derivadas.
+
+**Tabla 5.1.** Archivos de origen y versión de trabajo.
+
+| Archivo | Fecha de referencia | Filas | Columnas | Uso |
+|---|---|---:|---:|---|
+| `steam_games.csv` | 19-nov-2026 | 150,199 | 42 | Fuente principal perfilada en el diccionario original |
+| `steam_games_reviews.csv` | 19-nov-2026 | 13,568 | 3 | Archivo complementario, excluido del modelo |
+| `steam_games_slim.parquet` | 24-nov-2026 | 151,023 | 33 | Versión congelada de trabajo |
+
+Fuente: [Diccionario histórico](#anexo-técnico-diccionario-original-del-19-de-noviembre-de-2026) y [README de datos](../data/README.md).
+
+El archivo `steam_games_reviews.csv` contiene `app_id`, `name` y `reviews`. Aunque su nombre sugiere que contiene opiniones de usuarios, la inspección del archivo del 19 de noviembre mostró que el campo `reviews` contiene citas de prensa o premios publicados en las fichas de la tienda, con cobertura de aproximadamente el 9 % de los registros. Por esta razón no se incorpora al modelo. Los conteos de reseñas de usuarios que permiten construir la variable objetivo provienen de `positive` y `negative` en el archivo principal.
+
+Para facilitar el procesamiento y conservar una base común, se preparó una versión reducida (*slim*). Se eliminaron nueve columnas: `about_the_game`, `detailed_description`, `short_description`, `header_image`, `screenshots`, `movies`, `packages`, `tags` y `metacritic_url`. Además, `website`, `support_url`, `support_email` y `notes` se sustituyeron, respectivamente, por los indicadores `has_website`, `has_support_url`, `has_support_email` y `has_notes`. Así se pasó de 42 a 33 columnas sin que esta reducción de dimensionalidad constituyera un filtro de registros. El archivo resultante conserva los campos necesarios para construir el objetivo y los bloques de predictores previstos, sin incorporar textos libres, imágenes ni etiquetas de usuarios.
+
+### 5.3 Versionado y reproducibilidad
+
+La actualización diaria del conjunto de Kaggle produjo diferencias entre los análisis exploratorios individuales. Cada integrante trabajó inicialmente con una descarga distinta; por tanto, los conteos y las estadísticas descriptivas no correspondían al mismo universo.
+
+**Tabla 5.2.** Número de registros de las descargas utilizadas en los análisis exploratorios individuales.
+
+| Descarga | Registros |
+|---|---:|
+| 1 | 145,257 |
+| 2 | 150,199 |
+| 3 | 150,643 |
+| 4 | 151,023 |
+
+Fuente: [Análisis exploratorio unificado, §1](03-analisis-exploratorio.md). Las descargas se presentan en orden ascendente de tamaño.
+
+Las diferencias no son únicamente de tamaño: una actualización puede incorporar aplicaciones y modificar atributos o conteos de reseñas de las que ya existían. Por ejemplo, los análisis individuales reportaron entre 62,178 y 67,929 juegos sin reseñas. Si se mezclaran estas versiones, las comparaciones entre resultados y las particiones de evaluación podrían dejar de ser reproducibles.
+
+Para resolver el problema se adoptó la descarga del **24 de noviembre de 2026** como fuente única del proyecto (A-008, que cierra A-005). Su versión reducida contiene 151,023 registros y 33 columnas; la última fecha de lanzamiento registrada en la configuración es el 24 de noviembre de 2026. Los datos se almacenan en `data/raw/` como `steam_games_slim.parquet` o como ocho partes (`steam_parte_1.parquet` a `steam_parte_8.parquet`).
+
+La función `cargarSlim()` centraliza la lectura y `verificarVersion()` comprueba la correspondencia con la versión congelada. La configuración y el README registran las huellas de referencia:
+
+- SHA-256 del parquet original: `eb64467236ae174808e76ff94e8f9304bcc0ad7faec756c2bc9099cb49431992`.
+- Huella de `app_id`: `337e875fa555995e2668a38019fe3c5bb4567418c2e92dd09c166d0a9c9d0cd3`.
+
+La huella de identificadores permite comprobar el universo de aplicaciones, mientras que el SHA-256 identifica el archivo original de referencia. La congelación evita cambios de fuente durante el desarrollo; no convierte, sin embargo, los valores actuales de la tienda en valores históricos al lanzamiento. Las cifras de la versión del 19 de noviembre se conservan únicamente como antecedente documental. Los resultados del reporte deben calcularse sobre la versión congelada.
+
+### 5.4 Disponibilidad temporal y diccionario de variables
+
+La disponibilidad temporal de cada columna determina su admisibilidad como predictor. Se retoman las convenciones del diccionario original, con la clasificación de la versión reducida del EDA unificado y las decisiones D-010 y D-012. Se distingue entre el momento en que un atributo podría conocerse y el momento en que se observó su valor.
+
+**Tabla 5.3.** Clasificación de las 33 columnas según disponibilidad temporal.
+
+| Momento | Columnas | Definición y uso |
+|---|---:|---|
+| Id | 4 | Identificadores y metadatos de disponibilidad de fuentes; llave, control o descarte |
+| Pre | 13 | Atributos que pueden conocerse antes del lanzamiento; candidatos a predictores, filtros o variables derivadas |
+| Pre\* | 5 | Atributos cuyo valor en la instantánea pudo cambiar después del lanzamiento; uso condicionado o descarte |
+| Post | 11 | Resultados posteriores al lanzamiento; objetivo, validación descriptiva o descarte |
+| **Total** | **33** | |
+
+Fuente: elaboración propia con base en el [diccionario histórico](#anexo-técnico-diccionario-original-del-19-de-noviembre-de-2026), el [EDA unificado](03-analisis-exploratorio.md) y el [plan del Sprint 1](equipo/sprint-1-tareas.md). Se separan los cuatro campos Id de las 17 columnas que el EDA agrupa como Pre/identificadores/indicadores.
+
+**Tabla 5.4.** Diccionario de las columnas de la versión congelada y su rol previsto.
+
+| Columna | Tipo conceptual | Descripción | Momento | Rol |
+|---|---|---|---|---|
+| `app_id` | Entero | Identificador de aplicación | Id | Llave |
+| `name` | Texto | Nombre del título | Id | Identificación y revisión de registros; no predictor |
+| `steam_store_available` | Booleano | Disponibilidad de datos de Steam Store | Id | Control de calidad / filtro |
+| `steam_spy_available` | Booleano | Disponibilidad de datos de SteamSpy | Id | Control de fuente / descarte |
+| `release_date` | Fecha | Fecha de lanzamiento | Pre | Filtro, cohorte, partición y predictores de calendario |
+| `price_status` | Categórico | Estado del precio (gratuito, de pago o no disponible) | Pre | Filtro / control; no predictor independiente |
+| `developers` | Lista | Estudios desarrolladores | Pre | Predictoras de historial derivadas |
+| `publishers` | Lista | Distribuidores o editores | Pre | Predictoras de historial y autopublicación derivadas |
+| `genres` | Multicategórico | Géneros, etiquetas comerciales y otros grupos | Pre | Predictoras derivadas y filtro de no-juegos |
+| `achievements` | Conteo | Número de logros | Pre | Predictoras derivadas |
+| `windows` | Booleano | Compatibilidad con Windows | Pre | Descartar como predictor individual; verificar uso en el conteo de plataformas |
+| `mac` | Booleano | Compatibilidad con macOS | Pre | Predictora |
+| `linux` | Booleano | Compatibilidad con Linux | Pre | Predictora |
+| `has_website` | Booleano | Presencia de sitio web | Pre | Predictora |
+| `has_support_url` | Booleano | Presencia de página de soporte | Pre | Predictora |
+| `has_support_email` | Booleano | Presencia de correo de soporte | Pre | Predictora |
+| `has_notes` | Booleano | Presencia de aviso de contenido | Pre | Predictora |
+| `price` | Decimal (USD) | Precio observado en la fecha de descarga | Pre\* | Predictoras derivadas con reserva |
+| `categories` | Multicategórico | Funciones y características de Steam | Pre\* | Predictoras derivadas con reserva; excluye Trading Cards |
+| `dlc_count` | Conteo | Número actual de contenidos descargables asociados | Pre\* | Descartar por riesgo de fuga |
+| `supported_languages` | Lista / HTML | Idiomas de interfaz o subtítulos | Pre\* | Predictoras derivadas con reserva |
+| `full_audio_languages` | Lista | Idiomas con doblaje completo | Pre\* | Predictoras derivadas con reserva |
+| `estimated_owners` | Rango ordinal | Intervalo estimado de propietarios | Post | Validación descriptiva, no predictor |
+| `positive` | Conteo | Reseñas positivas de usuarios | Post | Construcción del objetivo |
+| `negative` | Conteo | Reseñas negativas de usuarios | Post | Construcción del objetivo |
+| `recommendations` | Conteo | Recomendaciones registradas en la tienda | Post | Validación descriptiva, no predictor |
+| `peak_ccu` | Conteo | Pico de jugadores simultáneos reportado | Post | Descartar |
+| `metacritic_score` | Numérico | Calificación de Metacritic | Post | Validación descriptiva potencial; excluido como predictor |
+| `user_score` | Numérico | Calificación de usuarios | Post | Descartar |
+| `average_playtime_forever` | Minutos | Tiempo medio histórico de juego | Post | Descartar |
+| `median_playtime_forever` | Minutos | Mediana histórica del tiempo de juego | Post | Descartar |
+| `average_playtime_2weeks` | Minutos | Tiempo medio de juego en las últimas dos semanas | Post | Descartar |
+| `median_playtime_2weeks` | Minutos | Mediana del tiempo de juego en las últimas dos semanas | Post | Descartar |
+
+Fuente: elaboración propia con base en los documentos citados en la Tabla 5.3 y el [planteamiento del problema, §4.4](01-planteamiento.md). Los tipos son conceptuales, no necesariamente los tipos físicos de pandas antes de la limpieza. Los roles describen el uso previsto en el Sprint 1, no la selección definitiva de predictores.
+
+De las columnas Pre, los identificadores de estudios no se codifican directamente: su alta cardinalidad motiva el uso de variables de historial previo. La fecha de lanzamiento permite obtener mes y día de la semana, además de definir cohortes y particiones; ni el año ni la antigüedad se incorporan como predictores directos (D-013). Los conteos `positive` y `negative` se reservan para construir la variable objetivo principal `y_pct_pos`, definida en la §4.3 como la proporción de reseñas positivas entre el total de reseñas. El volumen de reseñas es una medida complementaria de tracción, no una variable predictora del mismo juego.
+
+### 5.5 Fuga de información y limitaciones de las fuentes
+
+La principal restricción temporal es que los atributos de la ficha se observaron en la fecha de descarga, no necesariamente al lanzamiento. Un estudio puede ampliar los idiomas, modificar el precio o agregar categorías tras observar la recepción del juego. Las columnas Pre\* representan este riesgo de fuga de información. Conforme a D-010, se incorporarán con reserva las variables admisibles de este grupo y se comparará el desempeño de modelos con y sin ellas mediante ablación. `dlc_count` y la categoría Steam Trading Cards se excluyen por su dependencia potencial del desempeño posterior al lanzamiento. Las columnas Post tampoco se usan como predictoras (D-012).
+
+El mismo criterio exige cautela con los demás atributos de la ficha y con el historial de estudios: que un dato se clasifique como Pre no demuestra que su valor actual estuviera disponible entonces. Para el historial se consideran únicamente juegos anteriores que satisfacen las condiciones de madurez y volumen de reseñas (D-011). Dado que las reseñas provienen de una instantánea y no de un historial de observaciones fechadas, esta restricción reduce el riesgo temporal, pero no demuestra que los conteos observados coincidan con los disponibles en la fecha de cada lanzamiento.
+
+La fuente presenta, además, formatos heterogéneos, valores faltantes y códigos que representan ausencia de información. No todos los ceros tienen el mismo significado: un precio de cero puede identificar un juego gratuito, mientras que un cero en ciertos indicadores de actividad puede significar que la fuente no dispone del dato. En los idiomas, una lista vacía de doblaje puede indicar ausencia de audio completo y no equivale necesariamente a un dato desconocido. El tratamiento de estos casos se desarrolla en las §§6 y 7.
+
+Finalmente, el dataset no contiene ventas verificadas, ingresos, presupuestos de marketing, seguidores ni listas de deseos previas al lanzamiento. Los intervalos de propietarios de SteamSpy son estimaciones, no transacciones observadas. Por ello, el objetivo mide recepción entre quienes publican reseñas y no éxito comercial directo. El umbral de reseñas de la muestra restringe también el alcance de las conclusiones a juegos con suficiente tracción. Estas limitaciones deben tenerse presentes al interpretar el desempeño predictivo y formular recomendaciones.
+
+## Referencias
+
+- Sidorowicz, H. (s. f.). *Steam Games Dataset – All Games* [Conjunto de datos]. Kaggle. https://www.kaggle.com/datasets/hubertsidorowicz/steam-games-dataset-daily-updates (versión de trabajo descargada el 24 de noviembre de 2026).
+- Documentación del proyecto: [Diccionario histórico](#anexo-técnico-diccionario-original-del-19-de-noviembre-de-2026), [Análisis exploratorio de datos](03-analisis-exploratorio.md), [Planteamiento del problema](01-planteamiento.md), [README de datos](../data/README.md) y [Sprint 1](equipo/sprint-1-tareas.md).
+
+---
+
+## Anexo técnico: diccionario original del 19 de noviembre de 2026
+
+> [!warning] Referencia histórica, no incorporar al cuerpo del reporte final
+> El contenido siguiente conserva el perfilado original de 150,199 filas y 42 columnas. Sus cifras, roles, clasificaciones temporales, notas de almacenamiento y pendientes corresponden a esa etapa del proyecto; pueden haber sido sustituidos por acuerdos posteriores. Para la versión vigente y los roles previstos del Sprint 1, consultar la sección 5 de este documento y el [README de datos](../data/README.md).
+
 Describe las 42 columnas de `steam_games.csv` y las 3 de `steam_games_reviews.csv`. Para cada una dice qué contiene, si se conoce antes del lanzamiento y qué papel tendrá en el modelo. Lo que se hace con cada columna está en [Estrategia de limpieza](04-estrategia-limpieza.md), y las variables que se derivan de ellas en [Ingeniería de variables](05-ingenieria-variables.md).
 
-## Fuente
+### Fuente
 
 | Atributo | Valor |
 |---|---|
@@ -27,7 +171,7 @@ Describe las 42 columnas de `steam_games.csv` y las 3 de `steam_games_reviews.cs
 > [!info] Cómo se construyó este diccionario
 > Los tipos, conteos, porcentajes y rangos se calcularon leyendo los CSV completos con pandas. El autor no publica un diccionario oficial campo por campo, así que las descripciones se infieren del nombre de cada columna, de su contenido y de la descripción del dataset en Kaggle.
 
-## Archivos
+### Archivos
 
 | Archivo | Tamaño | Filas | Columnas | Llave |
 |---|---:|---:|---:|---|
@@ -36,9 +180,9 @@ Describe las 42 columnas de `steam_games.csv` y las 3 de `steam_games_reviews.cs
 
 Los dos archivos se unen por `app_id`.
 
-## Convenciones
+### Convenciones
 
-### Momento
+#### Momento
 
 Indica cuándo se conoce el dato. Es el criterio central del proyecto, porque solo se pueden usar como predictores los factores disponibles antes del lanzamiento.
 
@@ -49,7 +193,7 @@ Indica cuándo se conoce el dato. Es el criterio central del proyecto, porque so
 | **Pre\*** | Se conoce antes, pero el valor guardado es el actual de la tienda al 2026-11-19 y pudo cambiar después del lanzamiento | Predictora con reserva; se documenta como limitación |
 | **Post** | Se genera después del lanzamiento | Variable objetivo, validación o descarte por fuga de información |
 
-### Rol
+#### Rol
 
 | Rol | Significado |
 |---|---|
@@ -60,7 +204,7 @@ Indica cuándo se conoce el dato. Es el criterio central del proyecto, porque so
 | **Llave** | Identifica el registro |
 | **Descartar** | No se usa |
 
-### Faltantes y «sin dato»
+#### Faltantes y «sin dato»
 
 - **% faltantes** cuenta celdas nulas, en blanco, `[]` o `{}` sobre las 150,199 filas.
 - En las columnas marcadas con **⁰**, la fuente usa un valor para indicar que no tiene información, y ese valor también cuenta como faltante:
@@ -70,7 +214,7 @@ Indica cuándo se conoce el dato. Es el criterio central del proyecto, porque so
 - Las columnas de tipo lista o diccionario vienen como texto JSON y se convierten con `json.loads`.
 - Al leer el CSV hay que usar `keep_default_na=False, na_values=[""]`. Si no, pandas convierte en nulos el juego llamado «NULL» y una nota con el texto «None».
 
-## Variables de `steam_games.csv`
+### Variables de `steam_games.csv`
 
 | # | Columna | Tipo | Descripción | Momento | Rol | % faltantes | Notas |
 |---:|---|---|---|---|---|---:|---|
@@ -117,7 +261,7 @@ Indica cuándo se conoce el dato. Es el criterio central del proyecto, porque so
 | 41 | `steam_store_available` | Booleano | Se obtuvieron datos de la Steam Store | Id | Filtro | 0.00 % | True 150,185 · False 14. Las 14 filas en False coinciden con los vacíos de `windows`, `mac` y `linux`. |
 | 42 | `steam_spy_available` | Booleano | Se obtuvieron datos de SteamSpy | Id | Descartar | 0.00 % | Constante (siempre True) en esta versión. |
 
-## Variables de `steam_games_reviews.csv`
+### Variables de `steam_games_reviews.csv`
 
 | # | Columna | Tipo | Descripción | Momento | Rol | % faltantes | Notas |
 |---:|---|---|---|---|---|---:|---|
@@ -128,9 +272,9 @@ Indica cuándo se conoce el dato. Es el criterio central del proyecto, porque so
 > [!warning] Diferencia con la descripción de Kaggle
 > Kaggle dice que este archivo trae hasta 100 reseñas en inglés por juego, en JSON. En la versión descargada (2026-11-19), `reviews` es texto plano con citas de prensa, una fila por juego.
 
-## Valores categóricos
+### Valores categóricos
 
-### Rangos de `estimated_owners`
+#### Rangos de `estimated_owners`
 
 Las 26 cadenas del CSV se reducen a 14 rangos ordinales. Los conteos suman los dos formatos.
 
@@ -153,7 +297,7 @@ Las 26 cadenas del CSV se reducen a 14 rangos ordinales. Los conteos suman los d
 
 El rango 100M – 200M solo aparece en el formato con puntos (`100,000,000 .. 200,000,000`).
 
-### Géneros (`genres`)
+#### Géneros (`genres`)
 
 Según el acuerdo de la sesión del 2026-11-22, los géneros se separan en tres grupos, porque las etiquetas comerciales son independientes del tipo de juego:
 
@@ -167,7 +311,7 @@ Según el acuerdo de la sesión del 2026-11-22, los géneros se separan en tres 
 
 Education, Episodic y Short quedan en el filtro solo cuando son el único género; si acompañan a un género de juego, el título se conserva. Las listas completas de categorías, etiquetas e idiomas con sus frecuencias están en la nota «Perfil de columnas – steam_games.csv».
 
-## Resumen por momento y rol
+### Resumen por momento y rol
 
 | Momento | Columnas | Predictora | Objetivo | Validación | Filtro / llave | Descartar |
 |---|---:|---:|---:|---:|---:|---:|
@@ -179,7 +323,7 @@ Education, Episodic y Short quedan en el filtro solo cuando son el único géner
 
 `tags` se cuenta como Pre\* y `release_date` como predictora, aunque también funciona como filtro. Hay dos cambios respecto a la estrategia de limpieza: `estimated_owners` pasa de objetivo a validación, por el acuerdo de usar la proporción de reseñas positivas como variable objetivo, y `price_status` queda como filtro, porque `price` ya contiene la información de gratis o de pago.
 
-## Variable objetivo
+### Variable objetivo
 
 La variable objetivo acordada es la proporción de reseñas positivas:
 
@@ -189,7 +333,7 @@ $$
 
 El volumen \( $\log(1 + positive + negative)$ \) queda como medida complementaria de alcance. Las dos se construyen solo con juegos de las cohortes acordadas (se excluyen 2025 y 2026). Los detalles están en [0001 Variable objetivo](decisiones/0001-variable-objetivo.md) y [0002 Mínimo de reseñas](decisiones/0002-minimo-de-resenas.md).
 
-## Problemas de calidad
+### Problemas de calidad
 
 1. **Formatos mezclados**: `genres`, `categories`, `screenshots`, `supported_languages`, `tags`, `packages` y `estimated_owners` traen dos estructuras distintas, probablemente de dos versiones del proceso de recolección. En `categories` el cambio ocurre alrededor de 2019.
 2. **Ceros que significan «sin dato»** en las nueve columnas marcadas con ⁰.
@@ -200,7 +344,7 @@ El volumen \( $\log(1 + positive + negative)$ \) queda como medida complementari
 7. **Columnas constantes o casi vacías**: `steam_spy_available`, `windows`, `user_score` y `metacritic_url`.
 8. **Alta cardinalidad**: `developers` y `publishers` no pueden codificarse directamente.
 
-## Pendientes
+### Pendientes
 
 - [ ] Auditar una muestra de juegos de 2021–2024 con cero reseñas contra la tienda para saber si son ceros reales o datos sin actualizar.
 - [ ] Confirmar en una fuente primaria el umbral de publicación de `recommendations`.
