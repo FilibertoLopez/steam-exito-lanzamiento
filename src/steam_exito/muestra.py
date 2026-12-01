@@ -8,11 +8,14 @@ from steam_exito.contrato import bloqueVariables, pasoLimpieza
 
 def _agruparCohortes(anio: pd.Series) -> pd.Series:
     """Agrupa los años iniciales con pocos juegos en una sola cohorte "<= año" (como el EDA 02b).
-
-    Un año es "pequeño" si tiene menos de ``config.COHORTE_MIN_JUEGOS`` juegos. Se agrupan todos los
-    años anteriores al primer año que sí alcanza el mínimo; la cohorte agrupada se etiqueta con el
-    año previo a ese (con los datos congelados, 2008 = "<= 2008"). Las fechas inválidas (NaN) no
-    pertenecen a ninguna cohorte. Solo cuenta juegos por año: no usa ningún valor del objetivo.
+    Un año es "pequeño" si tiene menos de `config.COHORTE_MIN_JUEGOS` juegos REGISTRADOS (con fecha
+    válida), no solo los elegibles por umbral de reseñas. El criterio sirve para agrupar años con poco
+    catálogo y mantiene la cohorte independiente del umbral y de los datos de reseñas: depende solo de
+    la fecha. Se agrupan todos los años anteriores al primer año que alcanza el mínimo; con los datos
+    congelados, 2008 = "<= 2008". Con umbral 30, 50 y 100 la frontera es la misma y cada cohorte no
+    agrupada tiene al menos 194 juegos elegibles. Las fechas inválidas (NaN) no pertenecen a ninguna
+    cohorte. La agrupación depende de la tabla recibida: en el pipeline se llama con la tabla limpia
+    completa. No usa ningún valor del objetivo.
     """
     conteo = anio.value_counts().sort_index()
     grandes = conteo[conteo >= config.COHORTE_MIN_JUEGOS]
