@@ -103,7 +103,7 @@ Fuente: elaboración propia con base en el [diccionario histórico](#anexo-técn
 | `publishers` | Lista | Distribuidores o editores | Pre | Predictoras de historial y autopublicación derivadas |
 | `genres` | Multicategórico | Géneros, etiquetas comerciales y otros grupos | Pre | Predictoras derivadas y filtro de no-juegos |
 | `achievements` | Conteo | Número de logros | Pre | Predictoras derivadas |
-| `windows` | Booleano | Compatibilidad con Windows | Pre | Descartar como predictor individual; verificar uso en el conteo de plataformas |
+| `windows` | Booleano | Compatibilidad con Windows | Pre | Solo dentro de `ficha_n_plataformas`; no es predictora individual |
 | `mac` | Booleano | Compatibilidad con macOS | Pre | Predictora |
 | `linux` | Booleano | Compatibilidad con Linux | Pre | Predictora |
 | `has_website` | Booleano | Presencia de sitio web | Pre | Predictora |
@@ -112,7 +112,7 @@ Fuente: elaboración propia con base en el [diccionario histórico](#anexo-técn
 | `has_notes` | Booleano | Presencia de aviso de contenido | Pre | Predictora |
 | `price` | Decimal (USD) | Precio observado en la fecha de descarga | Pre\* | Predictoras derivadas con reserva |
 | `categories` | Multicategórico | Funciones y características de Steam | Pre\* | Predictoras derivadas con reserva; excluye Trading Cards |
-| `dlc_count` | Conteo | Número actual de contenidos descargables asociados | Pre\* | Descartar por riesgo de fuga |
+| `dlc_count` | Conteo | Número actual de contenidos descargables asociados | Pre\* | Descartar por riesgo de fuga (D-012) |
 | `supported_languages` | Lista / HTML | Idiomas de interfaz o subtítulos | Pre\* | Predictoras derivadas con reserva |
 | `full_audio_languages` | Lista | Idiomas con doblaje completo | Pre\* | Predictoras derivadas con reserva |
 | `estimated_owners` | Rango ordinal | Intervalo estimado de propietarios | Post | Validación descriptiva, no predictor |
@@ -133,7 +133,7 @@ De las columnas Pre, los identificadores de estudios no se codifican directament
 
 ### 5.5 Fuga de información y limitaciones de las fuentes
 
-La principal restricción temporal es que los atributos de la ficha se observaron en la fecha de descarga, no necesariamente al lanzamiento. Un estudio puede ampliar los idiomas, modificar el precio o agregar categorías tras observar la recepción del juego. Las columnas Pre\* representan este riesgo de fuga de información. Conforme a D-010, se incorporarán con reserva las variables admisibles de este grupo y se comparará el desempeño de modelos con y sin ellas mediante ablación. `dlc_count` y la categoría Steam Trading Cards se excluyen por su dependencia potencial del desempeño posterior al lanzamiento. Las columnas Post tampoco se usan como predictoras (D-012).
+La principal restricción temporal es que los atributos de la ficha se observaron en la fecha de descarga, no necesariamente al lanzamiento. Un estudio puede ampliar los idiomas, modificar el precio o agregar categorías tras observar la recepción del juego. Las columnas Pre\* representan este riesgo de fuga de información. Conforme a D-010, se incorporarán con reserva las variables admisibles de este grupo y se comparará el desempeño de modelos con y sin ellas mediante ablación. `dlc_count` (D-012) y la categoría Steam Trading Cards se excluyen por su dependencia potencial del desempeño posterior al lanzamiento. Las columnas Post tampoco se usan como predictoras (D-012).
 
 El mismo criterio exige cautela con los demás atributos de la ficha y con el historial de estudios: que un dato se clasifique como Pre no demuestra que su valor actual estuviera disponible entonces. Para el historial se consideran únicamente juegos anteriores que satisfacen las condiciones de madurez y volumen de reseñas (D-011). Dado que las reseñas provienen de una instantánea y no de un historial de observaciones fechadas, esta restricción reduce el riesgo temporal, pero no demuestra que los conteos observados coincidan con los disponibles en la fecha de cada lanzamiento.
 
