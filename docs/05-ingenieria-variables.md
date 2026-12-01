@@ -11,8 +11,7 @@ acuerdos: [A-003, A-008, D-002, D-003, D-004, D-005, D-010, D-011, D-012, D-013,
 
 > **NOTAS PARA ALEJANDRA (borrar antes de entregar)**
 > - Borrador del issue S1-R4. Estructura: §7.1 a §7.9 más referencias.
-> - Todo lo marcado como **[PENDIENTE: …]** depende de código que aún no está en `main` (S1-03 a S1-09, S1-14) o de regenerar cifras con S1-04. Las cifras sin marca salen de `docs/03`, `docs/04`, las decisiones 0001 a 0004 y los CSV de tus tareas.
-> - Las cifras marcadas **[PRELIMINAR]** son de tu limpieza mínima (sin `quitarNoJuegos`) y deben reemplazarse cuando entre S1-04.
+> - Todo lo marcado como **[PENDIENTE: …]** depende de S1-07, S1-08, S1-09, S1-14 o de decisiones del equipo.
 > - Numeración de tablas y figuras: «7.x» para no chocar con las Figuras 1 a 15 de la §6. Tablas 7.1 a 7.4; Figuras 7.1 a 7.5.
 > - Las figuras se generan con `python scripts/generar_figuras_reporte.py` (la 7.4 la genera el script de S1-12). Hasta que existan los PNG, las imágenes aparecerán rotas en GitHub.
 > - Las referencias bibliográficas están citadas de memoria: verifica los datos y dales el formato que pidan los lineamientos.
@@ -58,7 +57,7 @@ Las cifras de esta sección se calcularon con la versión congelada, adoptada co
 | Archivo congelado (24-nov-2026) | — | — | 151,023 |
 | Fecha de lanzamiento inválida | `limpiarFechas` | 82 | 150,941 |
 | Precio atípico (107,500 USD) | `limpiarPrecios` (D-004) | 2 | 150,939 |
-| No son videojuegos (software, video) | `quitarNoJuegos` (D-005) **[PENDIENTE: confirmar al integrar S1-04]** | 1,555 | 149,384 |
+| No son videojuegos (software, video) | `quitarNoJuegos` (D-005) | 1,555 | 149,384 |
 | **Universo limpio (todos los años)** | | | **149,384** |
 | Lanzados después de 2024 | `filtrarMuestra` (D-002) | 53,480 | 95,904 |
 | **Universo hasta 2024** | | | **95,904** |
@@ -109,18 +108,17 @@ El año y la antigüedad se usan solo para formar cohortes y particionar: nunca 
 **Periodo.** Se excluyen los juegos lanzados en 2025 y 2026 (D-002), porque aún no acumulan historial de reseñas: la proporción de juegos sin reseñas es del 77 % en 2025 y del 99 % en 2026, contra menos de 40 % en 2021 a 2024. Con ello se elimina casi todo juego con menos de 12 meses en la tienda, y el 79 % de la muestra tiene cuatro años o más. No se fijó un año inicial (decisión 0004, pendiente de cierre). Se evaluó como sensibilidad el periodo desde 2019, que tiene épocas más parecidas a las actuales pero una muestra menor.
 
 **Tabla 7.2. Sensibilidad de la muestra al umbral y al periodo (`03_sensibilidad_muestra.csv`).**
-**[PRELIMINAR: calculada con limpieza mínima, sin `quitarNoJuegos`; reemplazar al regenerar con S1-04. Con el pipeline completo se esperan 35,378 / 28,708 / 21,424 juegos en el caso «todo» y un universo de 95,904.]**
 
 | Umbral | Periodo | Juegos | % del universo | Media de `y_pct_pos` | Desviación |
 |---:|---|---:|---:|---:|---:|
-| 30 | Todo | 35,816 | 36.83 | 0.775 | 0.162 |
-| 30 | Desde 2019 | 20,464 | 21.04 | 0.808 | 0.146 |
-| **50** | **Todo** | **29,043** | **29.86** | **0.782** | **0.156** |
-| 50 | Desde 2019 | 15,990 | 16.44 | 0.813 | 0.138 |
-| 100 | Todo | 21,643 | 22.25 | 0.793 | 0.148 |
-| 100 | Desde 2019 | 11,497 | 11.82 | 0.820 | 0.132 |
+| 30 | Todo | 35,378 | 36.89 | 0.776 | 0.162 |
+| 30 | Desde 2019 | 20,250 | 21.11 | 0.808 | 0.146 |
+| **50** | **Todo** | **28,708** | **29.93** | **0.782** | **0.156** |
+| 50 | Desde 2019 | 15,823 | 16.50 | 0.814 | 0.138 |
+| 100 | Todo | 21,424 | 22.34 | 0.793 | 0.148 |
+| 100 | Desde 2019 | 11,394 | 11.88 | 0.821 | 0.132 |
 
-*Fuente: `reports/metrics/03_sensibilidad_muestra.csv`. El universo (97,258 juegos en esta versión preliminar) son los juegos con fecha válida y año de lanzamiento hasta 2024, sin importar el número de reseñas.*
+*Fuente: `reports/metrics/03_sensibilidad_muestra.csv`. El universo (95,904 juegos) son los juegos con fecha válida y año de lanzamiento hasta 2024, sin importar el número de reseñas.*
 
 La Tabla 7.2 muestra dos regularidades. Al subir el umbral, la media de la proporción aumenta y su dispersión disminuye: se gana estabilidad en el objetivo a costa de una muestra menor y más sesgada hacia juegos con tracción. Al restringir el periodo a 2019 o después, la media es más alta y la dispersión menor, porque la recepción promedio crece con los años (de 0.713 en 2014 a 0.834 en 2024), pero se pierde cerca de la mitad de la muestra, incluyendo todos los juegos anteriores a esa fecha.
 
@@ -128,7 +126,7 @@ La Tabla 7.2 muestra dos regularidades. Al subir el umbral, la media de la propo
 
 ![Figura 7.4. Sensibilidad de la muestra](../reports/figures/03_sensibilidad_muestra.png)
 
-*Figura 7.4. Sensibilidad del tamaño de la muestra y de la dispersión del objetivo al umbral de reseñas y al periodo. **[PENDIENTE: regenerarlo con S1-04 antes de entregar la versión final.]***
+*Figura 7.4. Sensibilidad del tamaño de la muestra y de la dispersión del objetivo al umbral de reseñas y al periodo.*
 
 **[PENDIENTE: decisión final de las decisiones 0002 y 0004 en la sesión del 30-nov, con base en la Tabla 7.2. Redactar aquí qué se decidió y por qué.]**
 
@@ -138,27 +136,27 @@ La Tabla 7.2 muestra dos regularidades. Al subir el umbral, la media de la propo
 
 Se construyeron nueve bloques de variables, uno por prefijo, cada uno con una fila por juego, columnas numéricas o booleanas, sin infinitos y sin ninguna columna posterior al lanzamiento. Los faltantes se conservan como valores nulos y, cuando la ausencia es informativa, se acompañan de un indicador `*_sin_dato`. El verificador del contrato de cada bloque rechaza las columnas con nombres de variables posteriores al lanzamiento y los prefijos incorrectos.
 
-**Tabla 7.3. Bloques de variables.** **[PENDIENTE: completar «Columnas» con el conteo real del notebook 04 y revisar cada fila con su responsable.]**
+**Tabla 7.3. Bloques de variables.**
 
 | Bloque | Prefijo | Variables principales | Justificación (evidencia del EDA) | Columnas |
 |---|---|---|---|---|
-| Precio | `precio_` | log del precio, gratis, sin dato, rango, percentil dentro del año | Relación no lineal con la recepción (H3): 5 a 20 USD por encima de su cohorte; 40 USD o más por debajo. Es el precio actual (Pre\*) | [PENDIENTE] |
-| Fecha | `fecha_` | mes (y su seno y coseno), día de la semana, fin de semana | El mes varía poco (rango de 0.02); sin año ni antigüedad (D-013) | [PENDIENTE] |
-| Ficha | `ficha_` | plataformas Mac y Linux, logros (log e indicador), sitio, soporte, aviso adulto | Mac y Linux se asocian con mejor recepción (+0.05 sobre la cohorte); logros +0.044 | [PENDIENTE] |
-| Géneros | `gen_` | indicadores de 33 géneros, etiquetas de marketing, número de géneros, sin dato | Massively Multiplayer (−0.108) y Early Access (−0.068) los más rezagados; marketing separado de género (D-005) | [PENDIENTE] |
-| Categorías | `cat_` | indicadores de las 36 categorías con al menos 1 % de los juegos, conteos | Multijugador en línea por debajo y servicios de Steam por encima de la cohorte; se excluye Steam Trading Cards | [PENDIENTE] |
-| Idiomas | `idi_` | número de idiomas y de audios, inglés, español, chino, ruso | Asociación débil (Spearman de 0.055 con la proporción); se conserva para contrastar H4 | [PENDIENTE] |
+| Precio | `precio_` | log del precio, gratis, sin dato, rango, percentil dentro del año | Relación no lineal con la recepción (H3): 5 a 20 USD por encima de su cohorte; 40 USD o más por debajo. Es el precio actual (Pre\*) | 5 |
+| Fecha | `fecha_` | mes (y su seno y coseno), día de la semana, fin de semana | El mes varía poco (rango de 0.02); sin año ni antigüedad (D-013) | 5 |
+| Ficha | `ficha_` | plataformas Mac y Linux, logros (log e indicador), sitio, soporte, aviso adulto | Mac y Linux se asocian con mejor recepción (+0.05 sobre la cohorte); logros +0.044 | 9 |
+| Géneros | `gen_` | indicadores de 9 géneros de juego, 3 etiquetas de marketing, aviso maduro, número de géneros y sin dato | Massively Multiplayer (−0.108) y Early Access (−0.068) los más rezagados; marketing separado de género (D-005) | 15 |
+| Categorías | `cat_` | indicadores de las 42 categorías con al menos 1 % de los juegos y dos conteos | Multijugador en línea por debajo y servicios de Steam por encima de la cohorte; se excluye Steam Trading Cards | 44 |
+| Idiomas | `idi_` | número de idiomas y de audios, inglés, español, chino, ruso y sin dato | Asociación débil (Spearman de 0.055 con la proporción); se conserva para contrastar H4 | 7 |
 | Desarrollador | `dev_` | juegos previos, previos maduros, proporción positiva previa, sin historial | Mayor asociación de todos los predictores (Spearman de 0.475 con la proporción); cobertura del 32.5 % | [PENDIENTE] |
 | Publisher | `pub_` | igual que desarrollador más autopublicado | Spearman de 0.451; el 63 % de los juegos se autopublica | [PENDIENTE] |
 | Objetivo | `y_` | proporción, Wilson, percentil de cohorte, bueno, número de reseñas | §7.3 | 5 |
 
 ### 7.5.1 Codificación de las variables categóricas
 
-Las variables con múltiples valores (géneros, categorías) se codifican con indicadores binarios («multi-hot»), de modo que un juego puede tener varios a la vez. Los géneros se normalizan (variantes traducidas) y las etiquetas de marketing (Indie, Early Access y Free To Play) se separan del género real, porque describen la estrategia comercial, no el tipo de juego (D-005). Se conservan solo las categorías presentes en al menos el 1 % de los juegos, decididas con el universo completo y no juego por juego; las menos frecuentes se resumen en un conteo. No se codifican los nombres de desarrollador ni de publisher (94,211 y 79,912 valores distintos, casi todos con un solo juego): se derivan variables de su historial (D-006, D-009).
+Las variables con múltiples valores (géneros, categorías) se codifican con indicadores binarios («multi-hot»), de modo que un juego puede tener varios a la vez. Los géneros se normalizan (variantes traducidas) y las etiquetas de marketing (Indie, Early Access y Free To Play) se separan del género real, porque describen la estrategia comercial, no el tipo de juego (D-005). Aunque hay 33 géneros distintos tras normalizar, no son 33 columnas: el bloque de géneros tiene 15 (9 géneros de juego de `config.GENEROS_JUEGO`, 3 etiquetas de marketing, aviso maduro, número de géneros y sin dato). Se conservan solo las categorías presentes en al menos el 1 % de los juegos, decididas con el universo completo y no juego por juego; las menos frecuentes se resumen en un conteo. No se codifican los nombres de desarrollador ni de publisher (94,211 y 79,912 valores distintos, casi todos con un solo juego): se derivan variables de su historial (D-006, D-009).
 
 ### 7.5.2 Transformaciones
 
-Las variables muy asimétricas se transforman en lugar de recortarse: el precio y los logros se usan en escala logarítmica, y el precio también como percentil dentro del año de lanzamiento. El mes se representa con su seno y coseno, para respetar su carácter cíclico. Dos variables (el logaritmo del precio y su percentil por cohorte) tienen correlación de 0.98; se documentan para elegir una en el modelado. Tampoco se usan las descripciones ni las etiquetas de usuarios: el procesamiento de texto queda fuera del alcance (D-007) y las etiquetas se generan después del lanzamiento.
+Las variables muy asimétricas se transforman en lugar de recortarse: el precio y los logros se usan en escala logarítmica, y el precio también como percentil dentro del año de lanzamiento. `precio_pct_cohorte` se calcula con los juegos del mismo año que están presentes en la tabla de entrada; los juegos gratis reciben el rango promedio de sus empates (alrededor de 0.06). Como las variables se construyen antes de la partición, el percentil usa precios de juegos del mismo año que pueden quedar en otro conjunto; no usa el objetivo. El mes se representa con su seno y coseno, para respetar su carácter cíclico. Dos variables (el logaritmo del precio y su percentil por cohorte) tienen correlación de 0.98; se documentan para elegir una en el modelado. Tampoco se usan las descripciones ni las etiquetas de usuarios: el procesamiento de texto queda fuera del alcance (D-007) y las etiquetas se generan después del lanzamiento.
 
 ### 7.5.3 Escalamiento
 
@@ -188,7 +186,7 @@ La proporción media de reseñas positivas sube año con año (0.713 en 2014; 0.
 
 Los cortes se calculan con los cuantiles de la fecha de lanzamiento al 70 % y al 85 %; los juegos con la fecha del corte quedan en el conjunto anterior y, como todos los juegos de un mismo día van al mismo conjunto, nunca se parte un día. La asignación no usa aleatoriedad ni ninguna columna distinta de la fecha.
 
-**Tabla 7.4. Partición temporal de la muestra.** **[PENDIENTE: confirmar con el pipeline completo (S1-04 integrado) y reemplazar por `03_particion_cortes.csv`. El EDA §4 reporta 20,098 en entrenamiento; el notebook guardado, 20,099. Con la limpieza mínima, sin S1-04, se obtuvo 20,333 / 4,356 / 4,354 y cortes 2021-10-27 y 2023-07-28 **[PRELIMINAR]**.]**
+**Tabla 7.4. Partición temporal de la muestra.**
 
 | Conjunto | Juegos | Desde | Hasta | Media de `y_pct_pos` |
 |---|---:|---|---|---:|
@@ -196,7 +194,7 @@ Los cortes se calculan con los cuantiles de la fecha de lanzamiento al 70 % y al
 | Validación | 4,311 | 2021-11-02 | 2023-08-02 | 0.815 |
 | Prueba | 4,299 | 2023-08-03 | 2024-12-31 | 0.831 |
 
-*Fuente: `docs/03` §4 y decisión 0003.*
+*Fuente: `reports/metrics/03_particion_cortes.csv`; fechas de corte de `evaluacion.fechasDeCorte` y decisión 0003.*
 
 La Tabla 7.4 muestra el efecto de la deriva: la media de la proporción es 0.067 mayor en prueba que en entrenamiento. Como referencia mínima, predecir la media del entrenamiento en el conjunto de prueba da una raíz del error cuadrático medio de 0.150 con un sesgo de +0.067 (la desviación del conjunto de prueba es 0.135); todo modelo debe superarla y el sesgo debe reportarse. La «tasa base de la cohorte» se evalúa con la media del año anterior, no con la del propio año, porque en el momento de predecir esta última no se conoce. Además, en el Sprint 2 se evaluará una partición agrupada por desarrollador como prueba de robustez.
 
@@ -237,12 +235,9 @@ La Tabla 7.4 muestra el efecto de la deriva: la media de la proporción es 0.067
 
 | # | Pendiente | Depende de | Sección |
 |---|---|---|---|
-| 1 | Reemplazar la Tabla 7.2 y regenerar la figura de sensibilidad | S1-04 (#30) integrado y script con `quitarNoJuegos` | §7.4 |
-| 2 | Reemplazar la Tabla 7.4 por `03_particion_cortes.csv` y confirmar 20,098 contra 20,099 | S1-04 y respuesta de Filiberto sobre el archivo del EDA | §7.7 |
-| 3 | Confirmar el embudo con la bitácora del pipeline | S1-14 | §7.2 |
-| 4 | Completar el número de columnas por bloque y validar las filas de la Tabla 7.3 | S1-02 a S1-09 y notebook 04 | §7.5 |
-| 5 | Decidir y redactar el escalamiento | Reunión del 30-nov y Sprint 2 | §7.5.3 |
-| 6 | Redactar la decisión final de 0002 y 0004 | Reunión del 30-nov | §7.4 |
-| 7 | Volver a correr `scripts/generar_figuras_reporte.py` tras S1-04 y subir los PNG | S1-04 integrada | §7.1 a §7.7 |
-| 8 | §7.8 | S1-14 | §7.8 |
-| 9 | Verificar el formato de las referencias | Lineamientos del curso | Referencias |
+| 1 | Confirmar el embudo con la bitácora del pipeline | S1-14 | §7.2 |
+| 2 | Completar `dev_` y `pub_` y validar las filas pendientes de la Tabla 7.3 | S1-07, S1-08 y notebook 04 | §7.5 |
+| 3 | Decidir y redactar el escalamiento | Reunión del 30-nov y Sprint 2 | §7.5.3 |
+| 4 | Redactar la decisión final de 0002 y 0004 | Reunión del 30-nov | §7.4 |
+| 5 | §7.8 | S1-14 | §7.8 |
+| 6 | Verificar el formato de las referencias | Lineamientos del curso | Referencias |
