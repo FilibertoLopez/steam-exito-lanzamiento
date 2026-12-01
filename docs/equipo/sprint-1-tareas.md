@@ -186,20 +186,21 @@ Etiquetas: tipo: tarea, resp: Diana, status: pendiente
 
 ## Seguimiento
 
-| Tarea | Responsable | Rama | PR | Revisor | Status |
-|---|---|---|---|---|---|
-| S1-01 | Filiberto | `filiberto/s1-01-limpieza-basica` | [#25](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/25) | Alejandra | En curso (PR en revisión) |
-| S1-02 | Filiberto | `filiberto/s1-02-precio-fecha` | [#27](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/27) | Alejandra | En curso (PR en revisión; depende de #25) |
-| S1-03 | Filiberto | | | Alejandra | Pendiente |
-| S1-04 | Luis | | | Filiberto | Pendiente |
-| S1-05 | Luis | | | Filiberto | Pendiente |
-| S1-06 | Luis | | | Filiberto | Pendiente |
-| S1-07 | Diana | | | Luis | Pendiente |
-| S1-08 | Diana | | | Luis | Pendiente |
-| S1-09 | Diana | | | Luis | Pendiente |
-| S1-10 | Alejandra | | | Diana | Pendiente |
-| S1-11 | Alejandra | | | Diana | Pendiente |
-| S1-12 | Alejandra | | | Diana | Pendiente |
-| S1-13 | Alejandra | | | Diana | Pendiente |
-| S1-14 | Filiberto | | | Alejandra | Pendiente |
-| S1-R1 a S1-R4 | ver tabla de reporte | | | cruzada | Pendiente |
+| Tarea | Responsable | Rama | PR | Revisor | Status | Merge |
+|---|---|---|---|---|---|---|
+| S1-01 | Filiberto | `filiberto/s1-01-limpieza-basica` | [#25](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/25) | Alejandra | Cumplido | 2026-11-29 |
+| S1-02 | Filiberto | `filiberto/s1-02-precio-fecha` | [#37](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/37) | Alejandra | Cumplido | 2026-11-29 |
+| S1-03 | Filiberto | `filiberto/s1-03-ficha` | [#38](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/38) | Alejandra | Cumplido | 2026-11-29 |
+| S1-04 | Luis | `luis/s1-04-generos` | [#30](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/30) | Filiberto | Cumplido | 2026-11-29 |
+| S1-05 | Luis | `luis/s1-05-categorias` | [#41](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/41) | Filiberto | Cumplido | 2026-11-30 |
+| S1-06 | Luis | `luis/s1-06-idiomas` | [#42](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/42) | Filiberto | Cumplido | 2026-11-30 |
+| S1-07 | Diana | | | Luis | Pendiente | |
+| S1-08 | Diana | | | Luis | Pendiente | |
+| S1-09 | Diana | | | Luis | Pendiente | |
+| S1-10 | Alejandra | | | Diana | Pendiente | |
+| S1-11 | Alejandra | | | Diana | Pendiente | |
+| S1-12 | Alejandra | | | Diana | Pendiente | |
+| S1-13 | Alejandra | | | Diana | Pendiente | |
+| S1-14 | Filiberto | | | Alejandra | Pendiente | |
+| S1-R1 | Filiberto | `filiberto/s1-r1-planteamiento` | [#40](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/40) | Alejandra | Cumplido | 2026-11-30 |
+| S1-R2 a S1-R4 | ver tabla de reporte | | | cruzada | Pendiente | |
