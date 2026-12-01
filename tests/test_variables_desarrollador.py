@@ -2,6 +2,7 @@
 import numpy as np
 import pandas as pd
 import pytest
+from tests.datos_mini import crearDfMini
 
 from steam_exito.variables_desarrollador import variablesDesarrollador
 
@@ -93,3 +94,25 @@ def test_deduplicacion_despues_de_los_filtros():
     resultado = variablesDesarrollador(datos, mesesMinimos=12, umbralResenas=50)
     assert resultado.loc[23, "dev_n_previos_maduros"] == 1
     assert resultado.loc[23, "dev_pct_pos_previo"] == pytest.approx(.6)
+
+def test_historial_con_datos_mini():
+    """Valida el historial con los datos comunes del equipo."""
+    df = crearDfMini()
+
+    resultado = variablesDesarrollador(
+        df,
+        mesesMinimos=12,
+        umbralResenas=50
+    )
+
+    # El juego 3 tiene dos antecedentes maduros del Estudio A.
+    assert resultado.loc[3, "dev_n_previos"] == 2
+    assert resultado.loc[3, "dev_n_previos_maduros"] == 2
+    assert resultado.loc[3, "dev_pct_pos_previo"] == pytest.approx(0.85)
+    assert not bool(resultado.loc[3, "dev_sin_historial"])
+
+    # El juego 6 pertenece al Estudio C y no tiene antecedentes.
+    assert resultado.loc[6, "dev_n_previos"] == 0
+    assert resultado.loc[6, "dev_n_previos_maduros"] == 0
+    assert np.isnan(resultado.loc[6, "dev_pct_pos_previo"])
+    assert bool(resultado.loc[6, "dev_sin_historial"])

@@ -77,44 +77,44 @@ def variablesDesarrollador(df: pd.DataFrame, mesesMinimos: int = config.MESES_AN
     # por (app_id actual, app_id anterior) antes de contar y promediar.
     # Así una colaboración entre desarrolladores no da doble peso al mismo juego.
     repetidos = entidades[entidades.groupby("desarrollador")["app_id"].transform("size") > 1]
-    previos_individuales = []
-    parejas_elegibles = []
+    previosIndividuales = []
+    parejasElegibles = []
     for _, grupo in repetidos.groupby("desarrollador", sort=False):
         fechas = grupo["fecha"].to_numpy(dtype="datetime64[ns]")
         limites = grupo["fecha_limite"].to_numpy(dtype="datetime64[ns]")
         apps = grupo["app_id"].to_numpy()
         anterior = np.searchsorted(fechas, fechas, side="left")
-        previos_individuales.append(pd.DataFrame({
+        previosIndividuales.append(pd.DataFrame({
             "app_id": apps, "n_prev": anterior,
         }))
 
         # Posiciones de los lanzamientos que sí tienen reseñas suficientes.
-        pos_elegibles = np.flatnonzero(grupo["elegible"].to_numpy(dtype=bool))
-        if not len(pos_elegibles):
+        posElegibles = np.flatnonzero(grupo["elegible"].to_numpy(dtype=bool))
+        if not len(posElegibles):
             continue
-        fechas_elegibles = fechas[pos_elegibles]
+        fechasElegibles = fechas[posElegibles]
         # 'left' para 0 meses impide incluir un juego del mismo día.
         lado = "right" if mesesMinimos > 0 else "left"
-        cantidades = np.searchsorted(fechas_elegibles, limites, side=lado)
+        cantidades = np.searchsorted(fechasElegibles, limites, side=lado)
         total = int(cantidades.sum())
         if not total:
             continue
         # Crear pares vectorizados evitando un apply por juego o un producto cruzado.
         offsets = np.repeat(np.cumsum(cantidades) - cantidades, cantidades)
-        indice_previo = np.arange(total) - offsets
-        parejas_elegibles.append(pd.DataFrame({
+        indicePrevio = np.arange(total) - offsets
+        parejasElegibles.append(pd.DataFrame({
             "app_id": np.repeat(apps, cantidades),
-            "app_id_previo": apps[pos_elegibles][indice_previo],
-            "pct_pos_previo": grupo["pct_pos"].to_numpy()[pos_elegibles][indice_previo],
+            "app_id_previo": apps[posElegibles][indicePrevio],
+            "pct_pos_previo": grupo["pct_pos"].to_numpy()[posElegibles][indicePrevio],
         }))
 
-    if previos_individuales:
-        experiencia = (pd.concat(previos_individuales, ignore_index=True)
+    if previosIndividuales:
+        experiencia = (pd.concat(previosIndividuales, ignore_index=True)
                       .groupby("app_id", sort=False)["n_prev"].max())
         salida["dev_n_previos"] = experiencia.reindex(salida.index).fillna(0).astype("int64")
 
-    if parejas_elegibles:
-        antecedentes = (pd.concat(parejas_elegibles, ignore_index=True)
+    if parejasElegibles:
+        antecedentes = (pd.concat(parejasElegibles, ignore_index=True)
                         .drop_duplicates(["app_id", "app_id_previo"]))
         resumen = antecedentes.groupby("app_id", sort=False).agg(
             n_cal=("app_id_previo", "size"),
