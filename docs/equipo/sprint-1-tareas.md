@@ -194,8 +194,8 @@ Etiquetas: tipo: tarea, resp: Diana, status: pendiente
 | S1-04 | Luis | `luis/s1-04-generos` | [#30](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/30) | Filiberto | Cumplido | 2026-11-29 |
 | S1-05 | Luis | `luis/s1-05-categorias` | [#41](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/41) | Filiberto | Cumplido | 2026-11-30 |
 | S1-06 | Luis | `luis/s1-06-idiomas` | [#42](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/42) | Filiberto | Cumplido | 2026-11-30 |
-| S1-07 | Diana | | | Luis | Pendiente | |
-| S1-08 | Diana | | | Luis | Pendiente | |
+| S1-07 | Diana | `diana/s1-07-historial-dev` | [#28](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/28) | Luis | Cumplido | 2026-12-01 |
+| S1-08 | Diana | `diana/s1-08-historial-pub` | [#33](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/33) | Luis | Cumplido | 2026-12-01 |
 | S1-09 | Diana | `diana/s1-09-auditoria-pre` | [#35](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/35) | Luis | Cumplido | 2026-11-30 |
 | S1-10 | Alejandra | `alejandra/s1-10-objetivo` | [#29](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/29) | Diana | Cumplido | 2026-11-30 |
 | S1-11 | Alejandra | `alejandra/s1-11-filtrar-muestra` | [#31](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/31) | Diana | Cumplido | 2026-11-30 |
