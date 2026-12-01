@@ -201,8 +201,8 @@ def variablesPublisher(df: pd.DataFrame, mesesMinimos: int = config.MESES_ANTIGU
         limites = grupo["fecha_limite"].to_numpy(dtype="datetime64[ns]")
         elegibles = grupo["elegible"].to_numpy(dtype=np.int64)
         valores = grupo["valor"].to_numpy(dtype=float)
-        acumulado_n = np.r_[0, np.cumsum(elegibles)]
-        acumulado_pct = np.r_[0.0, np.cumsum(valores)]
+        acumuladoN = np.r_[0, np.cumsum(elegibles)]
+        acumuladoPct = np.r_[0.0, np.cumsum(valores)]
         anterior = np.searchsorted(fechas, fechas, side="left")
         # Con 0 meses seguimos excluyendo el mismo día.
         lado = "right" if mesesMinimos > 0 else "left"
@@ -210,8 +210,8 @@ def variablesPublisher(df: pd.DataFrame, mesesMinimos: int = config.MESES_ANTIGU
         parciales.append(pd.DataFrame({
             "app_id": grupo["app_id"].to_numpy(),
             "n_prev": anterior,
-            "n_cal": acumulado_n[maduro],
-            "suma": acumulado_pct[maduro],
+            "n_cal": acumuladoN[maduro],
+            "suma": acumuladoPct[maduro],
         }))
 
     if parciales:
@@ -231,9 +231,9 @@ def variablesPublisher(df: pd.DataFrame, mesesMinimos: int = config.MESES_ANTIGU
     # asociaciones. Se reúne la unión de videojuegos y se deduplica por app_id
     # tanto en el conteo general como en los maduros y en su recepción promedio.
     # Se procesan solo los juegos multipublisher para evitar un cruce global.
-    n_por_juego = entidades.groupby("app_id", sort=False)["publisher"].size()
-    ids_multipublisher = n_por_juego[n_por_juego > 1].index
-    if len(ids_multipublisher):
+    nPorJuego = entidades.groupby("app_id", sort=False)["publisher"].size()
+    idsMultipublisher = nPorJuego[nPorJuego > 1].index
+    if len(idsMultipublisher):
         historiales = {
             publisher: (
                 grupo["fecha"].to_numpy(dtype="datetime64[ns]"),
@@ -243,27 +243,27 @@ def variablesPublisher(df: pd.DataFrame, mesesMinimos: int = config.MESES_ANTIGU
             )
             for publisher, grupo in entidades.groupby("publisher", sort=False)
         }
-        multiples = entidades[entidades["app_id"].isin(ids_multipublisher)]
+        multiples = entidades[entidades["app_id"].isin(idsMultipublisher)]
         for app_id, grupo in multiples.groupby("app_id", sort=False):
             fecha = grupo["fecha"].iloc[0]
-            fecha_actual = fecha.to_datetime64()
+            fechaActual = fecha.to_datetime64()
             limite = (fecha - pd.DateOffset(months=mesesMinimos)).to_datetime64()
             antecedentes = []
             maduros = []
             for publisher in grupo["publisher"]:
                 fechas, ids, elegibles, porcentajes = historiales[publisher]
                 # side='left' excluye siempre lanzamientos del mismo día.
-                n_anteriores = np.searchsorted(fechas, fecha_actual, side="left")
-                if n_anteriores:
-                    antecedentes.append(ids[:n_anteriores])
+                nAnteriores = np.searchsorted(fechas, fechaActual, side="left")
+                if nAnteriores:
+                    antecedentes.append(ids[:nAnteriores])
                 lado = "right" if mesesMinimos > 0 else "left"
-                n_maduros = np.searchsorted(fechas, limite, side=lado)
-                if n_maduros:
-                    validos = elegibles[:n_maduros]
+                nMaduros = np.searchsorted(fechas, limite, side=lado)
+                if nMaduros:
+                    validos = elegibles[:nMaduros]
                     if np.any(validos):
                         maduros.append(pd.DataFrame({
-                            "app_id": ids[:n_maduros][validos],
-                            "pct_pos": porcentajes[:n_maduros][validos],
+                            "app_id": ids[:nMaduros][validos],
+                            "pct_pos": porcentajes[:nMaduros][validos],
                         }))
             salida.at[app_id, "pub_n_publicados_previos"] = (
                 np.unique(np.concatenate(antecedentes)).size if antecedentes else 0
@@ -271,10 +271,10 @@ def variablesPublisher(df: pd.DataFrame, mesesMinimos: int = config.MESES_ANTIGU
             if maduros:
                 # La recepción de un videojuego previo es única y no debe
                 # ponderarse más por aparecer ligado a varios publishers.
-                juegos_unicos = (pd.concat(maduros, ignore_index=True)
+                juegosUnicos = (pd.concat(maduros, ignore_index=True)
                                  .drop_duplicates(subset="app_id"))
-                salida.at[app_id, "pub_n_previos_maduros"] = len(juegos_unicos)
-                salida.at[app_id, "pub_pct_pos_previo"] = juegos_unicos["pct_pos"].mean()
+                salida.at[app_id, "pub_n_previos_maduros"] = len(juegosUnicos)
+                salida.at[app_id, "pub_pct_pos_previo"] = juegosUnicos["pct_pos"].mean()
                 salida.at[app_id, "pub_sin_historial"] = False
             else:
                 salida.at[app_id, "pub_n_previos_maduros"] = 0

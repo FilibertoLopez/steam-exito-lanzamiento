@@ -2,6 +2,7 @@
 import numpy as np
 import pandas as pd
 from steam_exito.variables_desarrollador import variablesPublisher
+from tests.datos_mini import crearDfMini
 
 
 def datos():
@@ -121,3 +122,29 @@ def test_multipublisher_madurez_y_umbral_se_aplican_antes_de_deduplicar():
     assert out.loc[3, "pub_n_publicados_previos"] == 2
     assert out.loc[3, "pub_n_previos_maduros"] == 1
     assert np.isclose(out.loc[3, "pub_pct_pos_previo"], .9)
+
+def test_publisher_con_datos_mini():
+    """Valida el historial de publishers con los datos comunes del equipo."""
+    df = crearDfMini()
+
+    resultado = variablesPublisher(
+        df,
+        mesesMinimos=12,
+        umbralResenas=50
+    )
+
+    # Juego 3: publicado por Estudio A.
+    # Tiene dos publicaciones anteriores maduras: juegos 1 y 2.
+    assert resultado.loc[3, "pub_n_previos"] == 2
+    assert resultado.loc[3, "pub_n_previos_maduros"] == 2
+    assert np.isclose(resultado.loc[3, "pub_pct_pos_previo"], 0.85)
+    assert not bool(resultado.loc[3, "pub_sin_historial"])
+    assert bool(resultado.loc[3, "pub_es_autopublicado"])
+
+    # Juego 5: publicado por Pub X.
+    # Su antecedente es el juego 4, lanzado en mayo de 2020.
+    assert resultado.loc[5, "pub_n_previos"] == 1
+    assert resultado.loc[5, "pub_n_previos_maduros"] == 1
+    assert resultado.loc[5, "pub_n_publicados_previos"] == 1
+    assert np.isclose(resultado.loc[5, "pub_pct_pos_previo"], 0.80)
+    assert not bool(resultado.loc[5, "pub_sin_historial"])
