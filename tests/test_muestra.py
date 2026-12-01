@@ -9,7 +9,7 @@ import pytest
 
 from steam_exito import config
 from steam_exito import contrato
-from steam_exito.muestra import construirObjetivo, filtrarMuestra
+from steam_exito.muestra import construirObjetivo, filtrarMuestra, sensibilidadMuestra
 from tests.datos_mini import crearDfMini
 
 
@@ -232,3 +232,112 @@ def test_filtrar_registra_bitacora():
     assert list(bitacora["paso"]) == ["muestra"]
     assert bitacora.loc[0, "funcion"] == "filtrarMuestra"
     assert bitacora.loc[0, "filas_antes"] == len(df)
+
+
+def _dfSensibilidad():
+    return pd.DataFrame({
+        "app_id": [1, 2, 3, 4, 5, 6, 7],
+        "release_date": pd.to_datetime([
+            "2018-01-01",
+            "2019-01-01",
+            "2020-01-01",
+            "2021-01-01",
+            "2024-12-31",
+            "2025-01-01",
+            None,
+        ]),
+        "y_n_resenas": [30, 50, 100, 100, 10, 200, 40],
+        "y_pct_pos": [0.6, 0.8, 0.9, 0.7, 0.4, 0.99, 0.2],
+    })
+
+
+def test_sensibilidad_forma_columnas_y_orden_por_defecto():
+    resultado = sensibilidadMuestra(_dfSensibilidad())
+
+    assert resultado.shape == (6, 6)
+    assert resultado.columns.tolist() == [
+        "umbral",
+        "anio_min",
+        "n_juegos",
+        "pct_pos_media",
+        "pct_pos_desv",
+        "pct_universo",
+    ]
+    assert list(zip(resultado["umbral"], resultado["anio_min"])) == [
+        (30, "todo"),
+        (30, 2019),
+        (50, "todo"),
+        (50, 2019),
+        (100, "todo"),
+        (100, 2019),
+    ]
+
+
+def test_sensibilidad_calcula_metricas_y_porcentaje_del_universo():
+    resultado = sensibilidadMuestra(_dfSensibilidad())
+    fila = resultado.iloc[0]
+
+    assert fila["n_juegos"] == 4
+    assert fila["pct_pos_media"] == pytest.approx(0.75)
+    assert fila["pct_pos_desv"] == pytest.approx(np.sqrt(1 / 60))
+    assert fila["pct_universo"] == pytest.approx(80.0)
+
+
+def test_sensibilidad_etiqueta_anio_minimo_none_como_todo():
+    resultado = sensibilidadMuestra(_dfSensibilidad())
+    assert resultado["anio_min"].tolist()[::2] == ["todo", "todo", "todo"]
+
+
+def test_sensibilidad_grupo_vacio_devuelve_cero_y_metricas_nulas():
+    resultado = sensibilidadMuestra(
+        _dfSensibilidad(),
+        umbrales=(1000,),
+        aniosMin=(2019,),
+    )
+    fila = resultado.iloc[0]
+
+    assert fila["n_juegos"] == 0
+    assert np.isnan(fila["pct_pos_media"])
+    assert np.isnan(fila["pct_pos_desv"])
+    assert fila["pct_universo"] == 0
+
+
+def test_sensibilidad_mayor_umbral_y_anio_minimo_no_aumentan_muestra():
+    resultado = sensibilidadMuestra(
+        _dfSensibilidad(),
+        umbrales=(30, 50, 100),
+        aniosMin=(None, 2019, 2020),
+    )
+    total = resultado[resultado["anio_min"] == "todo"].set_index("umbral")["n_juegos"]
+    desde2019 = resultado[resultado["anio_min"] == 2019].set_index("umbral")["n_juegos"]
+    desde2020 = resultado[resultado["anio_min"] == 2020].set_index("umbral")["n_juegos"]
+
+    assert total.loc[30] >= total.loc[50] >= total.loc[100]
+    assert desde2019.loc[30] >= desde2019.loc[50] >= desde2019.loc[100]
+    assert desde2019.loc[30] >= desde2020.loc[30]
+
+
+def test_sensibilidad_acepta_parametros_personalizados_y_ordena_combinaciones():
+    resultado = sensibilidadMuestra(
+        _dfSensibilidad(),
+        umbrales=(50, 30),
+        aniosMin=(2020, None),
+    )
+
+    assert list(zip(resultado["umbral"], resultado["anio_min"])) == [
+        (30, "todo"),
+        (30, 2020),
+        (50, "todo"),
+        (50, 2020),
+    ]
+
+
+def test_sensibilidad_no_modifica_entrada_ni_registra_bitacora():
+    df = _dfSensibilidad()
+    copia = df.copy()
+    contrato.BITACORA.clear()
+
+    sensibilidadMuestra(df)
+
+    pd.testing.assert_frame_equal(df, copia)
+    assert contrato.BITACORA == []
