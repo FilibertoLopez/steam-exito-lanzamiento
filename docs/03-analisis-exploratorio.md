@@ -176,7 +176,7 @@ La tabla completa de 17 hallazgos con su evidencia y la decisión para el pipeli
 
 ## 13. Análisis complementarios (notebooks 02a a 02d)
 
-> [!warning] Cifras de la descarga del 2026-11-19
+> [!warning] Versión de los datos en esta sección
 > Las secciones 13.1 a 13.5 usan la versión congelada del 2026-11-24 (notebooks 02a a 02d, A-012). La sección 13.6 resume una exploración previa con la descarga del 2026-11-19 y así se indica.
 
 ### 13.1 Lanzamientos por año
@@ -235,7 +235,7 @@ Un juego cuenta en cada género o categoría que tenga. Las barras muestran la m
 
 *Notebook:* [02d_evolucion_top100](../notebooks/02d_evolucion_top100.ipynb)
 
-El conjunto es una sola fotografía, así que no trae historia. El ranking se tomó de `recommendations` en la versión congelada y la evolución mensual del histograma de reseñas que publica Steam para cada juego (historial descargado el 2026-11-22 y guardado en `data/interim/`). Con la versión congelada quedan los mismos 100 juegos que con la descarga del 19-nov; solo cambian de lugar algunos de ellos.
+El conjunto es una sola fotografía, así que no trae historia. El ranking se tomó de `recommendations` en la versión congelada y la evolución mensual del histograma de reseñas que publica Steam para cada juego (historial descargado el 2026-11-22 y guardado en `data/interim/hist.csv`). Ni `hist.csv` ni `top100.csv` se versionan (`.gitignore` excluye `data/interim/`): `top100.csv` se regenera al ejecutar el notebook y, para obtener exactamente estas gráficas, hay que pedir `hist.csv` a Filiberto; con `descargarHistorial = True` se vuelve a consultar Steam, pero los datos cambian. Con la versión congelada quedan los mismos 100 juegos que con la descarga del 19-nov; solo cambian de lugar algunos de ellos.
 
 ![Reseñas mensuales del top 100](../reports/figures/evolucion_top100_mapa_calor.png)
 
