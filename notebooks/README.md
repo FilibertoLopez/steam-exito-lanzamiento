@@ -7,11 +7,7 @@ Ejecutar en orden numérico. Cada notebook exporta sus figuras a `reports/figure
 
 ## Datos
 
-Los notebooks buscan `steam_games.csv.gz` (versión del 2026-11-19) en este orden:
-
-1. La ruta de la variable de entorno `STEAM_GAMES_CSV`.
-2. `data/raw/steam_games.csv.gz` o `data/raw/steam_games.csv`.
-3. `Proyecto Final/Datos/steam_games.csv.gz`, dos niveles arriba de la raíz del repositorio.
+Todos los notebooks (`02_eda` y `02a` a `02d`) leen la versión congelada del 2026-11-24 con `cargarSlim()` desde `data/raw/` y la comprueban con `verificarVersion()` (A-008, A-012).
 
 ## Análisis exploratorio
 
@@ -25,4 +21,4 @@ Documento: [`docs/03-analisis-exploratorio.md`](../docs/03-analisis-exploratorio
 | `02c_resenas_genero_categoria.ipynb` | Mediana de reseñas por género y categoría | Script `medianaResenasPorGenero.py` (eliminado) |
 | `02d_evolucion_top100.ipynb` | Evolución mensual del top 100 por recomendaciones | Script `evolucion_top100_recomendaciones.py` (eliminado) |
 
-`02d` reutiliza `data/interim/top100.csv` y `hist.csv` (descargados de Steam el 2026-11-22). Cambia `descargarHistorial = True` para volver a consultar Steam; los datos cambiarán.
+`02d` calcula el ranking con la versión congelada y lo guarda en `data/interim/top100.csv`. El historial mensual se reutiliza de `data/interim/hist.csv` (descargado de Steam el 2026-11-22) y solo se descargan los juegos que falten. Cambia `descargarHistorial = True` para volver a consultar Steam para los 100 juegos; los datos cambiarán.
