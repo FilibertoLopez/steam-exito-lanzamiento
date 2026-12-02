@@ -102,6 +102,7 @@ def correrPipeline(df: pd.DataFrame | None = None, permitirPendientes: bool = Fa
 
 
 if __name__ == "__main__":  # python -m steam_exito.pipeline
-    r = correrPipeline(permitirPendientes=True, guardar=True)
+    # Sin pendientes: si falta un paso, falla en vez de guardar un parquet incompleto.
+    r = correrPipeline(permitirPendientes=False, guardar=True)
     print("Pendientes:", r["omitidos"] or "ninguno")
     print(r["bitacora"].to_string(index=False))
