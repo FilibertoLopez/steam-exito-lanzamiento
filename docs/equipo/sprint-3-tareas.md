@@ -9,7 +9,7 @@ actualizado: 2026-12-01
 
 **Meta:** reporte completo el **domingo 13 de diciembre**, repositorio reproducible con la etiqueta `v1.0-entrega` y presentación ejecutiva el **martes 15 de diciembre** (15 minutos de exposición y 5 de preguntas; los cuatro exponen).
 
-> **Supuestos por confirmar (A-022):** (1) reporte y repositorio el domingo 13 (el PDF de lineamientos dice martes 8); (2) hora y orden de la presentación del martes 15. El Sprint 2 cierra el jueves 10, así que **las secciones se redactan conforme terminan las tareas del Sprint 2**; el Sprint 3 es ensamble, verificación y presentación.
+> **Fechas:** la entrega del reporte y del repositorio es el domingo 13 (D-032, confirmada el 2026-12-03; el PDF de lineamientos decía martes 8). Falta confirmar la hora y el orden de la presentación del martes 15 (A-022). El Sprint 2 cierra el jueves 10, así que **las secciones se redactan conforme terminan las tareas del Sprint 2**; el Sprint 3 es ensamble, verificación y presentación.
 
 ## 1. Cómo se reparte el reporte
 

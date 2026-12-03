@@ -11,7 +11,7 @@ actualizado: 2026-12-01
 
 > **Cierre previo del Sprint 1.** Este sprint depende de que `main` tenga S1-07, S1-08 y la integración S1-14. Ver S2-00 y los riesgos.
 >
-> **Fechas.** Los lineamientos del curso dicen reporte y repositorio el martes 8 de diciembre; el equipo trabaja con reporte el domingo 13 y presentación el martes 15. Este plan supone el 13 y el 15: confirmar la fecha oficial por escrito con el profesor (A-022). Para que el reporte no espere al final, cada quien redacta su sección en `docs/` al terminar su tarea.
+> **Fechas.** La entrega del reporte y del repositorio es el **domingo 13 de diciembre** (D-032, confirmada el 2026-12-03; los lineamientos decían martes 8). La presentación sigue el martes 15; falta confirmar su hora y orden (A-022). Para que el reporte no espere al final, cada quien redacta su sección en `docs/` al terminar su tarea.
 
 ## 1. Principios (no se negocian)
 
@@ -136,7 +136,7 @@ Notebooks: `06a` Luis · `06b` Filiberto · `06c` Diana · `06d` Alejandra · `0
 | El ajuste del bosque tarda demasiado | S2-04 se atrasa | Reducir `n_estimators` y `N_ITER_BUSQUEDA`; el boosting con histogramas es rápido |
 | El modelo no supera a la cohorte previa | Resultado negativo | Se reporta como hallazgo con IC; **no** se vuelve a mirar la prueba |
 | Reseñas acumuladas hasta 2026 en el historial del desarrollador | Fuga posterior leve | Sensibilidad 12 vs 24 meses (S2-06) y limitación explícita |
-| El cierre del 10 deja 3 días al reporte | Presión en el Sprint 3 | Secciones redactadas durante el Sprint 2; si la entrega oficial fuera el 8, este plan no alcanza: confirmar con A-022 hoy |
+| El cierre del 10 deja 3 días al reporte | Presión en el Sprint 3 | Secciones redactadas durante el Sprint 2. La entrega es el domingo 13 (D-032) |
 
 ## 9. Tareas
 
