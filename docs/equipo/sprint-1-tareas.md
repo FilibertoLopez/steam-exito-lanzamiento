@@ -201,7 +201,7 @@ Etiquetas: tipo: tarea, resp: Diana, status: pendiente
 | S1-11 | Alejandra | `alejandra/s1-11-filtrar-muestra` | [#31](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/31) | Diana | Cumplido | 2026-11-30 |
 | S1-12 | Alejandra | `alejandra/s1-12-sensibilidad` | [#32](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/32) | Diana | Cumplido | 2026-11-30 |
 | S1-13 | Alejandra | `alejandra/s1-13-particion-temp` | [#34](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/34) | Diana | Cumplido | 2026-11-30 |
-| S1-14 | Filiberto | `filiberto/s1-14-integracion` | [#45](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/45) | Alejandra | En curso | |
+| S1-14 | Filiberto | `filiberto/s1-14-integracion` | [#45](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/45) | Alejandra | Cumplido | 2026-12-02 |
 | S1-R1 | Filiberto | `filiberto/s1-r1-planteamiento` | [#40](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/40) | Alejandra | Cumplido | 2026-11-30 |
 | S1-R2 | Luis | `luis/s1-r2-fuentes-datos` | [#44](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/44) | Filiberto | Cumplido | 2026-11-30 |
 | S1-R3 y S1-R4 | ver tabla de reporte | | | cruzada | Pendiente | |
