@@ -7,7 +7,7 @@ actualizado: 2026-11-28
 
 # Sprint 1: limpieza e ingeniería de variables
 
-**Cierre del sprint: lunes 30 de noviembre, reunión por Zoom a las 21:05.** Entrega final del reporte y del repositorio: **domingo 13 de diciembre** (D-032; los lineamientos decían martes 8 de diciembre).
+**Cierre del sprint: lunes 30 de noviembre, reunión por Zoom a las 21:05.** Entrega final del reporte y del repositorio: **domingo 13 de diciembre, a más tardar a las 11:59 p. m.** (D-032; los lineamientos decían martes 8 de diciembre).
 
 > **Sesión del 2026-11-25** ([nota](sesiones/2026-11-25-EDA-y-sprint-1.md)): el equipo aprobó este plan, el reparto de tareas y las reglas de integración. Entregas individuales a más tardar el **domingo 29** (A-017) y revisión cruzada antes de la reunión del lunes 30 (A-018). El esqueleto, la versión congelada de los datos (`data/raw/`, PR #23) y los 18 issues ya están en `main`.
 
@@ -21,7 +21,7 @@ Cada tarea está lista para pegarse como issue con la plantilla *Tarea* (área, 
 | **Jue 26 – sáb 28** | Cada quien implementa sus funciones y sus pruebas en su rama. |
 | **Dom 29** | Fecha límite de las tareas individuales (A-017): PR abiertos y revisión cruzada. A más tardar a medianoche, todo con merge o con comentarios resueltos. |
 | **Lun 30** | Reunión de cierre por Zoom a las 21:05 (A-019). Integración de Filiberto: pipeline de punta a punta, notebooks 03 y 04, `acuerdos.md`. Borradores del reporte entregados. **Cierre del sprint.** |
-| Mar 1 – dom 13 de dic. | Sprint 2 (modelado, hasta el jueves 10) y Sprint 3 (reporte, repositorio y presentación). Entrega del reporte y del repositorio el domingo 13 (D-032). |
+| Mar 1 – dom 13 de dic. | Sprint 2 (modelado, hasta el jueves 10) y Sprint 3 (reporte, repositorio y presentación). Entrega del reporte y del repositorio el domingo 13, a más tardar a las 11:59 p. m. (D-032). |
 
 ## Decisiones previas (cerrar el 26 de noviembre)
 
