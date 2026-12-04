@@ -4,7 +4,7 @@ estado: borrador
 notebook: notebooks/03_limpieza.ipynb, notebooks/04_ingenieria_variables.ipynb
 codigo: src/steam_exito/, scripts/generar_figuras_reporte.py
 actualizado: 2026-11-29
-acuerdos: [A-003, A-008, D-002, D-003, D-004, D-005, D-010, D-011, D-012, D-013, D-014]
+acuerdos: [A-003, A-008, D-002, D-003, D-004, D-005, D-010, D-011, D-012, D-013, D-014, D-033, D-034]
 ---
 
 # 7. Preparación e ingeniería de variables
@@ -103,9 +103,9 @@ El año y la antigüedad se usan solo para formar cohortes y particionar: nunca 
 
 ## 7.4 Definición de la muestra
 
-**Umbral de reseñas.** Con pocas reseñas, la proporción de positivas es muy ruidosa: la desviación de la proporción baja de 0.238 con al menos una reseña a 0.156 con al menos 50, y a partir de ahí mejora poco mientras la muestra se reduce (EDA §3.1). Se adoptó 50 reseñas como valor por defecto (decisión 0002, D-014), con sensibilidad a 30 y 100. No se ponderó por número de reseñas (D-008): la muestra se define con un umbral, no con pesos.
+**Umbral de reseñas.** Con pocas reseñas, la proporción de positivas es muy ruidosa: la desviación de la proporción baja de 0.238 con al menos una reseña a 0.156 con al menos 50, y a partir de ahí mejora poco mientras la muestra se reduce (EDA §3.1). Se adoptaron 50 reseñas (decisión 0002: D-014 como valor por defecto, confirmado por D-034), con sensibilidad a 30 y 100. No se ponderó por número de reseñas (D-008): la muestra se define con un umbral, no con pesos.
 
-**Periodo.** Se excluyen los juegos lanzados en 2025 y 2026 (D-002), porque aún no acumulan historial de reseñas: la proporción de juegos sin reseñas es del 77 % en 2025 y del 99 % en 2026, contra menos de 40 % en 2021 a 2024. Con ello se elimina casi todo juego con menos de 12 meses en la tienda, y el 79 % de la muestra tiene cuatro años o más. No se fijó un año inicial (decisión 0004, pendiente de cierre). Se evaluó como sensibilidad el periodo desde 2019, que tiene épocas más parecidas a las actuales pero una muestra menor.
+**Periodo.** Se excluyen los juegos lanzados en 2025 y 2026 (D-002), porque aún no acumulan historial de reseñas: la proporción de juegos sin reseñas es del 77 % en 2025 y del 99 % en 2026, contra menos de 40 % en 2021 a 2024. Con ello se elimina casi todo juego con menos de 12 meses en la tienda, y el 79 % de la muestra tiene cuatro años o más. No se fijó un año inicial (decisión 0004, D-033). Se evaluó como sensibilidad el periodo desde 2019, que tiene épocas más parecidas a las actuales pero una muestra menor.
 
 **Tabla 7.2. Sensibilidad de la muestra al umbral y al periodo (`03_sensibilidad_muestra.csv`).**
 
@@ -128,7 +128,7 @@ La Tabla 7.2 muestra dos regularidades. Al subir el umbral, la media de la propo
 
 *Figura 7.4. Sensibilidad del tamaño de la muestra y de la dispersión del objetivo al umbral de reseñas y al periodo.*
 
-**[PENDIENTE: decisión final de las decisiones 0002 y 0004 en la sesión del 30-nov, con base en la Tabla 7.2. Redactar aquí qué se decidió y por qué.]**
+**Decisión final.** Con base en la Tabla 7.2, el equipo confirmó el 2026-12-03 el umbral de 50 reseñas (decisión 0002, D-034) y el periodo hasta 2024 sin año de inicio (decisión 0004, D-033); el corte desde 2019 queda como análisis de sensibilidad. Con 50 reseñas la dispersión del objetivo ya bajó casi todo lo que baja con 100 (0.156 contra 0.148), pero la muestra conserva 7,284 juegos más (28,708 contra 21,424). Empezar en 2019 reduciría la muestra a 15,823 juegos (−45 %) a cambio de una dispersión algo menor, y todos los juegos anteriores a 2019 caen en entrenamiento (el corte es el 2021-11-01), así que no comprometen la evaluación temporal.
 
 ---
 
