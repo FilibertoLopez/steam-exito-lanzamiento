@@ -1,6 +1,6 @@
 ---
 titulo: Acuerdos del equipo
-actualizado: 2026-12-03
+actualizado: 2026-12-04
 ---
 
 # Acuerdos del equipo
@@ -34,8 +34,6 @@ Lista única de acuerdos tomados en las sesiones. Cada acuerdo tiene un responsa
 | A-017 | 2026-11-25 | Terminar las funciones asignadas del Sprint 1 con al menos una prueba por función (`datos_mini`), `pytest` en verde y PR a `main` | Todos | 2026-11-29 | En curso | [2026-11-25](sesiones/2026-11-25-EDA-y-sprint-1.md) | #3 a #20 | Detalle por tarea en [sprint-1-tareas.md](sprint-1-tareas.md). Anotar aquí quién ya abrió su PR. Al 2026-12-01: S1-01 a S1-13, S1-R1 y S1-R2 en `main`; S1-14 en revisión ([#45](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/45)); S1-R4 abierto ([#36](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/36)); S1-R3 sin PR. Seguimiento en A-027. |
 | A-018 | 2026-11-25 | Revisar el PR del compañero asignado (revisión cruzada) antes de la reunión del lunes 30 | Todos | 2026-11-30 | En curso | [2026-11-25](sesiones/2026-11-25-EDA-y-sprint-1.md) |  | Según la tabla de [reglas-de-integracion.md](reglas-de-integracion.md): Alejandra revisa a Filiberto, Diana a Alejandra, Luis a Diana y Filiberto a Luis. El resumen de Zoom lo invierte; confirmar el lunes 30. La sesión del [2026-11-30](sesiones/2026-11-30-cierre-sprint-1.md) confirmó en la práctica la tabla del repositorio. Al 2026-12-01: Luis revisó #28, #33 y #35; Diana, #29, #31, #32 y #34; Filiberto, #30, #41, #42 y #44, y comentó #36; Alejandra, #38, #39, #40 y #43. Faltan la revisión de Alejandra a #45 y la aprobación de Diana a #36. |
 | A-027 | 2026-11-30 | Cerrar los pendientes del Sprint 1 y fusionarlos en `main` | Todos | 2026-12-01 | En curso | [2026-11-30](sesiones/2026-11-30-cierre-sprint-1.md) | #16, #19, #20 | Al 2026-12-01 faltan S1-14 ([#45](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/45), revisión de Alejandra), S1-R3 (Diana, sin PR) y S1-R4 ([#36](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/36), aprobación de Diana). |
-| A-030 | 2026-11-30 | Revisar el reporte de Luis (S1-R2) y terminar el notebook de integración (S1-14) | Filiberto | 2026-12-01 | En curso | [2026-11-30](sesiones/2026-11-30-cierre-sprint-1.md) | #16 | S1-R2 revisado y fusionado ([#44](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/44), 2026-12-01). S1-14 terminado: el pipeline corre sin pendientes; [#45](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/45) listo para revisión. |
-| A-031 | 2026-11-30 | Aplicar en #33 el cambio de nombres de #28 (lowerCamelCase) y subir la sección §6 del reporte (S1-R3) | Diana | 2026-12-01 | En curso | [2026-11-30](sesiones/2026-11-30-cierre-sprint-1.md) | #19 | #33 fusionado el 2026-12-01. Falta S1-R3. |
 | A-032 | 2026-11-30 | Revisar las secciones 3 y 4 del reporte (`docs/01-planteamiento.md`) y avisar de cualquier incoherencia con los modelos del Sprint 2 | Todos | 2026-12-02 | Pendiente | [2026-11-30](sesiones/2026-11-30-cierre-sprint-1.md) |  | Pedido por Filiberto en la sesión. |
 
 ## Acuerdos cerrados
@@ -58,6 +56,8 @@ Mueve aquí los acuerdos *Cumplidos* o *Cancelados* para mantener corta la tabla
 | A-020 | 2026-11-25 | Subir el dataset congelado del 24-nov a `data/raw/` | Alejandra | 2026-11-25 | Cumplido | [2026-11-25](sesiones/2026-11-25-EDA-y-sprint-1.md) |  | PR #23 (merge el 2026-11-25): 8 partes `steam_parte_*.parquet`; `.gitignore` actualizado. |
 | A-028 | 2026-11-30 | Publicar el plan del Sprint 2 con las tareas asignadas según la disponibilidad | Alejandra | 2026-12-01 | Cumplido | [2026-11-30](sesiones/2026-11-30-cierre-sprint-1.md) |  | [#74](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/74) (merge el 2026-12-01): planes de los Sprints 2 y 3 e issues #46 a #73. La aprobación del plan sigue en A-014. |
 | A-029 | 2026-11-30 | Enviar a Alejandra la disponibilidad de la semana para el Sprint 2 | Todos | 2026-11-30 | Cumplido | [2026-11-30](sesiones/2026-11-30-cierre-sprint-1.md) |  | Cada quien la dio en la sesión: Luis al principio de la semana, Filiberto cualquier día salvo por la mañana, Diana desde el jueves y Alejandra jueves y viernes. |
+| A-030 | 2026-11-30 | Revisar el reporte de Luis (S1-R2) y terminar el notebook de integración (S1-14) | Filiberto | 2026-12-02 | Cumplido | [2026-11-30](sesiones/2026-11-30-cierre-sprint-1.md) | #16 | S1-R2 revisado y fusionado ([#44](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/44), 2026-12-01) y S1-14 fusionado ([#45](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/45), 2026-12-02). Cumplido. |
+| A-031 | 2026-11-30 | Aplicar en #33 el cambio de nombres de #28 (lowerCamelCase) y subir la sección §6 del reporte (S1-R3) | Diana | 2026-12-03 | Cumplido | [2026-11-30](sesiones/2026-11-30-cierre-sprint-1.md) | #19 | #33 fusionado el 2026-12-01 y S1-R3 fusionado ([#75](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/75), revisado por Luis) el 2026-12-03. Cumplido. |
 
 ## Decisiones vigentes
 
