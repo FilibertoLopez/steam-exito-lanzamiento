@@ -1,0 +1,187 @@
+"""Pruebas de los modelos lineales regularizados.
+
+Responsable: Filiberto.
+Issue: S2-02.
+"""
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import ElasticNet, Lasso, LogisticRegression, Ridge
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+
+from steam_exito import config
+from steam_exito.datos_modelo import columnasPredictoras
+from steam_exito.modelos_lineales import (
+    construirElasticNet,
+    construirLasso,
+    construirLogistica,
+    construirRidge
+)
+from tests.datos_sinteticos import tablaSintetica
+
+
+CONSTRUCTORES = [
+    (construirRidge, Ridge, "ridge"),
+    (construirLasso, Lasso, "lasso"),
+    (construirElasticNet, ElasticNet, "elasticnet"),
+    (construirLogistica, LogisticRegression, "logistica")
+]
+
+
+@pytest.fixture
+def datosSinteticos():
+    """Devuelve predictores y objetivos sintéticos de train y valid."""
+
+    tabla, particion = tablaSintetica()
+
+    tabla = tabla.set_index("app_id")
+    conjunto = particion.reindex(tabla.index)
+
+    columnas = columnasPredictoras(tabla)
+
+    mascaraTrain = conjunto.eq("train")
+    mascaraValid = conjunto.eq("valid")
+
+    return {
+        "XTrain": tabla.loc[mascaraTrain, columnas],
+        "XValid": tabla.loc[mascaraValid, columnas],
+        "yTrain": tabla.loc[mascaraTrain, config.OBJETIVO_PRINCIPAL],
+        "yBuenoTrain": tabla.loc[
+            mascaraTrain,
+            config.OBJETIVO_CLASIFICACION
+        ]
+    }
+
+
+@pytest.mark.parametrize("constructor, clase, nombre", CONSTRUCTORES)
+def testEstructuraPipeline(constructor, clase, nombre):
+    """Comprueba los pasos del Pipeline y su orden."""
+
+    modelo = constructor()
+
+    assert isinstance(modelo, Pipeline)
+    assert list(modelo.named_steps) == ["imputacion", "escalado", "modelo"]
+
+    imputador = modelo.named_steps["imputacion"]
+
+    assert isinstance(imputador, SimpleImputer)
+    assert imputador.strategy == "median"
+    assert imputador.add_indicator is True
+
+    assert isinstance(modelo.named_steps["escalado"], StandardScaler)
+    assert isinstance(modelo.named_steps["modelo"], clase)
+
+
+@pytest.mark.parametrize("constructor, clase, nombre", CONSTRUCTORES)
+def testParametrosBase(constructor, clase, nombre):
+    """Comprueba que se usen config.PARAMS_BASE y config.SEMILLA."""
+
+    estimador = constructor().named_steps["modelo"]
+    parametros = estimador.get_params()
+
+    for clave, valor in config.PARAMS_BASE[nombre].items():
+        assert parametros[clave] == valor
+
+    assert parametros["random_state"] == config.SEMILLA
+
+
+def testSobrescribirParametros():
+    """Comprueba que los parámetros recibidos sustituyan a los base."""
+
+    ridge = construirRidge(alpha=10.0).named_steps["modelo"]
+    elastic = construirElasticNet(alpha=0.01, l1_ratio=0.9).named_steps["modelo"]
+    logistica = construirLogistica(C=0.1).named_steps["modelo"]
+
+    assert ridge.alpha == 10.0
+    assert elastic.alpha == 0.01
+    assert elastic.l1_ratio == 0.9
+    assert logistica.C == 0.1
+    assert logistica.max_iter == config.PARAMS_BASE["logistica"]["max_iter"]
+
+
+def testNoModificaConfig():
+    """Comprueba que construir un modelo no altere config.PARAMS_BASE."""
+
+    antes = {clave: dict(valor) for clave, valor in config.PARAMS_BASE.items()}
+
+    construirLasso(alpha=0.1)
+    construirElasticNet(l1_ratio=0.1)
+
+    assert config.PARAMS_BASE == antes
+
+
+def testParametroInvalido():
+    """Comprueba que un parámetro desconocido falle al construir."""
+
+    with pytest.raises(TypeError):
+        construirRidge(parametroInexistente=1)
+
+
+@pytest.mark.parametrize(
+    "constructor",
+    [construirRidge, construirLasso, construirElasticNet]
+)
+def testRegresionDatosSinteticos(constructor, datosSinteticos):
+    """Comprueba que los modelos de regresión ajusten y predigan."""
+
+    modelo = constructor()
+    modelo.fit(datosSinteticos["XTrain"], datosSinteticos["yTrain"])
+
+    predicciones = modelo.predict(datosSinteticos["XValid"])
+
+    assert len(predicciones) == len(datosSinteticos["XValid"])
+    assert np.isfinite(predicciones).all()
+
+
+def testLogisticaDatosSinteticos(datosSinteticos):
+    """Comprueba que la logística devuelva probabilidades válidas."""
+
+    modelo = construirLogistica()
+    modelo.fit(datosSinteticos["XTrain"], datosSinteticos["yBuenoTrain"])
+
+    probabilidades = modelo.predict_proba(datosSinteticos["XValid"])[:, 1]
+
+    assert len(probabilidades) == len(datosSinteticos["XValid"])
+    assert ((probabilidades >= 0) & (probabilidades <= 1)).all()
+
+
+@pytest.mark.parametrize(
+    "constructor",
+    [construirRidge, construirLasso, construirElasticNet]
+)
+def testEscaladorSinFuga(constructor, datosSinteticos):
+    """Comprueba que el escalador aprenda solo de train (criterio S2-02).
+
+    La media del escalador debe coincidir con la media de las
+    columnas de train ya imputadas, y no con la de train + valid.
+    """
+
+    XTrain = datosSinteticos["XTrain"]
+    XValid = datosSinteticos["XValid"]
+
+    modelo = constructor()
+    modelo.fit(XTrain, datosSinteticos["yTrain"])
+
+    imputador = modelo.named_steps["imputacion"]
+    escalador = modelo.named_steps["escalado"]
+
+    # reconstruir lo que el escalador vio: train imputado
+    trainImputado = imputador.transform(XTrain)
+
+    np.testing.assert_allclose(escalador.mean_, trainImputado.mean(axis=0))
+
+    # las medianas del imputador también deben ser las de train
+    np.testing.assert_allclose(
+        imputador.statistics_,
+        XTrain.median().to_numpy(),
+        equal_nan=True
+    )
+
+    # con valid incluido, las medias cambiarían
+    todoImputado = imputador.transform(pd.concat([XTrain, XValid]))
+
+    assert not np.allclose(escalador.mean_, todoImputado.mean(axis=0))
