@@ -18,7 +18,7 @@ acuerdos: [A-005, A-008, D-003, D-007, D-010, D-011, D-012, D-013]
 > - El anexo conserva el perfilado original como referencia técnica interna; no forma parte del cuerpo de la sección 5 que se integrará al reporte final.
 > - La clasificación de las 33 columnas se verificó contra `config.py` de la rama `main`.
 > - [PENDIENTE] Ajustar las referencias al formato bibliográfico definitivo que acuerde el equipo (A-013).
-> - [PENDIENTE] `achievements` y `has_website` se clasifican como Pre\* de forma provisional, según la propuesta de la sesión del 2026-11-30. Si no se aprueba, vuelven a Pre (Tabla 5.3: Pre 13 y Pre\* 5). Si se aprueba, hay que agregarlas a `config.VARIABLES_PRE_ASTERISCO`.
+> - `achievements`, `has_website` y `has_support_email` se clasifican como Pre\* (D-027, aceptada el 2026-12-03) y están en `config.VARIABLES_PRE_ASTERISCO`.
 
 ## 5. Descripción de las fuentes de datos
 
@@ -83,12 +83,12 @@ La disponibilidad temporal de cada columna determina su admisibilidad como predi
 | Momento | Columnas | Definición y uso |
 |---|---:|---|
 | Id | 4 | Identificadores y metadatos de disponibilidad de fuentes; llave, control o descarte |
-| Pre | 11 | Atributos que pueden conocerse antes del lanzamiento; candidatos a predictores, filtros o variables derivadas |
-| Pre\* | 7 | Atributos cuyo valor en la instantánea pudo cambiar después del lanzamiento; uso condicionado o descarte |
+| Pre | 10 | Atributos que pueden conocerse antes del lanzamiento; candidatos a predictores, filtros o variables derivadas |
+| Pre\* | 8 | Atributos cuyo valor en la instantánea pudo cambiar después del lanzamiento; uso condicionado o descarte |
 | Post | 11 | Resultados posteriores al lanzamiento; objetivo, validación descriptiva o descarte |
 | **Total** | **33** | |
 
-Fuente: elaboración propia con base en el [diccionario histórico](#anexo-técnico-diccionario-original-del-19-de-noviembre-de-2026), el [EDA unificado](03-analisis-exploratorio.md) y el [plan del Sprint 1](equipo/sprint-1-tareas.md). El EDA agrupa como Pre, identificadores e indicadores 17 columnas; aquí se separan los cuatro campos Id. [PENDIENTE] `achievements` y `has_website` pasan de Pre a Pre\* de forma provisional (EDA, §8); si la propuesta no se aprueba, el reparto vuelve a Pre 13 y Pre\* 5.
+Fuente: elaboración propia con base en el [diccionario histórico](#anexo-técnico-diccionario-original-del-19-de-noviembre-de-2026), el [EDA unificado](03-analisis-exploratorio.md) y el [plan del Sprint 1](equipo/sprint-1-tareas.md). El EDA agrupa como Pre, identificadores e indicadores 17 columnas; aquí se separan los cuatro campos Id. `achievements`, `has_website` y `has_support_email` pasan de Pre a Pre\* por la deriva por año que muestran el EDA (§8) y la auditoría de S1-09 (D-027).
 
 **Tabla 5.4.** Diccionario de las columnas de la versión congelada y su rol previsto.
 
@@ -103,13 +103,13 @@ Fuente: elaboración propia con base en el [diccionario histórico](#anexo-técn
 | `developers` | Lista | Estudios desarrolladores | Pre | Predictoras de historial derivadas |
 | `publishers` | Lista | Distribuidores o editores | Pre | Predictoras de historial y autopublicación derivadas |
 | `genres` | Multicategórico | Géneros, etiquetas comerciales y otros grupos | Pre | Predictoras derivadas y filtro de no-juegos |
-| `achievements` | Conteo | Número de logros | Pre\* [PENDIENTE] | Predictoras derivadas con reserva |
-| `windows` | Booleano | Compatibilidad con Windows | Pre | Solo dentro de `ficha_n_plataformas`; no es predictora individual |
+| `achievements` | Conteo | Número de logros | Pre\* | Predictoras derivadas con reserva (D-027) |
+| `windows` | Booleano | Compatibilidad con Windows | Pre | Solo dentro de `ficha_n_plataformas`; no es predictora individual porque es casi constante (D-036) |
 | `mac` | Booleano | Compatibilidad con macOS | Pre | Predictora |
 | `linux` | Booleano | Compatibilidad con Linux | Pre | Predictora |
-| `has_website` | Booleano | Presencia de sitio web | Pre\* [PENDIENTE] | Predictora con reserva |
+| `has_website` | Booleano | Presencia de sitio web | Pre\* | Predictora con reserva (D-027) |
 | `has_support_url` | Booleano | Presencia de página de soporte | Pre | Predictora |
-| `has_support_email` | Booleano | Presencia de correo de soporte | Pre | Predictora |
+| `has_support_email` | Booleano | Presencia de correo de soporte | Pre\* | Predictora con reserva (D-027) |
 | `has_notes` | Booleano | Presencia de aviso de contenido | Pre | Predictora |
 | `price` | Decimal (USD) | Precio observado en la fecha de descarga | Pre\* | Predictoras derivadas con reserva |
 | `categories` | Multicategórico | Funciones y características de Steam | Pre\* | Predictoras derivadas con reserva; excluye Trading Cards |
@@ -134,7 +134,7 @@ De las columnas Pre, los identificadores de estudios no se codifican directament
 
 ### 5.5 Fuga de información y limitaciones de las fuentes
 
-La principal restricción temporal es que los atributos de la ficha se observaron en la fecha de descarga, no necesariamente al lanzamiento. Un estudio puede ampliar los idiomas, modificar el precio o agregar categorías tras observar la recepción del juego. En el EDA (§8), los logros y el sitio web son más frecuentes en los juegos más antiguos, lo que sugiere que también se acumulan después del lanzamiento; por eso se tratan de forma provisional como Pre\* [PENDIENTE]. Las columnas Pre\* representan este riesgo de fuga de información. Conforme a D-010, se incorporarán con reserva las variables admisibles de este grupo y se comparará el desempeño de modelos con y sin ellas mediante ablación. `dlc_count` (D-012) y la categoría Steam Trading Cards se excluyen por su dependencia potencial del desempeño posterior al lanzamiento. Las columnas Post tampoco se usan como predictoras (D-012).
+La principal restricción temporal es que los atributos de la ficha se observaron en la fecha de descarga, no necesariamente al lanzamiento. Un estudio puede ampliar los idiomas, modificar el precio o agregar categorías tras observar la recepción del juego. En el EDA (§8), los logros y el sitio web son más frecuentes en los juegos más antiguos, lo que sugiere que también se acumulan después del lanzamiento, y la auditoría de S1-09 muestra la misma deriva por año en el correo de soporte; por eso los tres se tratan como Pre\* (D-027). Las columnas Pre\* representan este riesgo de fuga de información. Conforme a D-010, se incorporarán con reserva las variables admisibles de este grupo y se comparará el desempeño de modelos con y sin ellas mediante ablación. `dlc_count` (D-012) y la categoría Steam Trading Cards se excluyen por su dependencia potencial del desempeño posterior al lanzamiento. Las columnas Post tampoco se usan como predictoras (D-012).
 
 El mismo criterio exige cautela con los demás atributos de la ficha y con el historial de estudios: que un dato se clasifique como Pre no demuestra que su valor actual estuviera disponible entonces. Para el historial se consideran únicamente juegos anteriores que satisfacen las condiciones de madurez y volumen de reseñas (D-011). Dado que las reseñas provienen de una instantánea y no de un historial de observaciones fechadas, esta restricción reduce el riesgo temporal, pero no demuestra que los conteos observados coincidan con los disponibles en la fecha de cada lanzamiento.
 

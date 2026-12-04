@@ -94,7 +94,7 @@ de cada regla está en la [estrategia de limpieza](../docs/04-estrategia-limpiez
 | Fecha válida | 150,941 | 82 | Fecha vacía o inválida (A-005, A-008) |
 | Precio válido | 150,939 | 2 | Precio mayor que 100,000 USD (D-004) |
 | Solo videojuegos (universo limpio) | 149,384 | 1,555 | Software, videos y otros no-juegos (S1-04) |
-| Lanzados hasta 2024 | 95,904 | 53,480 | Periodo de la muestra (D-002, D-022) |
+| Lanzados hasta 2024 | 95,904 | 53,480 | Periodo de la muestra (D-002, D-033) |
 | Con 50 reseñas o más (muestra) | 28,708 | 67,196 | Mínimo de reseñas (D-014) |
 
 Si la muestra no da 28,708 juegos con `config.UMBRAL_RESENAS = 50`, hay que investigar antes de seguir

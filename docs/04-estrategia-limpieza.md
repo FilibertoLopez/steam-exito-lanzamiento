@@ -4,7 +4,7 @@ estado: borrador
 notebook: notebooks/03_limpieza.ipynb
 codigo: src/steam_exito/limpieza_basica.py
 actualizado: 2026-11-26
-acuerdos: [A-005, A-008, D-002, D-004, D-012, D-021, D-022]
+acuerdos: [A-005, A-008, D-002, D-004, D-012, D-021, D-022, D-033, D-035]
 ---
 
 # Estrategia de limpieza de datos
@@ -83,12 +83,12 @@ Todas son variables POST: no se usan como predictoras (D-012). Se limpian porque
 - Los 7 pares idénticos en todo menos el `app_id` (*Crazy Machines 1.5*, *RIP - Trilogy™*, *EA SPORTS FC™ 24*, entre otros) tienen pocas reseñas o ninguna; solo *RIP - Trilogy™* (340 reseñas) llega a la muestra, dos veces.
 - El mismo nombre sin más coincidencias no indica duplicado: son títulos genéricos de juegos distintos (*Escape*, *Alone*, *Echoes*).
 
-**Decisión de la limpieza básica:** no se eliminan duplicados de contenido. Esto no genera fuga, por dos razones:
+**Decisión (D-035, 2026-12-03):** se conservan todas las fichas; no se eliminan duplicados de contenido. Esto no genera fuga, por dos razones:
 
 1. La partición temporal nunca parte un mismo día ([0003](decisiones/0003-particion-temporal.md)), así que las fichas de un mismo grupo caen siempre en el mismo conjunto.
 2. El historial del desarrollador no cuenta los juegos del mismo día (S1-07, prueba obligatoria 2).
 
-Queda una pregunta abierta sobre estos grupos, registrada para la sesión del 2026-11-30 en el [registro de sesiones](equipo/sesiones/README.md#preguntas-abiertas-pendientes).
+Cada ficha tiene sus propias reseñas, y quitar los duplicados dejaría fuera 80 filas de la muestra (0.3 %). La pregunta que estaba abierta en el [registro de sesiones](equipo/sesiones/README.md) y en el [issue #3](https://github.com/FilibertoLopez/steam-exito-lanzamiento/issues/3#issuecomment-7206821360) se resolvió así en la consulta al equipo del 2026-12-03.
 
 ## Valores atípicos
 
@@ -107,7 +107,7 @@ Mediana y percentiles sobre los valores no nulos, después de la limpieza básic
 **Precio (D-004).** Los dos registros de 107,500 USD (*The Honored Wife* y *Soft Money*, ambos de 2026) se eliminan con `config.PRECIO_MAX_VALIDO = 100_000`. Después quedan otros precios extremos:
 
 - 268 juegos con más de 100 USD y 17 con más de 200 USD.
-- Los únicos por encima de 1,000 USD (*Strict Sensei*, 16,000 USD; *MolCollabo v2*, 1,900 USD) son de 2025 y 2026, así que los excluye el periodo de la muestra (D-022).
+- Los únicos por encima de 1,000 USD (*Strict Sensei*, 16,000 USD; *MolCollabo v2*, 1,900 USD) son de 2025 y 2026, así que los excluye el periodo de la muestra (D-033).
 - Hasta 2024 el máximo es 999.98 USD, pero ninguno de esos juegos caros llega a la muestra (ver la tabla siguiente).
 
 **Precio en la muestra.** Juegos hasta 2024 con al menos 50 reseñas (29,043 antes de quitar los no-juegos):
@@ -130,7 +130,7 @@ La distribución es muy asimétrica a la derecha: el 99 % de los juegos cuesta 5
 | Programas profesionales: *Houdini Indie* (299), *3DF Zephyr Lite* (249), cuatro ediciones de *VEGAS* (149.99 a 249) y *Substance 3D Modeler 2025* (149.99) | 7 | 149.99 – 299 | Todos sus géneros están en `config.GENEROS_NO_JUEGO` (Animation & Modeling, Video Production, etc.), así que `quitarNoJuegos` (S1-04) debe quitarlos |
 | Juegos con precio de broma: *Spooky Men*, *★ Fallalypse ★*, *✌ Johnny Rocket*, *Monkey vs Dino* (199.99 cada uno) y *Mushroom Challenge* (120) | 5 | 120 – 199.99 | Se quedan en la muestra; el precio es real aunque no sea representativo |
 
-Después del filtro de no-juegos, el precio máximo de la muestra baja a 199.99 USD. Por eso no se propone bajar `PRECIO_MAX_VALIDO`: el periodo (D-022) y el filtro de no-juegos resuelven los casos extremos, y `precio_log` y el rango «40+» del EDA (533 juegos, EDA §5.1) reducen la influencia de los precios altos.
+Después del filtro de no-juegos, el precio máximo de la muestra baja a 199.99 USD. Por eso no se propone bajar `PRECIO_MAX_VALIDO`: el periodo (D-033) y el filtro de no-juegos resuelven los casos extremos, y `precio_log` y el rango «40+» del EDA (533 juegos, EDA §5.1) reducen la influencia de los precios altos.
 
 **Logros.** 166 juegos tienen más de 1,000 logros y 3 más de 5,000 (máximo: *The Mexican Dream*, 10,979). Son valores posibles: hay juegos que inflan los logros como reclamo. En la muestra quedan 145 juegos con más de 1,000. Se conservan y se usan en escala logarítmica, junto con el indicador `ficha_tiene_logros`.
 
@@ -138,7 +138,7 @@ Después del filtro de no-juegos, el precio máximo de la muestra baja a 199.99 
 
 Se proponen para la sesión del 2026-11-30, junto con la sensibilidad de la muestra (S1-12). Mientras no se decidan, la limpieza básica no cambia.
 
-La pregunta sobre los duplicados de contenido ([Duplicados](#duplicados)) está en el [registro de sesiones](equipo/sesiones/README.md#preguntas-abiertas-pendientes), como tema de la sesión del 2026-11-30, y se discute en el [issue #3](https://github.com/FilibertoLopez/steam-exito-lanzamiento/issues/3#issuecomment-7206821360).
+La pregunta sobre los duplicados de contenido ya se resolvió: se conservan todas las fichas (D-035, [Duplicados](#duplicados)).
 
 | # | Pregunta | Datos | Propuesta |
 |---|---|---|---|
@@ -169,7 +169,7 @@ Bitácora de la limpieza básica sobre la versión congelada (`contrato.resumenB
 | 3 | `precios` | `limpiarPrecios` | 150,941 | 150,939 | 2 | `price > config.PRECIO_MAX_VALIDO` (100,000): los dos juegos de 107,500 USD, ambos de 2026 | D-004 |
 | 4 | `sin_dato` | `marcarSinDato` | 150,939 | 150,939 | 0 | Ceros y rangos «sin dato» → `NaN`; listas vacías → `NaN` | Diccionario |
 
-Después de la limpieza quedan juegos con fechas del 1997-06-30 al 2026-11-24. Los filtros de periodo (hasta 2024, D-022) y de mínimo de reseñas (50, D-014) se aplican después, en la construcción de la muestra. El embudo completo, con `quitarNoJuegos` y la muestra final de 28,708 juegos, se presenta en `notebooks/03_limpieza.ipynb` (S1-14).
+Después de la limpieza quedan juegos con fechas del 1997-06-30 al 2026-11-24. Los filtros de periodo (hasta 2024, D-033) y de mínimo de reseñas (50, D-034) se aplican después, en la construcción de la muestra. El embudo completo, con `quitarNoJuegos` y la muestra final de 28,708 juegos, se presenta en `notebooks/03_limpieza.ipynb` (S1-14).
 
 Para reproducir la tabla:
 
