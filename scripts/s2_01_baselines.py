@@ -6,6 +6,8 @@ Issue: S2-01.
 
 import numpy as np
 
+import matplotlib.pyplot as plt
+
 from steam_exito import config
 
 from steam_exito.datos_modelo import prepararDatos
@@ -253,6 +255,141 @@ def verificarAceptacion(datos, regresion):
     return mediaTrain, sesgoValid
 
 
+def guardarFiguras(regresion, clasificacion):
+    """Genera y guarda las figuras de los baselines en validación.
+
+    Recibe las tablas de resultados de regresión y clasificación.
+    Guarda las comparaciones de RMSE, sesgo y AUC en reports/figures.
+    No utiliza resultados del conjunto de prueba.
+    """
+
+    # preparar la carpeta de figuras
+    rutaFiguras = config.REPORTS_DIR / "figures"
+
+    rutaFiguras.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    # seleccionar los resultados de validación
+    regresionValid = regresion.loc[
+        regresion["conjunto"].eq("valid")
+    ].copy()
+
+    clasificacionValid = clasificacion.loc[
+        clasificacion["conjunto"].eq("valid")
+    ].copy()
+
+    # asignar nombres para facilitar la lectura
+    nombresRegresion = {
+        "B1_media_train": "B1 - Media de train",
+        "B2_cohorte_previa": "B2 - Cohorte previa",
+        "B3_OLS": "B3 - OLS"
+    }
+
+    nombresClasificacion = {
+        "prevalencia_constante": "Prevalencia constante",
+        "prevalencia_cohorte_previa": "Cohorte previa"
+    }
+
+    regresionValid["etiqueta"] = (
+        regresionValid["modelo"].map(nombresRegresion)
+    )
+
+    clasificacionValid["etiqueta"] = (
+        clasificacionValid["modelo"].map(nombresClasificacion)
+    )
+
+    # generar la comparación de rmse
+    fig, ax = plt.subplots(figsize=(9, 5))
+
+    barras = ax.bar(
+        regresionValid["etiqueta"],
+        regresionValid["rmse"],
+        color="steelblue"
+    )
+
+    ax.bar_label(barras, fmt="%.4f", padding=3)
+
+    ax.set_title("RMSE de los baselines en validación")
+    ax.set_ylabel("RMSE")
+    ax.set_xlabel("Modelo")
+    ax.set_ylim(0, regresionValid["rmse"].max() * 1.15)
+
+    fig.tight_layout()
+
+    fig.savefig(
+        rutaFiguras / "06a_baselines_rmse.png",
+        dpi=150,
+        bbox_inches="tight"
+    )
+
+    plt.close(fig)
+
+    # generar la comparación de sesgo
+    fig, ax = plt.subplots(figsize=(9, 5))
+
+    barras = ax.bar(
+        regresionValid["etiqueta"],
+        regresionValid["sesgo"],
+        color="steelblue"
+    )
+
+    ax.bar_label(barras, fmt="%.4f", padding=3)
+
+    ax.axhline(0, color="black", linestyle="--")
+
+    ax.set_title("Sesgo de los baselines en validación")
+    ax.set_ylabel("Sesgo")
+    ax.set_xlabel("Modelo")
+    ax.margins(y=0.15)
+
+    fig.tight_layout()
+
+    fig.savefig(
+        rutaFiguras / "06a_baselines_sesgo.png",
+        dpi=150,
+        bbox_inches="tight"
+    )
+
+    plt.close(fig)
+
+    # generar la comparación de auc
+    fig, ax = plt.subplots(figsize=(9, 5))
+
+    barras = ax.bar(
+        clasificacionValid["etiqueta"],
+        clasificacionValid["auc"],
+        color="steelblue"
+    )
+
+    ax.bar_label(barras, fmt="%.4f", padding=3)
+
+    ax.axhline(
+        0.5,
+        color="black",
+        linestyle="--",
+        label="Referencia sin discriminación"
+    )
+
+    ax.set_title("AUC de los baselines en validación")
+    ax.set_ylabel("AUC-ROC")
+    ax.set_xlabel("Modelo")
+    ax.set_ylim(0, 1)
+
+    ax.legend()
+
+    fig.tight_layout()
+
+    fig.savefig(
+        rutaFiguras / "06a_baselines_auc.png",
+        dpi=150,
+        bbox_inches="tight"
+    )
+
+    plt.close(fig)
+
+
 def main():
     """Ejecuta los baselines y guarda los resultados del Sprint 2."""
 
@@ -305,6 +442,9 @@ def main():
         index=False
     )
 
+    # generar las figuras reproducibles
+    guardarFiguras(regresion, clasificacion)
+
     print("\nResultados de regresión:")
     print(regresion.to_string(index=False))
 
@@ -314,6 +454,9 @@ def main():
     print("\nArchivos generados:")
     print(rutaRegresion)
     print(rutaClasificacion)
+    print(config.REPORTS_DIR / "figures" / "06a_baselines_rmse.png")
+    print(config.REPORTS_DIR / "figures" / "06a_baselines_sesgo.png")
+    print(config.REPORTS_DIR / "figures" / "06a_baselines_auc.png")
 
 
 if __name__ == "__main__":
