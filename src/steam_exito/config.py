@@ -23,11 +23,11 @@ VERSION_DATOS = {
 }
 
 # Decisiones de muestra y objetivo (ver docs/decisiones/ y docs/equipo/acuerdos.md)
-UMBRAL_RESENAS = 50                    # D-008 / decisión 0002 (propuesta de trabajo)
+UMBRAL_RESENAS = 50                    # decisión 0002 aceptada (D-014, D-034)
 UMBRALES_SENSIBILIDAD = (30, 50, 100)  # A-003
-ANIO_MAX = 2024                        # D-002: se excluyen 2025 y 2026
-ANIO_MIN = None                        # None = todo el historial; abierto (decisión 0003)
-ANIO_MIN_SENSIBILIDAD = 2019
+ANIO_MAX = 2024                        # D-002, D-033: se excluyen 2025 y 2026 (decisión 0004)
+ANIO_MIN = None                        # sin año de inicio: todo el historial (D-033, decisión 0004)
+ANIO_MIN_SENSIBILIDAD = 2019           # D-033: el corte desde 2019 es solo análisis de sensibilidad
 MESES_ANTIGUEDAD_HISTORIAL = 12        # solo juegos previos con >= N meses cuentan en el historial
 OBJETIVO_PRINCIPAL = "y_pct_pos"       # D-003
 PESOS_DE_MUESTRA = None                # D-008: sin pesos por ahora
@@ -48,11 +48,16 @@ COLUMNAS_POST = [
     "median_playtime_forever", "average_playtime_2weeks", "median_playtime_2weeks",
     "tags", "metacritic_url",
 ]
-# Pre*: se conoce antes, pero el valor guardado es el actual de la tienda (D-010)
+# Pre*: se conoce antes, pero el valor guardado es el actual de la tienda (D-010, ampliada por D-027)
 VARIABLES_PRE_ASTERISCO = [
     "price", "dlc_count", "packages", "screenshots", "movies", "tags",
     "supported_languages", "full_audio_languages", "categories",
+    "achievements", "has_website", "has_support_email",   # D-027: derivan por año (auditoría S1-09)
 ]
+# Pre* a nivel de modelo (D-027): columnas predictoras que se quitan en el escenario sin Pre* (S2-05)
+PRE_ASTERISCO_PREFIJOS = ("precio_", "cat_", "idi_")
+PRE_ASTERISCO_COLUMNAS = ("ficha_logros_log", "ficha_tiene_logros", "ficha_tiene_sitio", "ficha_tiene_correo_soporte")
+# windows: casi constante; no es predictora individual, solo cuenta en ficha_n_plataformas (D-036)
 COLUMNAS_DESCARTAR = [
     "dlc_count", "steam_spy_available", "windows", "tags", "packages",
     "header_image", "detailed_description", "metacritic_url",
