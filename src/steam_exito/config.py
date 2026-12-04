@@ -96,3 +96,56 @@ PREFIJOS = {
     "generos": "gen_", "categorias": "cat_", "idiomas": "idi_",
     "desarrollador": "dev_", "publisher": "pub_", "objetivo": "y_",
 }
+
+
+# ===================== Sprint 2 (parche S2-00, Anexo A de docs/equipo/sprint-2-tareas.md) =====================
+# PRE_ASTERISCO_PREFIJOS y PRE_ASTERISCO_COLUMNAS (D-027) están arriba, junto a VARIABLES_PRE_ASTERISCO.
+# Predictores y grupos (ablación). Se selecciona SIEMPRE por prefijo; nunca por nombre de columna suelto.
+PREDICTORES_PREFIJOS = ("precio_", "fecha_", "ficha_", "gen_", "cat_", "idi_", "dev_", "pub_")
+GRUPOS_VARIABLES = {
+    "precio": ("precio_",), "fecha": ("fecha_",), "ficha": ("ficha_",), "generos": ("gen_",),
+    "categorias": ("cat_",), "idiomas": ("idi_",), "desarrollador": ("dev_",), "publisher": ("pub_",),
+}
+
+OBJETIVO_CLASIFICACION = "y_bueno"
+NOMBRE_TABLA_MODELO = "steam_modelo"
+NOMBRE_PARTICION = "particion"
+NOMBRE_GRUPOS_DEV = "grupos_desarrollador"
+
+# Validación y remuestreo
+CV_TEMPORAL_SPLITS = 5            # validación hacia adelante dentro de train
+N_ITER_BUSQUEDA = 40              # búsqueda aleatoria (regresión)
+N_ITER_BUSQUEDA_CLASIF = 20
+N_BOOTSTRAP = 1000                # contraste final (S2-07)
+N_BOOTSTRAP_ABLACION = 200        # errores estándar de la ablación (S2-05, S2-06)
+N_REPETICIONES_PERMUTACION = 10   # S2-08
+MIN_JUEGOS_SUBGRUPO = 100         # análisis de errores por subgrupo (S2-07)
+MESES_SENSIBILIDAD_HISTORIAL = 24 # S2-06: sensibilidad de la madurez del historial
+
+# Rejillas para elegir la regularización (S2-02)
+ALPHAS_RIDGE = (0.001, 0.01, 0.1, 1, 10, 100, 1000)
+ALPHAS_LASSO = (0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1)
+L1_RATIOS = (0.1, 0.3, 0.5, 0.7, 0.9)
+
+# Parámetros base ("sin ajustar"): S2-02, S2-03, S2-09
+PARAMS_BASE = {
+    "ridge": {"alpha": 1.0},
+    "lasso": {"alpha": 0.001},
+    "elasticnet": {"alpha": 0.001, "l1_ratio": 0.5},
+    "logistica": {"C": 1.0, "max_iter": 1000},
+    "rf": {"n_estimators": 300, "min_samples_leaf": 5, "max_features": 0.5, "n_jobs": -1},
+    "hgb": {"learning_rate": 0.05, "max_iter": 300, "max_leaf_nodes": 31,
+            "min_samples_leaf": 50, "l2_regularization": 1.0, "early_stopping": False},
+}
+# Espacios de búsqueda (S2-04). Lista = categórico; ("log", a, b) = log-uniforme; ("int", a, b) = entero uniforme.
+ESPACIO_BUSQUEDA = {
+    "rf": {"n_estimators": [300, 600], "max_depth": [None, 8, 12, 16], "min_samples_leaf": [1, 3, 5, 10, 20],
+           "max_features": [0.2, 0.33, 0.5, 0.8, 1.0]},
+    "hgb": {"learning_rate": ("log", 0.02, 0.2), "max_iter": [200, 400, 800], "max_leaf_nodes": [15, 31, 63],
+            "min_samples_leaf": [20, 50, 100], "l2_regularization": [0.0, 0.1, 1.0, 10.0]},
+}
+
+# --- Se llenan al congelar (NO editar a mano fuera de los PR indicados) ---
+PARAMS_CANDIDATO = {"modelo": None, "params": {}}                     # S2-04, dom 6 dic -> etiqueta candidato-v1
+PARAMS_CLASIFICADOR = {"modelo": None, "params": {}, "umbral": None}  # S2-09, lun 7 dic 12:00
+GRUPOS_FINALES = None   # tupla de grupos que se quedan (regla D-026); lun 7 dic 14:00
