@@ -11,7 +11,7 @@ actualizado: 2026-12-01
 
 > **Cierre previo del Sprint 1.** Este sprint depende de que `main` tenga S1-07, S1-08 y la integración S1-14. Ver S2-00 y los riesgos.
 >
-> **Fechas.** Los lineamientos del curso dicen reporte y repositorio el martes 8 de diciembre; el equipo trabaja con reporte el domingo 13 y presentación el martes 15. Este plan supone el 13 y el 15: confirmar la fecha oficial por escrito con el profesor (A-022). Para que el reporte no espere al final, cada quien redacta su sección en `docs/` al terminar su tarea.
+> **Fechas.** La entrega del reporte y del repositorio es el **domingo 13 de diciembre, a más tardar a las 11:59 p. m.** (D-032, confirmada el 2026-12-03; los lineamientos decían martes 8). La presentación sigue el martes 15; falta confirmar su hora y orden (A-022). Para que el reporte no espere al final, cada quien redacta su sección en `docs/` al terminar su tarea.
 
 ## 1. Principios (no se negocian)
 
@@ -114,7 +114,7 @@ Notebooks: `06a` Luis · `06b` Filiberto · `06c` Diana · `06d` Alejandra · `0
 | **D-024** | **Protocolo de selección:** todo ajuste y toda comparación se hacen en validación (y en validación hacia adelante dentro de train); la partición de prueba **no existe** en los objetos de datos (`incluirPrueba=False`) y se abre una sola vez en S2-07. | Es el principio rector del equipo y lo exige §3.5 de los lineamientos. |
 | **D-025** | **Modelo final:** con los hiperparámetros y las variables congelados, se reajusta con train ∪ validación antes de evaluar en prueba. | La media de `y_pct_pos` sube con el tiempo (0.764 → 0.815 → 0.831); incluir validación acerca el modelo al periodo de prueba. Si el equipo prefiere no reajustar, se evalúa el modelo ajustado solo con train. |
 | **D-026** | **Regla de ablación:** un grupo de variables se elimina del modelo final si quitarlo no empeora el RMSE de validación en más de 1 error estándar (bootstrap de `N_BOOTSTRAP_ABLACION` remuestras). Se decide el lunes 7 dic a las 14:00 y queda en `config.GRUPOS_FINALES`; la ablación completa se reporta siempre. | Criterio de parsimonia (§6 de los lineamientos: «entre más minimalista, mejor») fijado antes de ver resultados. |
-| **D-027** | **Definición de Pre\* para modelar:** prefijos `precio_`, `cat_`, `idi_` más `ficha_logros_log`, `ficha_tiene_logros`, `ficha_tiene_sitio` y `ficha_tiene_correo_soporte`. | La auditoría S1-09 muestra deriva por año en logros, sitio web y correo de soporte; el PR #38 señaló que no estaban en `VARIABLES_PRE_ASTERISCO`. |
+| **D-027** | **Aceptada el 2026-12-03.** **Definición de Pre\* para modelar:** prefijos `precio_`, `cat_`, `idi_` más `ficha_logros_log`, `ficha_tiene_logros`, `ficha_tiene_sitio` y `ficha_tiene_correo_soporte`. | La auditoría S1-09 muestra deriva por año en logros, sitio web y correo de soporte; el PR #38 señaló que no estaban en `VARIABLES_PRE_ASTERISCO`. |
 | **D-028** | **Clasificación (`y_bueno`):** umbral de decisión = el que maximiza F1 en validación; se reportan AUC, precisión y recall; baseline = prevalencia (AUC 0.5). | Métricas fijas para todos los modelos de clasificación. |
 
 ## 7. Definición de terminado del Sprint 2
@@ -136,7 +136,7 @@ Notebooks: `06a` Luis · `06b` Filiberto · `06c` Diana · `06d` Alejandra · `0
 | El ajuste del bosque tarda demasiado | S2-04 se atrasa | Reducir `n_estimators` y `N_ITER_BUSQUEDA`; el boosting con histogramas es rápido |
 | El modelo no supera a la cohorte previa | Resultado negativo | Se reporta como hallazgo con IC; **no** se vuelve a mirar la prueba |
 | Reseñas acumuladas hasta 2026 en el historial del desarrollador | Fuga posterior leve | Sensibilidad 12 vs 24 meses (S2-06) y limitación explícita |
-| El cierre del 10 deja 3 días al reporte | Presión en el Sprint 3 | Secciones redactadas durante el Sprint 2; si la entrega oficial fuera el 8, este plan no alcanza: confirmar con A-022 hoy |
+| El cierre del 10 deja 3 días al reporte | Presión en el Sprint 3 | Secciones redactadas durante el Sprint 2. La entrega es el domingo 13 (D-032) |
 
 ## 9. Tareas
 

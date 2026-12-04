@@ -4,7 +4,7 @@ estado: borrador (S1-R1)
 datos: versión congelada del 2026-11-24 (151,023 filas)
 notebook: 
 actualizado: 2026-11-30
-acuerdos: [A-008, A-012, A-014, D-002, D-003, D-004, D-005, D-006, D-007, D-008, D-009, D-010, D-011, D-012, D-013, D-014, D-020, D-021, D-022]
+acuerdos: [A-008, A-012, A-014, D-002, D-003, D-004, D-005, D-006, D-007, D-008, D-009, D-010, D-011, D-012, D-013, D-014, D-020, D-021, D-022, D-027, D-033, D-034, D-036]
 ---
 
 # Planteamiento del problema
@@ -14,8 +14,7 @@ acuerdos: [A-008, A-012, A-014, D-002, D-003, D-004, D-005, D-006, D-007, D-008,
 > - Todas las cifras usan la versión congelada del 2026-11-24 (A-008) y salen de [03-analisis-exploratorio.md](03-analisis-exploratorio.md), de las decisiones 0001 a 0004 y del notebook 02a, que se volvió a ejecutar con esa versión (A-012).
 > - Las hipótesis H1 a H6 conservan su texto original; solo se agregan la evidencia del EDA y el estado (§4.6).
 > - Las referencias salen de la revisión de literatura del 2026-11-21. Falta pasarlas a `references/referencias.bib` y darles el formato que se acuerde en A-013.
-> - **[PENDIENTE]**: periodo de la muestra (0004) y umbral final (0002), que se deciden el 2026-11-30 con la sensibilidad de S1-12.
-> - **[PENDIENTE]**: revisar la Tabla 4.1 cuando se regenere la partición con S1-04 integrado (S1-13); el conjunto de entrenamiento puede pasar de 20,098 a 20,099 juegos.
+> - Periodo de la muestra (0004) y umbral de reseñas (0002) aceptados el 2026-12-03 (D-033 y D-034). La Tabla 4.1 coincide con la partición regenerada con S1-04 integrado (`reports/metrics/03_particion_cortes.csv`).
 
 ---
 
@@ -49,7 +48,7 @@ Para un inversionista o un estudio, saber qué decisiones de producto acompañan
 - **Sesgo de antigüedad.** El número de reseñas crece con el tiempo en la tienda. El 98.7 % de los juegos con menos de un año en ella no tiene reseñas, y la mediana sube a 351 en los juegos con 12 años ([antigüedad vs. reseñas](../reports/metrics/antiguedadVsResenas_resumen.csv)). Comparar volúmenes de reseñas entre años mezcla éxito con exposición; por eso el objetivo es una proporción y no un conteo ([0001](decisiones/0001-variable-objetivo.md)).
 - **La recepción cambia según el año de lanzamiento.** La media de la proporción de reseñas positivas sube de 0.713 en 2014 a 0.834 en 2024 ([EDA §4](03-analisis-exploratorio.md)). Un modelo evaluado con juegos de todas las épocas mezclados sobreestimaría su desempeño.
 - **Fuga de información.** Once columnas se generan después del lanzamiento: reseñas, propietarios estimados, tiempos de juego, jugadores simultáneos y Metacritic, entre otras. Las etiquetas de usuarios y las *Steam Trading Cards* también dependen del éxito. Ninguna puede usarse como predictor, y tampoco `dlc_count`, que guarda el número actual de DLC y no el del lanzamiento; `positive` y `negative` solo construyen el objetivo (D-012).
-- **Datos que no son estáticos.** El precio, los idiomas y las categorías son los de la tienda el día de la descarga, no necesariamente los del lanzamiento. Estas variables se marcan como Pre\* (D-010).
+- **Datos que no son estáticos.** El precio, los idiomas, las categorías, los logros, el sitio web y el correo de soporte son los de la tienda el día de la descarga, no necesariamente los del lanzamiento. Estas variables se marcan como Pre\* (D-010 y D-027).
 - **Alta cardinalidad.** Hay 94,211 desarrolladores y 79,912 distribuidores, casi todos con un solo juego, así que el nombre no sirve como variable directa ([EDA §6](03-analisis-exploratorio.md)).
 
 ---
@@ -90,7 +89,7 @@ Se prefirió al precio y a los propietarios estimados porque estos son poco conf
 
 Para que la medida sea comparable entre juegos:
 
-- **Mínimo de reseñas.** Solo entran juegos con al menos 50 reseñas (D-014). Con ese umbral la desviación de la proporción baja de 0.238 (todos los juegos con reseñas) a 0.156 y la muestra conserva el 29.9 % del universo hasta 2024 ([0002](decisiones/0002-minimo-de-resenas.md)). **[PENDIENTE: confirmar con S1-12.]**
+- **Mínimo de reseñas.** Solo entran juegos con al menos 50 reseñas (D-014, confirmado por D-034). Con ese umbral la desviación de la proporción baja de 0.238 (todos los juegos con reseñas) a 0.156 y la muestra conserva el 29.9 % del universo hasta 2024 ([0002](decisiones/0002-minimo-de-resenas.md)). La sensibilidad de S1-12 con 30 y 100 reseñas respalda el valor.
 - **Comparación con la cohorte.** La diferencia contra la media del año (`dif_cohorte`) y el percentil dentro del año se usan para analizar y como objetivos secundarios, no como predictores (D-013).
 - **Sin ponderación.** Los juegos de la muestra no se ponderan por su número de reseñas (D-008).
 - **Objetivo secundario de clasificación.** La etiqueta `y_bueno` indica si el juego está en el cuartil superior de su cohorte; es más fácil de explicar a inversionistas.
@@ -102,16 +101,16 @@ La distribución de `y_pct_pos` en la muestra es asimétrica a la izquierda (med
 **Alcance**
 
 - **Unidad de análisis:** un juego publicado en Steam. Se excluye el software que no es juego, como *Animation & Modeling* o *Design & Illustration*.
-- **Periodo:** por defecto, juegos lanzados hasta 2024 y sin límite inferior, con sensibilidad desde 2019 (D-022). La propuesta es excluir 2025 y 2026 porque aún no acumulan reseñas suficientes (D-002, todavía abierta); con eso no hace falta una regla de antigüedad mínima (D-021). **[PENDIENTE: decisión 0004.]**
+- **Periodo:** juegos lanzados hasta 2024, sin año de inicio, con un análisis de sensibilidad desde 2019 ([0004](decisiones/0004-periodo-de-la-muestra.md), D-033). Se excluyen 2025 y 2026 porque aún no acumulan reseñas suficientes (D-002); con eso no hace falta una regla de antigüedad mínima (D-021).
 - **Muestra de modelado:** 28,708 juegos (al menos 50 reseñas, hasta 2024) de un universo limpio de 95,904 juegos hasta 2024 ([EDA §2](03-analisis-exploratorio.md)). La cifra se confirmó con el filtro de no-juegos de S1-04 ya integrado (#30).
 - **Predictores:** solo atributos conocidos antes del lanzamiento.
-    - De la ficha: precio, géneros, etiquetas de marketing (Indie, Early Access, Free to Play) tratadas aparte de los géneros, categorías de Steam, idiomas y sistemas operativos.
+    - De la ficha: precio, géneros, etiquetas de marketing (Indie, Early Access, Free to Play) tratadas aparte de los géneros, categorías de Steam, idiomas y plataformas (Mac, Linux y número de plataformas; Windows queda fuera como variable individual porque es casi constante, D-036).
     - De la fecha: mes y día de la semana del lanzamiento. Ni el año ni la antigüedad son predictores, aunque sí se permiten predictores relativos a la cohorte, como el percentil del precio (D-013).
     - Del historial: desempeño previo del desarrollador y del publisher, nunca su nombre (D-006). Se calcula solo con juegos previos que llevan al menos 12 meses en la tienda y alcanzan el umbral de reseñas, con un indicador para los juegos sin historial (D-011).
     - Los textos de descripciones y reseñas no se usan (D-007).
 - **Evaluación:** partición temporal 70/15/15 por fecha de lanzamiento (D-020), como muestra la Tabla 4.1.
 
-**Tabla 4.1.** Partición temporal de la muestra por defecto ([0003](decisiones/0003-particion-temporal.md)).
+**Tabla 4.1.** Partición temporal de la muestra ([0003](decisiones/0003-particion-temporal.md)).
 
 | Conjunto | Juegos | Desde | Hasta | Media de `y_pct_pos` |
 |---|---:|---|---|---:|

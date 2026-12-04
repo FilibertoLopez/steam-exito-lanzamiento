@@ -23,11 +23,11 @@ VERSION_DATOS = {
 }
 
 # Decisiones de muestra y objetivo (ver docs/decisiones/ y docs/equipo/acuerdos.md)
-UMBRAL_RESENAS = 50                    # D-008 / decisión 0002 (propuesta de trabajo)
+UMBRAL_RESENAS = 50                    # decisión 0002 aceptada (D-014, D-034)
 UMBRALES_SENSIBILIDAD = (30, 50, 100)  # A-003
-ANIO_MAX = 2024                        # D-002: se excluyen 2025 y 2026
-ANIO_MIN = None                        # None = todo el historial; abierto (decisión 0003)
-ANIO_MIN_SENSIBILIDAD = 2019
+ANIO_MAX = 2024                        # D-002, D-033: se excluyen 2025 y 2026 (decisión 0004)
+ANIO_MIN = None                        # sin año de inicio: todo el historial (D-033, decisión 0004)
+ANIO_MIN_SENSIBILIDAD = 2019           # D-033: el corte desde 2019 es solo análisis de sensibilidad
 MESES_ANTIGUEDAD_HISTORIAL = 12        # solo juegos previos con >= N meses cuentan en el historial
 OBJETIVO_PRINCIPAL = "y_pct_pos"       # D-003
 PESOS_DE_MUESTRA = None                # D-008: sin pesos por ahora
@@ -48,11 +48,16 @@ COLUMNAS_POST = [
     "median_playtime_forever", "average_playtime_2weeks", "median_playtime_2weeks",
     "tags", "metacritic_url",
 ]
-# Pre*: se conoce antes, pero el valor guardado es el actual de la tienda (D-010)
+# Pre*: se conoce antes, pero el valor guardado es el actual de la tienda (D-010, ampliada por D-027)
 VARIABLES_PRE_ASTERISCO = [
     "price", "dlc_count", "packages", "screenshots", "movies", "tags",
     "supported_languages", "full_audio_languages", "categories",
+    "achievements", "has_website", "has_support_email",   # D-027: derivan por año (auditoría S1-09)
 ]
+# Pre* a nivel de modelo (D-027): columnas predictoras que se quitan en el escenario sin Pre* (S2-05)
+PRE_ASTERISCO_PREFIJOS = ("precio_", "cat_", "idi_")
+PRE_ASTERISCO_COLUMNAS = ("ficha_logros_log", "ficha_tiene_logros", "ficha_tiene_sitio", "ficha_tiene_correo_soporte")
+# windows: casi constante; no es predictora individual, solo cuenta en ficha_n_plataformas (D-036)
 COLUMNAS_DESCARTAR = [
     "dlc_count", "steam_spy_available", "windows", "tags", "packages",
     "header_image", "detailed_description", "metacritic_url",
@@ -91,3 +96,56 @@ PREFIJOS = {
     "generos": "gen_", "categorias": "cat_", "idiomas": "idi_",
     "desarrollador": "dev_", "publisher": "pub_", "objetivo": "y_",
 }
+
+
+# ===================== Sprint 2 (parche S2-00, Anexo A de docs/equipo/sprint-2-tareas.md) =====================
+# PRE_ASTERISCO_PREFIJOS y PRE_ASTERISCO_COLUMNAS (D-027) están arriba, junto a VARIABLES_PRE_ASTERISCO.
+# Predictores y grupos (ablación). Se selecciona SIEMPRE por prefijo; nunca por nombre de columna suelto.
+PREDICTORES_PREFIJOS = ("precio_", "fecha_", "ficha_", "gen_", "cat_", "idi_", "dev_", "pub_")
+GRUPOS_VARIABLES = {
+    "precio": ("precio_",), "fecha": ("fecha_",), "ficha": ("ficha_",), "generos": ("gen_",),
+    "categorias": ("cat_",), "idiomas": ("idi_",), "desarrollador": ("dev_",), "publisher": ("pub_",),
+}
+
+OBJETIVO_CLASIFICACION = "y_bueno"
+NOMBRE_TABLA_MODELO = "steam_modelo"
+NOMBRE_PARTICION = "particion"
+NOMBRE_GRUPOS_DEV = "grupos_desarrollador"
+
+# Validación y remuestreo
+CV_TEMPORAL_SPLITS = 5            # validación hacia adelante dentro de train
+N_ITER_BUSQUEDA = 40              # búsqueda aleatoria (regresión)
+N_ITER_BUSQUEDA_CLASIF = 20
+N_BOOTSTRAP = 1000                # contraste final (S2-07)
+N_BOOTSTRAP_ABLACION = 200        # errores estándar de la ablación (S2-05, S2-06)
+N_REPETICIONES_PERMUTACION = 10   # S2-08
+MIN_JUEGOS_SUBGRUPO = 100         # análisis de errores por subgrupo (S2-07)
+MESES_SENSIBILIDAD_HISTORIAL = 24 # S2-06: sensibilidad de la madurez del historial
+
+# Rejillas para elegir la regularización (S2-02)
+ALPHAS_RIDGE = (0.001, 0.01, 0.1, 1, 10, 100, 1000)
+ALPHAS_LASSO = (0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1)
+L1_RATIOS = (0.1, 0.3, 0.5, 0.7, 0.9)
+
+# Parámetros base ("sin ajustar"): S2-02, S2-03, S2-09
+PARAMS_BASE = {
+    "ridge": {"alpha": 1.0},
+    "lasso": {"alpha": 0.001},
+    "elasticnet": {"alpha": 0.001, "l1_ratio": 0.5},
+    "logistica": {"C": 1.0, "max_iter": 1000},
+    "rf": {"n_estimators": 300, "min_samples_leaf": 5, "max_features": 0.5, "n_jobs": -1},
+    "hgb": {"learning_rate": 0.05, "max_iter": 300, "max_leaf_nodes": 31,
+            "min_samples_leaf": 50, "l2_regularization": 1.0, "early_stopping": False},
+}
+# Espacios de búsqueda (S2-04). Lista = categórico; ("log", a, b) = log-uniforme; ("int", a, b) = entero uniforme.
+ESPACIO_BUSQUEDA = {
+    "rf": {"n_estimators": [300, 600], "max_depth": [None, 8, 12, 16], "min_samples_leaf": [1, 3, 5, 10, 20],
+           "max_features": [0.2, 0.33, 0.5, 0.8, 1.0]},
+    "hgb": {"learning_rate": ("log", 0.02, 0.2), "max_iter": [200, 400, 800], "max_leaf_nodes": [15, 31, 63],
+            "min_samples_leaf": [20, 50, 100], "l2_regularization": [0.0, 0.1, 1.0, 10.0]},
+}
+
+# --- Se llenan al congelar (NO editar a mano fuera de los PR indicados) ---
+PARAMS_CANDIDATO = {"modelo": None, "params": {}}                     # S2-04, dom 6 dic -> etiqueta candidato-v1
+PARAMS_CLASIFICADOR = {"modelo": None, "params": {}, "umbral": None}  # S2-09, lun 7 dic 12:00
+GRUPOS_FINALES = None   # tupla de grupos que se quedan (regla D-026); lun 7 dic 14:00

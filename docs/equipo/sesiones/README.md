@@ -10,22 +10,20 @@ Una fila por sesión de Zoom (F = Filiberto, D = Diana, A = Alejandra, L = Luis)
 
 ## Próxima sesión
 
-- **Fecha propuesta:** 2026-12-02 (miércoles), 21:05 (hora de Ciudad de México), 20 minutos; por confirmar (propuesta A-026 de la [revisión de estado](../revision-estado-2026-12-01.md))
-- **Lugar:** Zoom
-- **Tema:** reunión de arranque del Sprint 2: aprobar los planes de los Sprints [2](../sprint-2-tareas.md) y [3](../sprint-3-tareas.md) (A-014), las propuestas A-021 a A-026 y D-023 a D-028, y las preguntas que no se trataron el 30-nov (ver la tabla siguiente y las [notas del 2026-11-30](2026-11-30-cierre-sprint-1.md#temas-que-no-se-trataron)).
-- **Antes de la sesión:** cerrar los pendientes del Sprint 1 (A-027) y revisar las secciones 3 y 4 del reporte (A-032).
-- **Acuerdos a revisar:** A-008 a A-010, A-013 a A-018 y A-027 a A-032 ([acuerdos](../acuerdos.md#acuerdos-abiertos)).
+- **La reunión de arranque del 2026-12-02 no se hizo.** Las decisiones de periodo, umbral, duplicados, plataformas, Pre\* y versiones se tomaron por consulta al equipo el 2026-12-03 (ver abajo y [acuerdos](../acuerdos.md#decisiones-vigentes)).
+- **Siguen pendientes de aprobar:** los planes de los Sprints [2](../sprint-2-tareas.md) y [3](../sprint-3-tareas.md) (A-014), las propuestas A-021 a A-026 y D-023 a D-026 y D-028.
+- **Fecha propuesta:** revisión del Sprint 2, miércoles 2026-12-09 a las 21:05 (propuesta A-026), por confirmar.
+- **Acuerdos a revisar:** A-008, A-009, A-013 a A-018 y A-027 a A-032 ([acuerdos](../acuerdos.md#acuerdos-abiertos)).
 
 ### Preguntas abiertas pendientes
 
 | Pregunta | Origen | Contexto |
 |---|---|---|
-| ¿Se confirma D-002 (excluir 2025 y 2026)? ¿El periodo empieza en 2010, 2015, 2019 o sin límite inferior? | [2026-11-22](2026-11-22-exploracion-de-datos.md#preguntas-abiertas), [2026-11-25](2026-11-25-EDA-y-sprint-1.md#preguntas-abiertas) | Filiberto señaló el 25-nov que D-002 «todavía no» se decide. La evidencia sale de S1-12 (sensibilidad); decisión [0004](../../decisiones/0004-periodo-de-la-muestra.md). Mientras tanto: hasta 2024 y sin límite inferior (D-022). No se trató el 30-nov; pasa a la reunión de arranque |
 | ¿Las variables derivadas de desarrollador y publisher (D-009) entran en el modelo final? | [2026-11-25](2026-11-25-EDA-y-sprint-1.md#preguntas-abiertas) | Depende de la ablación del Sprint 2; S1-07 y S1-08 ya están en `main` (2026-12-01) |
-| ¿La plataforma (Windows, Mac, Linux) diferencia, si casi todos los juegos son para Windows? | [2026-11-22](2026-11-22-exploracion-de-datos.md#preguntas-abiertas) | No se trató el 25-nov. El EDA unificado indica que Mac y Linux se asocian con +0.05 sobre su cohorte; Windows es casi constante. S1-03 ya está en `main`; no se trató el 30-nov y pasa a la reunión de arranque |
-| ¿Conservamos solo la ficha con más reseñas de cada grupo de duplicados de contenido (mismo nombre, fecha y desarrollador, distinto `app_id`)? | [Issue #3](https://github.com/FilibertoLopez/steam-exito-lanzamiento/issues/3#issuecomment-7206821360) (S1-01, 2026-11-26) | 67 grupos (179 filas) en los datos limpios; 61 grupos (141 filas) en la muestra: se quitarían 80 filas (0.3 %). Cada ficha tiene sus propias reseñas y no hay fuga, porque la partición no parte un mismo día (0003). Propuesta de Filiberto: conservar todas. No se trató el 30-nov; pasa a la reunión de arranque |
 
 Resueltas el 2026-11-25: el **umbral mínimo de reseñas** queda en 50 por defecto (D-014), con el valor final según la sensibilidad (S1-12).
+
+Resueltas el 2026-12-03 por consulta al equipo (sin sesión): el **periodo** queda hasta 2024, sin año de inicio y con sensibilidad desde 2019 (D-033, [0004](../../decisiones/0004-periodo-de-la-muestra.md)); el **umbral** de 50 reseñas se confirma (D-034, [0002](../../decisiones/0002-minimo-de-resenas.md)); se **conservan todos los duplicados de contenido** (D-035); las **plataformas** del modelo son Mac, Linux y el número de plataformas, sin Windows (D-036); y las **Pre\*** del modelo incluyen logros, sitio web y correo de soporte (D-027).
 
 Al resolver una pregunta en sesión, regístrala en [acuerdos](../acuerdos.md) como acuerdo o decisión y bórrala de esta tabla.
 

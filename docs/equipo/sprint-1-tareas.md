@@ -7,7 +7,7 @@ actualizado: 2026-11-28
 
 # Sprint 1: limpieza e ingeniería de variables
 
-**Cierre del sprint: lunes 30 de noviembre, reunión por Zoom a las 21:05.** Entrega final del reporte y del repositorio: martes 8 de diciembre, 11:59 p. m.
+**Cierre del sprint: lunes 30 de noviembre, reunión por Zoom a las 21:05.** Entrega final del reporte y del repositorio: **domingo 13 de diciembre, a más tardar a las 11:59 p. m.** (D-032; los lineamientos decían martes 8 de diciembre).
 
 > **Sesión del 2026-11-25** ([nota](sesiones/2026-11-25-EDA-y-sprint-1.md)): el equipo aprobó este plan, el reparto de tareas y las reglas de integración. Entregas individuales a más tardar el **domingo 29** (A-017) y revisión cruzada antes de la reunión del lunes 30 (A-018). El esqueleto, la versión congelada de los datos (`data/raw/`, PR #23) y los 18 issues ya están en `main`.
 
@@ -21,7 +21,7 @@ Cada tarea está lista para pegarse como issue con la plantilla *Tarea* (área, 
 | **Jue 26 – sáb 28** | Cada quien implementa sus funciones y sus pruebas en su rama. |
 | **Dom 29** | Fecha límite de las tareas individuales (A-017): PR abiertos y revisión cruzada. A más tardar a medianoche, todo con merge o con comentarios resueltos. |
 | **Lun 30** | Reunión de cierre por Zoom a las 21:05 (A-019). Integración de Filiberto: pipeline de punta a punta, notebooks 03 y 04, `acuerdos.md`. Borradores del reporte entregados. **Cierre del sprint.** |
-| Mar 1 – mar 8 de dic. | Sprint 2: baseline, modelos, ajuste, interpretación; cierre del reporte, del repo y de la presentación. |
+| Mar 1 – dom 13 de dic. | Sprint 2 (modelado, hasta el jueves 10) y Sprint 3 (reporte, repositorio y presentación). Entrega del reporte y del repositorio el domingo 13, a más tardar a las 11:59 p. m. (D-032). |
 
 ## Decisiones previas (cerrar el 26 de noviembre)
 
@@ -201,7 +201,8 @@ Etiquetas: tipo: tarea, resp: Diana, status: pendiente
 | S1-11 | Alejandra | `alejandra/s1-11-filtrar-muestra` | [#31](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/31) | Diana | Cumplido | 2026-11-30 |
 | S1-12 | Alejandra | `alejandra/s1-12-sensibilidad` | [#32](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/32) | Diana | Cumplido | 2026-11-30 |
 | S1-13 | Alejandra | `alejandra/s1-13-particion-temp` | [#34](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/34) | Diana | Cumplido | 2026-11-30 |
-| S1-14 | Filiberto | `filiberto/s1-14-integracion` | [#45](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/45) | Alejandra | En curso | |
+| S1-14 | Filiberto | `filiberto/s1-14-integracion` | [#45](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/45) | Alejandra | Cumplido | 2026-12-02 |
 | S1-R1 | Filiberto | `filiberto/s1-r1-planteamiento` | [#40](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/40) | Alejandra | Cumplido | 2026-11-30 |
 | S1-R2 | Luis | `luis/s1-r2-fuentes-datos` | [#44](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/44) | Filiberto | Cumplido | 2026-11-30 |
-| S1-R3 y S1-R4 | ver tabla de reporte | | | cruzada | Pendiente | |
+| S1-R3 | Diana | `diana/s1-r3-analisis-exploratorio` | [#75](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/75) | Luis | Cumplido | 2026-12-03 |
+| S1-R4 | Alejandra | `alejandra/s1-r4-s7` | [#36](https://github.com/FilibertoLopez/steam-exito-lanzamiento/pull/36) | Diana | En curso | |
