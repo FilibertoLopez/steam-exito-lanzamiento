@@ -95,12 +95,11 @@ El valor de $\alpha$ (y de `l1_ratio` en ElasticNet) se elige con validación cr
 | Lasso | `alpha` | 0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1 | 0.001 |
 | ElasticNet | `alpha` | 0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1 | 0.001 |
 | ElasticNet | `l1_ratio` | 0.1, 0.3, 0.5, 0.7, 0.9 | 0.5 |
-| Logística | `C` | Pendiente (ver nota) | 1.0 |
+| Logística | `C` | 0.001, 0.01, 0.1, 1, 10, 100 | 1.0 |
 
-Fuente: `config.ALPHAS_RIDGE`, `config.ALPHAS_LASSO`, `config.L1_RATIOS` y `config.PARAMS_BASE` en [config.py](../src/steam_exito/config.py).
+Fuente: `config.ALPHAS_RIDGE`, `config.ALPHAS_LASSO`, `config.L1_RATIOS`, `config.CS_LOGISTICA` y `config.PARAMS_BASE` en [config.py](../src/steam_exito/config.py).
 
-> [!note] Pendiente
-> `config.py` no define una rejilla para $C$ en la regresión logística. Falta decidir si se deja en el valor base ($C = 1$) o si se agrega una rejilla a `config.py` antes de correr S2-02.
+Para la regresión logística, $C$ se elige con el mismo esquema de validación cruzada temporal, pero con el criterio `config.SCORING_LOGISTICA` (AUC medio de los folds), que es la métrica de discriminación de D-028. La rejilla `config.CS_LOGISTICA` tiene seis valores en escala logarítmica, de 0.001 a 100, e incluye el valor base $C = 1$: los valores pequeños imponen una regularización fuerte y los grandes se acercan a una logística sin penalizar. La precisión y el recall no se usan para elegir $C$ porque dependen del umbral, que se fija después en validación con F1.
 
 Una vez elegidos los hiperparámetros, cada modelo se reajusta con **todo el conjunto de entrenamiento** y se evalúa en entrenamiento y validación.
 

@@ -14,6 +14,8 @@ fuga entre train y validación). Los parámetros base salen de
 config.PARAMS_BASE y la aleatoriedad, de config.SEMILLA.
 """
 
+from itertools import product
+
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import ElasticNet, Lasso, LogisticRegression, Ridge
 from sklearn.pipeline import Pipeline
@@ -160,7 +162,9 @@ def construirLogistica(**params):
         Pipeline sin ajustar: imputación -> escalado -> logística.
 
     Reglas:
-        Se usa para el objetivo binario y_bueno. La penalización L2
+        Se usa para el objetivo binario y_bueno. C se elige con
+        cvTemporal dentro de train usando config.CS_LOGISTICA y el
+        criterio config.SCORING_LOGISTICA. La penalización L2
         es la predeterminada de scikit-learn, por lo que no se pasa
         `penalty` (evita avisos de obsolescencia en versiones
         recientes). C = 1/lambda: valores pequeños regularizan más.
@@ -171,3 +175,75 @@ def construirLogistica(**params):
     parametros = _combinarParametros("logistica", params)
 
     return _construirPipeline(LogisticRegression(**parametros))
+
+
+# relación entre los nombres de config.PARAMS_BASE y sus constructores
+CONSTRUCTORES = {
+    "ridge": construirRidge,
+    "lasso": construirLasso,
+    "elasticnet": construirElasticNet,
+    "logistica": construirLogistica
+}
+
+
+def construirModelo(nombreModelo, **params):
+    """Construye un modelo lineal a partir de su nombre.
+
+    Entradas:
+        nombreModelo: "ridge", "lasso", "elasticnet" o "logistica".
+        **params: parámetros que sustituyen a los base.
+
+    Salida:
+        Pipeline sin ajustar del constructor correspondiente.
+
+    Reglas:
+        Falla con ValueError si el nombre no es un modelo lineal.
+    """
+
+    if nombreModelo not in CONSTRUCTORES:
+        raise ValueError(f"Modelo lineal desconocido: {nombreModelo}")
+
+    return CONSTRUCTORES[nombreModelo](**params)
+
+
+def rejillaHiperparametros(nombreModelo):
+    """Devuelve la rejilla de regularización de un modelo lineal.
+
+    Entradas:
+        nombreModelo: "ridge", "lasso", "elasticnet" o "logistica".
+
+    Salida:
+        Lista de diccionarios; cada uno se pasa tal cual a
+        construirModelo(nombreModelo, **params).
+
+    Reglas:
+        ridge: alpha en config.ALPHAS_RIDGE.
+        lasso: alpha en config.ALPHAS_LASSO.
+        elasticnet: producto de config.ALPHAS_LASSO y
+            config.L1_RATIOS.
+        logistica: C en config.CS_LOGISTICA.
+        La rejilla se recorre con cvTemporal solo dentro de train
+        (D-024); esta función no ajusta ni evalúa.
+    """
+
+    rejillas = {
+        "ridge": [
+            {"alpha": alpha} for alpha in config.ALPHAS_RIDGE
+        ],
+        "lasso": [
+            {"alpha": alpha} for alpha in config.ALPHAS_LASSO
+        ],
+        "elasticnet": [
+            {"alpha": alpha, "l1_ratio": l1Ratio}
+            for alpha, l1Ratio
+            in product(config.ALPHAS_LASSO, config.L1_RATIOS)
+        ],
+        "logistica": [
+            {"C": c} for c in config.CS_LOGISTICA
+        ]
+    }
+
+    if nombreModelo not in rejillas:
+        raise ValueError(f"Modelo lineal desconocido: {nombreModelo}")
+
+    return rejillas[nombreModelo]

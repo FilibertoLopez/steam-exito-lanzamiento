@@ -126,6 +126,8 @@ MESES_SENSIBILIDAD_HISTORIAL = 24 # S2-06: sensibilidad de la madurez del histor
 ALPHAS_RIDGE = (0.001, 0.01, 0.1, 1, 10, 100, 1000)
 ALPHAS_LASSO = (0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1)
 L1_RATIOS = (0.1, 0.3, 0.5, 0.7, 0.9)
+CS_LOGISTICA = (0.001, 0.01, 0.1, 1, 10, 100)  # C = 1/lambda de la logística L2; incluye el valor base 1.0
+SCORING_LOGISTICA = "roc_auc"                  # criterio de la CV temporal para elegir C (AUC, D-028)
 
 # Parámetros base ("sin ajustar"): S2-02, S2-03, S2-09
 PARAMS_BASE = {

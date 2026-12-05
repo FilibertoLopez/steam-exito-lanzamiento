@@ -16,10 +16,13 @@ from sklearn.preprocessing import StandardScaler
 from steam_exito import config
 from steam_exito.datos_modelo import columnasPredictoras
 from steam_exito.modelos_lineales import (
+    CONSTRUCTORES as CONSTRUCTORES_POR_NOMBRE,
     construirElasticNet,
     construirLasso,
     construirLogistica,
-    construirRidge
+    construirModelo,
+    construirRidge,
+    rejillaHiperparametros
 )
 from tests.datos_sinteticos import tablaSintetica
 
@@ -185,3 +188,67 @@ def testEscaladorSinFuga(constructor, datosSinteticos):
     todoImputado = imputador.transform(pd.concat([XTrain, XValid]))
 
     assert not np.allclose(escalador.mean_, todoImputado.mean(axis=0))
+
+
+def testRejillaLogistica():
+    """Comprueba que la rejilla de C salga de config e incluya el valor base."""
+
+    rejilla = rejillaHiperparametros("logistica")
+
+    assert [params["C"] for params in rejilla] == list(config.CS_LOGISTICA)
+    assert config.PARAMS_BASE["logistica"]["C"] in config.CS_LOGISTICA
+    assert all(c > 0 for c in config.CS_LOGISTICA)
+    assert len(set(config.CS_LOGISTICA)) == len(config.CS_LOGISTICA)
+
+
+@pytest.mark.parametrize(
+    "nombre, tamanio",
+    [
+        ("ridge", len(config.ALPHAS_RIDGE)),
+        ("lasso", len(config.ALPHAS_LASSO)),
+        ("elasticnet", len(config.ALPHAS_LASSO) * len(config.L1_RATIOS)),
+        ("logistica", len(config.CS_LOGISTICA))
+    ]
+)
+def testTamanioRejillas(nombre, tamanio):
+    """Comprueba el número de combinaciones de cada rejilla."""
+
+    rejilla = rejillaHiperparametros(nombre)
+
+    assert len(rejilla) == tamanio
+    assert len({tuple(sorted(params.items())) for params in rejilla}) == tamanio
+
+
+@pytest.mark.parametrize("nombre", list(CONSTRUCTORES_POR_NOMBRE))
+def testRejillaConstruible(nombre):
+    """Comprueba que cada combinación de la rejilla construya un modelo."""
+
+    for params in rejillaHiperparametros(nombre):
+
+        estimador = construirModelo(nombre, **params).named_steps["modelo"]
+
+        for clave, valor in params.items():
+            assert estimador.get_params()[clave] == valor
+
+
+def testLogisticaRejillaDatosSinteticos(datosSinteticos):
+    """Comprueba que todos los C de la rejilla ajusten sin errores."""
+
+    for params in rejillaHiperparametros("logistica"):
+
+        modelo = construirLogistica(**params)
+        modelo.fit(datosSinteticos["XTrain"], datosSinteticos["yBuenoTrain"])
+
+        probabilidades = modelo.predict_proba(datosSinteticos["XValid"])[:, 1]
+
+        assert np.isfinite(probabilidades).all()
+
+
+def testModeloDesconocido():
+    """Comprueba que un nombre de modelo inválido falle."""
+
+    with pytest.raises(ValueError):
+        construirModelo("svm")
+
+    with pytest.raises(ValueError):
+        rejillaHiperparametros("svm")
