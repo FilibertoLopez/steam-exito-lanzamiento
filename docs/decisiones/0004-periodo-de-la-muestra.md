@@ -1,9 +1,9 @@
 ---
 id: 0004
-estado: propuesta (valor de trabajo en config.py; la decisión final depende de S1-12)
-fecha: 2026-11-25
+estado: aceptada
+fecha: 2026-12-03
 sesiones: [2026-11-22, 2026-11-25]
-acuerdos: [D-002, D-021, D-022, A-003, A-010]
+acuerdos: [D-002, D-021, D-022, D-033, A-003, A-010]
 ---
 
 # 0004 Periodo de la muestra
@@ -30,7 +30,7 @@ Evidencia del [EDA §3](../03-analisis-exploratorio.md):
 2. Desde 2019: épocas más parecidas a hoy (formatos de la tienda, volumen de lanzamientos), muestra más chica.
 3. Desde 2010 o 2015.
 
-## Propuesta de trabajo
+## Valores por defecto del Sprint 1
 
 El plan del [Sprint 1](../equipo/sprint-1-tareas.md#decisiones-previas-cerrar-el-26-de-noviembre), aprobado el 2026-11-25, fija **valores por defecto** para que nadie quede bloqueado (D-022), sin cerrar la decisión:
 
@@ -45,10 +45,16 @@ El filtro lo aplica `muestra.filtrarMuestra` (S1-11), no la limpieza: `limpiarFe
 
 ## Decisión
 
-_Pendiente._ Se decide con la tabla de `muestra.sensibilidadMuestra` (S1-12, Alejandra: umbral 30/50/100 × año mínimo todo/2019, en `reports/metrics/03_sensibilidad_muestra.csv`), prevista para la sesión del 2026-11-30.
+Confirmada en la consulta al equipo del 2026-12-03 (D-033):
+
+- **Año final 2024:** se excluyen los juegos lanzados en 2025 y 2026 (se confirma D-002; `config.ANIO_MAX = 2024`).
+- **Sin año de inicio:** se usa todo el historial (`config.ANIO_MIN = None`).
+- **Corte desde 2019 como análisis de sensibilidad** (`config.ANIO_MIN_SENSIBILIDAD = 2019`).
+
+Evidencia de S1-12 (`reports/metrics/03_sensibilidad_muestra.csv`, regenerada con el filtro de no-juegos de S1-04), con 50 reseñas: sin año de inicio quedan 28,708 juegos (media de `y_pct_pos` 0.782, desviación 0.156); desde 2019, 15,823 (0.814 y 0.138). Empezar en 2019 deja casi la mitad de la muestra fuera y la mayoría de los juegos viejos caen en entrenamiento, así que no comprometen la evaluación temporal ([0003](0003-particion-temporal.md)).
 
 ## Consecuencias
 
 - Con los valores por defecto, la muestra es de 28,708 juegos (≥ 50 reseñas); es la cifra de aceptación del Sprint 1.
 - Ni el año ni la antigüedad son variables del modelo (D-013): solo se usan para filtrar, formar cohortes y particionar ([0003](0003-particion-temporal.md)).
-- Si la decisión final cambia los años, basta con modificar `config.py`; la partición y las cifras se recalculan.
+- Para cambiar los años basta con modificar `config.py`; la partición y las cifras se recalculan.

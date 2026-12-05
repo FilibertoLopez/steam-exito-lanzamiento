@@ -1,0 +1,1559 @@
+21:23:52 --> 21:23:54
+Filiberto López: Hola, ¿qué tal me escuchan?
+
+21:23:58 --> 21:24:00
+Diana Arroyo: Hola. Pili: Sí.
+
+21:23:59 --> 21:24:01
+231829 Sari Alejandra Name Cruz: Hola, Sí.
+
+21:24:00 --> 21:24:01
+Diana Arroyo: ¿cómo está.
+
+21:24:02 --> 21:24:04
+Filiberto López: Perfecto.
+
+21:24:04 --> 21:24:07
+Filiberto López: Una disculpa por el retraso.
+
+21:24:07 --> 21:24:09
+Filiberto López: El profesor de.
+
+21:24:10 --> 21:24:17
+Filiberto López: La materia. Esta de programación avanzada se emocionó y pues nos soltó, así como.
+
+21:24:17 --> 21:24:20
+Filiberto López: Cinco, minutos, más o menos.
+
+21:24:20 --> 21:24:26
+Filiberto López: Entonces. Y pues por eso es que empecé mucho más tarde de lo que esperaba.
+
+21:24:27 --> 21:24:31
+Filiberto López: G Nueve: todavía no. Anda.
+
+21:24:33 --> 21:24:38
+Filiberto López: Esta diana. Y ahí está. Vale, Ahí estamos todos ya.
+
+21:24:39 --> 21:24:41
+Filiberto López: Perfecto.
+
+21:24:43 --> 21:24:45
+Filiberto López: Pues.
+
+21:24:45 --> 21:24:48
+Filiberto López: Y quieren. Comenzamos a ver.
+
+21:24:50 --> 21:24:51
+Filiberto López: Y.
+
+21:24:50 --> 21:24:51
+Luis Alberto Rabasa: Hola, Hola.
+
+21:24:51 --> 21:24:53
+Filiberto López: Hola, ¿qué tal Luis.
+
+21:24:53 --> 21:24:57
+Filiberto López: Pues, ¿qué les parece si nos van platicando de 1 por 1.
+
+21:24:57 --> 21:25:01
+Filiberto López: ¿cómo van con lo del Sprint, 1 que les falta.
+
+21:25:07 --> 21:25:09
+Filiberto López: Y si quieren, para.
+
+21:25:08 --> 21:25:09
+Luis Alberto Rabasa: Bueno.
+
+21:25:09 --> 21:25:11
+Filiberto López: Mhm.
+
+21:25:09 --> 21:25:18
+Luis Alberto Rabasa: ¿quién dice yo? Pues ya ya me puse. Yo solito los reflectores. Este.
+
+21:25:11 --> 21:25:12
+Filiberto López: No, no, sí.
+
+21:25:15 --> 21:25:17
+Filiberto López: Exactos.
+
+21:25:19 --> 21:25:21
+Luis Alberto Rabasa: Pues.
+
+21:25:21 --> 21:25:30
+Luis Alberto Rabasa: Ya los resolví todos. Me tardé un poco en entender cómo esta mecánica de J. I G. De Jeet. Ya ven que les había dicho que.
+
+21:25:24 --> 21:25:26
+Filiberto López: Mhm.
+
+21:25:29 --> 21:25:30
+Filiberto López: Mhm.
+
+21:25:30 --> 21:25:34
+Luis Alberto Rabasa: Juegan un poco pacientes. Pero bueno, ya.
+
+21:25:33 --> 21:25:34
+Filiberto López: Perfecto.
+
+21:25:34 --> 21:25:40
+Luis Alberto Rabasa: Fui entendiendo cómo ir incorporando las ramas.
+
+21:25:40 --> 21:25:46
+Luis Alberto Rabasa: Y pues, me basé en los ishoes que había hecho esta ale.
+
+21:25:46 --> 21:25:48
+Filiberto López: Mhm.
+
+21:25:47 --> 21:25:57
+Luis Alberto Rabasa: Y pues creo que ya los revisaste todos. No nada más. Me faltaba lo del reporte que ahí tenía un poco de duda, pero también ya lo subí.
+
+21:25:57 --> 21:25:58
+Filiberto López: Mhm.
+
+21:25:57 --> 21:26:03
+Luis Alberto Rabasa: Y pues, vas. Es un archivo. Es un Mark Down. No.
+
+21:26:04 --> 21:26:06
+Luis Alberto Rabasa: Entonces este.
+
+21:26:05 --> 21:26:06
+Filiberto López: ¿correcto?
+
+21:26:07 --> 21:26:13
+Luis Alberto Rabasa: Pues me va, así como en el Tuyo Phil y como para tener esa misma estructura.
+
+21:26:12 --> 21:26:14
+Filiberto López: Mhm.
+
+21:26:13 --> 21:26:17
+Luis Alberto Rabasa: Y pues también.
+
+21:26:17 --> 21:26:24
+Luis Alberto Rabasa: Tendrías que revisarlo tú? No, También tenemos que revisarnos como esas partes de los de los reportes.
+
+21:26:19 --> 21:26:20
+Filiberto López: Mhm.
+
+21:26:23 --> 21:26:31
+Filiberto López: Ese es lo único que no he visto tuyo todavía el reporte. Pero pues las otras cosas ya las vi ya las probé ya están subidas ya todo.
+
+21:26:24 --> 21:26:26
+Luis Alberto Rabasa: Eh.
+
+21:26:30 --> 21:26:43
+231829 Sari Alejandra Name Cruz: Igual. Yo creo que los reportes los podemos terminar de refinar basadas en el reporte final que muchas cosas pueden hacer de que después hagamos otra corrida para actualizar datos o cualquier cosa y y limpiar, y que quede bonito antes de entregar.
+
+21:26:31 --> 21:26:33
+Luis Alberto Rabasa: Sí.
+
+21:26:44 --> 21:26:45
+Filiberto López: Mhm.
+
+21:26:44 --> 21:26:46
+Luis Alberto Rabasa: Okay Okay Bye.
+
+21:26:45 --> 21:26:46
+Filiberto López: Sí.
+
+21:26:46 --> 21:26:58
+Luis Alberto Rabasa: Digo de igual forma, apenas lo subí. Ese sí fue lo último que lo que dejé para el final y apenas lo mandé, Pues yo creo hace como 2 h. Entonces.
+
+21:26:57 --> 21:27:07
+Filiberto López: No si fuese 2 h. No lo he visto. Por eso no lo he visto. Ya estaba yo en clase. Sí, hey sí, pero digo, no, no hay bronca. Este.
+
+21:26:59 --> 21:27:03
+Luis Alberto Rabasa: Ya estabas en C, Ya estabas en clase. Ya estabas en clase. Mhm.
+
+21:27:07 --> 21:27:10
+Filiberto López: Aquí. La cosa no es de que sea calmada, pero.
+
+21:27:10 --> 21:27:13
+Filiberto López: Es calmante.
+
+21:27:12 --> 21:27:14
+Luis Alberto Rabasa: Sí, Sí, Sí, Sí.
+
+21:27:14 --> 21:27:19
+Luis Alberto Rabasa: Y de esos sobre los que me tocaron a mí los Sprints y este.
+
+21:27:14 --> 21:27:15
+Filiberto López: Aquí.
+
+21:27:19 --> 21:27:23
+Luis Alberto Rabasa: De Diana, pues me tocó revisar 1 que creo que.
+
+21:27:23 --> 21:27:27
+Luis Alberto Rabasa: Estaba modificando? Bueno, ya si quieres.
+
+21:27:27 --> 21:27:30
+Luis Alberto Rabasa: Diana igual, y tú explicas esa parte.
+
+21:27:31 --> 21:27:38
+Diana Arroyo: Sí, ya contesté tus comentarios. Ya implementé lo que me dijiste, entonces ya estaría listo para tu revisión otra vez.
+
+21:27:38 --> 21:27:44
+Diana Arroyo: Y ese es el Is Sub, 28.
+
+21:27:44 --> 21:27:55
+Diana Arroyo: El 33 agarro la misma función, entonces igual, y es es corregir esto de de los nombres del Lower Game. Bueno, eso lo de.
+
+21:27:44 --> 21:27:45
+Luis Alberto Rabasa: Ajá.
+
+21:27:55 --> 21:27:58
+Diana Arroyo: Que no sea con guión bajo, sino con las Ajá.
+
+21:27:55 --> 21:27:57
+Luis Alberto Rabasa: Ajá! ¿cómo les funciona.
+
+21:27:58 --> 21:28:02
+Luis Alberto Rabasa: Así como el formato de las funciones no.
+
+21:27:58 --> 21:28:00
+Diana Arroyo: Justo. Me falta.
+
+21:28:02 --> 21:28:12
+Diana Arroyo: Me falta del otro. Y shu corregir eso. Este porque era como el mismo formato de la misma función, pero ahorita. Me pasó a eso, ya para que ya también esté. Y ya.
+
+21:28:12 --> 21:28:16
+Diana Arroyo: Si me revisas, 1 ya está bien, queda el otro, porque es como lo mismo.
+
+21:28:16 --> 21:28:22
+Luis Alberto Rabasa: Sí, sí. Y te había dependencia entre esos 2. ¿no? Bueno.
+
+21:28:16 --> 21:28:17
+Filiberto López: Dependen.
+
+21:28:17 --> 21:28:18
+Diana Arroyo: Y no.
+
+21:28:20 --> 21:28:22
+Diana Arroyo: Ajá puesta.
+
+21:28:22 --> 21:28:26
+Luis Alberto Rabasa: El 8 con el 7 por 100 y revisé.
+
+21:28:26 --> 21:28:32
+Luis Alberto Rabasa: El creo que era el 9, no hace también como una hora.
+
+21:28:32 --> 21:28:35
+Luis Alberto Rabasa: Nada más para y eso es ya lo.
+
+21:28:35 --> 21:28:37
+Luis Alberto Rabasa: Aprobé y le di march.
+
+21:28:39 --> 21:28:41
+Diana Arroyo: Sí, Baba.
+
+21:28:41 --> 21:28:49
+Diana Arroyo: Va, y a mí me falta revisar la parte de reporte de Ale y subir el mío.
+
+21:28:49 --> 21:28:51
+Diana Arroyo: Es como también lo pendiente que tengo.
+
+21:28:50 --> 21:28:53
+Filiberto López: O sea, te falta todavía un nicho a ti. Diana.
+
+21:28:53 --> 21:28:59
+Diana Arroyo: Me falta a ver si quieren compartir.
+
+21:28:57 --> 21:29:02
+Filiberto López: Mhm: déjame ver porque ya ves que si no le pico aquí.
+
+21:29:02 --> 21:29:11
+Filiberto López: A pesar de que lo prometido ya no lo hago. Este eso de que sea automática esta cosa. Ay que apreté.
+
+21:29:11 --> 21:29:15
+Filiberto López: Es que le dije compartir, y no quiero compartir.
+
+21:29:15 --> 21:29:17
+Filiberto López: Yo lo que quería era.
+
+21:29:17 --> 21:29:21
+Filiberto López: Dejar de compartir y a veces, de compartir.
+
+21:29:21 --> 21:29:25
+Filiberto López: Yo lo que quiero es oprimir de aquí a la flechita.
+
+21:29:25 --> 21:29:32
+Filiberto López: Herramientas de anfitrión para compartir. Y aquí le decimos que quien puede compartir todos.
+
+21:29:33 --> 21:29:34
+Filiberto López: Todos.
+
+21:29:34 --> 21:29:38
+Filiberto López: Y todos, o sea, ahora, Sí, ya debes de poder compartir bien.
+
+21:29:39 --> 21:29:41
+Diana Arroyo: Sí, Ya Pe.
+
+21:29:42 --> 21:29:46
+Diana Arroyo: Ay, aquí está.
+
+21:29:46 --> 21:29:59
+Diana Arroyo: Este sí. Este es el del comentario. Este es de la función que viene de este que me falta cambiar los nombres de las funciones, y me falta subir el 6 si me faltaba subir un isho, pero ya lo tengo, ahorita lo subo.
+
+21:29:59 --> 21:30:01
+Diana Arroyo: El reporte 6.
+
+21:30:01 --> 21:30:02
+Filiberto López: Okay.
+
+21:30:02 --> 21:30:05
+Diana Arroyo: Y revisar el De ahí.
+
+21:30:05 --> 21:30:06
+231829 Sari Alejandra Name Cruz: Mhm.
+
+21:30:05 --> 21:30:09
+Diana Arroyo: Pero hoy queda ahí. Queda todo.
+
+21:30:05 --> 21:30:07
+Filiberto López: Ahh: Sí, Sí.
+
+21:30:08 --> 21:30:11
+Filiberto López: Mhm Okay.
+
+21:30:11 --> 21:30:16
+231829 Sari Alejandra Name Cruz: Sí. No te preocupes quedo todas las funciones. Hay el reporte justo. Yo digo que lo vamos refinando. Aún así.
+
+21:30:16 --> 21:30:18
+Diana Arroyo: Va.
+
+21:30:19 --> 21:30:27
+231829 Sari Alejandra Name Cruz: Pues de mi parte justo de que las tareas ya las revisó todas ya ni las aprobó entonces. Ya le Hice Murch, este igual actualicé con.
+
+21:30:27 --> 21:30:28
+231829 Sari Alejandra Name Cruz: Con.
+
+21:30:28 --> 21:30:32
+231829 Sari Alejandra Name Cruz: Lo que había en Maine para que los datos estuvieran actualizados.
+
+21:30:32 --> 21:30:44
+231829 Sari Alejandra Name Cruz: El reporte justo Ahorita, estuve que tener realizado porque hice unas correcciones ahí igual para actualizar. Ya está. Ya le hice ok tate con Main. Entonces, de que cuando cheque eso es así, no hay ningún comentario que obviamente.
+
+21:30:44 --> 21:30:51
+231829 Sari Alejandra Name Cruz: Este los comentarios como sean necesarios este, pero ya está listo como para hacer si se necesita.
+
+21:30:51 --> 21:30:59
+231829 Sari Alejandra Name Cruz: Y de fila, y me falta sólo justo revisar tu reporte que creo que subiste justo antes de tu clase, pero no, no he tenido chance de revisarlo. Ahorita lo reviso.
+
+21:30:57 --> 21:30:58
+Filiberto López: Mhm.
+
+21:30:59 --> 21:31:09
+Filiberto López: Y eso es eso. Es para eliminar. Porque digo, es ese que subí. Es el resultado de es un cómo se llama es un notebook para lo de la integración.
+
+21:31:08 --> 21:31:13
+231829 Sari Alejandra Name Cruz: Gusto. Buen Super es el mejor mañana que sí. Sí. Sí.
+
+21:31:09 --> 21:31:12
+Filiberto López: Y es entonces lo subí preliminar.
+
+21:31:13 --> 21:31:15
+Filiberto López: Es para eliminar. Digo, hasta dónde.
+
+21:31:15 --> 21:31:17
+Filiberto López: Hasta donde lo.
+
+21:31:24 --> 21:31:27
+231829 Sari Alejandra Name Cruz: Ay, No sé si soy la única que no te puede escuchar.
+
+21:31:25 --> 21:31:26
+Luis Alberto Rabasa: El que.
+
+21:31:27 --> 21:31:29
+Luis Alberto Rabasa: Lo perdimos? Sí.
+
+21:31:27 --> 21:31:28
+Diana Arroyo: Sí, ya nos escucha.
+
+21:31:29 --> 21:31:31
+Luis Alberto Rabasa: Perdimos Philip.
+
+21:31:29 --> 21:31:35
+231829 Sari Alejandra Name Cruz: Pero creo que ahí parece que es tu audio. No es así como el input o tus audífonos.
+
+21:31:34 --> 21:31:37
+Luis Alberto Rabasa: El micrófono.
+
+21:31:48 --> 21:31:50
+Luis Alberto Rabasa: Seguimos sin escucharte. Fili.
+
+21:31:59 --> 21:32:04
+Luis Alberto Rabasa: Creo que se motivó porque quiso grabar empezar la grabación, pero apenas la activó.
+
+21:32:04 --> 21:32:06
+Filiberto López: Hola. Hola. Me escuchan.
+
+21:32:05 --> 21:32:07
+231829 Sari Alejandra Name Cruz: Hola, Sí, ya te escuchamos.
+
+21:32:06 --> 21:32:07
+Diana Arroyo: Silla.
+
+21:32:07 --> 21:32:08
+Luis Alberto Rabasa: Ya.
+
+21:32:07 --> 21:32:17
+Filiberto López: Okay, cambié de micrófono si se andaba usando el de los audífonos. Pero parece que no es tan bueno. Entonces este. Ya cambié de micrófono.
+
+21:32:17 --> 21:32:19
+Filiberto López: Pues les decía que este.
+
+21:32:19 --> 21:32:25
+Filiberto López: Que el el que tengo pendiente es un notebook con la.
+
+21:32:25 --> 21:32:32
+Filiberto López: Prueba de todo el código que han hecho ustedes, entonces ahorita el que subí. Es este.
+
+21:32:32 --> 21:32:35
+Filiberto López: Es parcial.
+
+21:32:35 --> 21:32:43
+Filiberto López: Integre una o 2 de las funciones de de Luis. Creo que una de Diana y todo lo que subió este.
+
+21:32:43 --> 21:32:49
+Filiberto López: Vale. Y pues los 3 míos, y hasta ahí, Jala. O sea que en principio sí.
+
+21:32:49 --> 21:32:50
+231829 Sari Alejandra Name Cruz: Va bien.
+
+21:32:49 --> 21:32:56
+Filiberto López: Todo parece indicar. Sí, todo parece indicar de que el pipeline va a jalar de película animalitos y.
+
+21:32:49 --> 21:32:51
+Luis Alberto Rabasa: Ahí vamos.
+
+21:32:56 --> 21:33:01
+Filiberto López: Si lo cerramos hoy, pues ya mañana podemos empezar a usar eso e irnos ya sobre.
+
+21:33:01 --> 21:33:04
+Filiberto López: Pues el modelo de.
+
+21:33:04 --> 21:33:06
+Filiberto López: Regresión.
+
+21:33:06 --> 21:33:13
+Filiberto López: Lineal. O, bueno, teníamos que plantear eso. El modelo, el béis line para hacerlo.
+
+21:33:13 --> 21:33:21
+Filiberto López: Pues rápido. Y ya después sobre eso, irnos a ver cómo vamos a pronosticar en los 2 documentos.
+
+21:33:13 --> 21:33:15
+Luis Alberto Rabasa: Ajá.
+
+21:33:18 --> 21:33:20
+231829 Sari Alejandra Name Cruz: Sí. Creo que.
+
+21:33:21 --> 21:33:28
+231829 Sari Alejandra Name Cruz: A que creo que la propuesta original ahí había unas propuestas como de beige line que podemos por ahí, empezar. Pero justo, lo que estaba pensando es que.
+
+21:33:21 --> 21:33:22
+Filiberto López: Sí, Sí.
+
+21:33:26 --> 21:33:27
+Filiberto López: Sí.
+
+21:33:28 --> 21:33:35
+231829 Sari Alejandra Name Cruz: Se nos fue asignar al al pie para el Sprint 2, entonces creo que la planeación la tendremos que hacer mañana.
+
+21:33:35 --> 21:33:50
+Filiberto López: Sí sí planear el Sprint 2 y e irnos ahí en paralelo lo que se pueda en el en los 2 documentos que subían de planeación y definición del problema y contexto, pues este, según yo, es.
+
+21:33:50 --> 21:34:05
+Filiberto López: Consistente con lo que habíamos llevado, de qué objetivos tenemos y cuáles son las variables que estamos considerando como predictoras, porque estamos considerando que las variables predictoras pueden predecir.
+
+21:34:05 --> 21:34:13
+Filiberto López: Ay, me aluciné un poco. No sé cuando anduve buscando algo de de material sobre.
+
+21:34:13 --> 21:34:23
+Filiberto López: Pues, que han hecho nuestros antepasados para predecir el éxito de los juegos. Me encontré un artículo de Mckinsey. Hay algunos que son más o menos recientes.
+
+21:34:17 --> 21:34:19
+Luis Alberto Rabasa: Mhm.
+
+21:34:23 --> 21:34:31
+Filiberto López: Este el único detalle es de que algunas de las cosas que dicen los artículos que.
+
+21:34:31 --> 21:34:48
+Filiberto López: Que me encontré para predecir, pues no los podemos usar porque no está en en no son de las estadísticas que usa Steam. Pero pues en principio estoy soportando o dándole soporte con base en cosas que me encontré en Internet.
+
+21:34:48 --> 21:34:59
+Filiberto López: Del por qué se están seleccionando algunas variables. Además del la la cuestión de que si la correlación y algunas de esas cosas de análisis que teníamos por ahí para.
+
+21:34:59 --> 21:35:08
+Filiberto López: Soportar, porque las variables son, pues, ¿cuál sería la lógica de de de negocio de usar algunas cosas con en vez de otras.
+
+21:35:08 --> 21:35:10
+Filiberto López: Entonces este.
+
+21:35:10 --> 21:35:11
+Luis Alberto Rabasa: Mhm.
+
+21:35:11 --> 21:35:19
+Filiberto López: Si ven ahí en la sección 3 y 4, algo de que en realidad no tiene coherencia, o es algo que no vayamos a hacer.
+
+21:35:19 --> 21:35:27
+Filiberto López: Este, pues luego luego alcen la mano para para volver a alinear el esas 2 partes.
+
+21:35:27 --> 21:35:29
+Filiberto López: Y.
+
+21:35:27 --> 21:35:30
+Luis Alberto Rabasa: Entonces la sección 3 y 4 del.
+
+21:35:28 --> 21:35:30
+231829 Sari Alejandra Name Cruz: Sí, suena bastante interesante.
+
+21:35:31 --> 21:35:32
+Filiberto López: Mhm.
+
+21:35:31 --> 21:35:33
+Luis Alberto Rabasa: Perdón.
+
+21:35:34 --> 21:35:38
+Luis Alberto Rabasa: Es en la sección 3 y 4 del re del reporte. No.
+
+21:35:34 --> 21:35:36
+Filiberto López: Sí, o sea, se.
+
+21:35:38 --> 21:35:46
+Filiberto López: Exactamente Sí, Sí, sí es el como que la justificación, porque después de eso, pues lo que va a pasar es este.
+
+21:35:47 --> 21:35:51
+Filiberto López: Pues, explicar por qué estamos yéndonos con cada.
+
+21:35:51 --> 21:35:59
+Filiberto López: Con cada modelo y ver si alguno de los modelos sirve para lo que idealmente estamos planteando en la sección que.
+
+21:35:52 --> 21:35:53
+Luis Alberto Rabasa: Sí.
+
+21:35:59 --> 21:36:01
+Filiberto López: Que se llama.
+
+21:36:01 --> 21:36:07
+Filiberto López: Que este planteamiento del problema, pues ahí está planteado clarísimo. No.
+
+21:36:07 --> 21:36:12
+Filiberto López: Si Diana quiere poner mañana su empresa de videojuegos, como que.
+
+21:36:12 --> 21:36:20
+Filiberto López: No sé un modelito que le permitiera decir si vas a tener éxito. Si haces esto, esto esto, y esto, no sé, el el.
+
+21:36:21 --> 21:36:25
+Filiberto López: El poder jugar con ecuaciones para.
+
+21:36:26 --> 21:36:28
+Filiberto López: Establecer.
+
+21:36:29 --> 21:36:35
+Filiberto López: Como diríamos, este características del pues del juego y ver cómo se va.
+
+21:36:35 --> 21:36:52
+Filiberto López: A comportar este. No sé si deberíamos de aventarnos ahí, el disclaimer que si esto positivamente jalara, pues en un descuido y y lo que tendríamos que hacer es, pues, nos vamos del itam y lo empezamos a comercializar. No digo, no creo que vayamos a estar en ese.
+
+21:36:49 --> 21:36:51
+231829 Sari Alejandra Name Cruz: Sí.
+
+21:36:51 --> 21:36:52
+Luis Alberto Rabasa: Mhm.
+
+21:36:52 --> 21:36:56
+Filiberto López: En ese caso no sería muy ambicioso. Este.
+
+21:36:57 --> 21:36:59
+231829 Sari Alejandra Name Cruz: Sí, pero está. Es.
+
+21:36:57 --> 21:37:01
+Filiberto López: Por sí. Ese es. Esa es con la que.
+
+21:36:58 --> 21:36:59
+Luis Alberto Rabasa: Mhm.
+
+21:37:01 --> 21:37:04
+Filiberto López: Con la que cómo se llama.
+
+21:37:04 --> 21:37:10
+Filiberto López: No sé cómo vayan a salir los los los resultados, y bien podría ser que esté.
+
+21:37:10 --> 21:37:17
+Filiberto López: Bueno, no creo que se nos vaya a poner muy loco braulio en en cuanto a que hoy es que esto está.
+
+21:37:13 --> 21:37:15
+231829 Sari Alejandra Name Cruz: Y no.
+
+21:37:17 --> 21:37:31
+Filiberto López: O sea, creo que podemos seguir los lineamientos y lo que nos enseñó y aplicar esa cuestión, pero pues, este si nos quedamos algo cortos en el objetivo, pues siempre podemos decir este.
+
+21:37:31 --> 21:37:34
+Filiberto López: Es que esos son los datos que tiene este.
+
+21:37:34 --> 21:37:36
+Filiberto López: El destino.
+
+21:37:35 --> 21:37:36
+Luis Alberto Rabasa: Ahh.
+
+21:37:36 --> 21:37:51
+231829 Sari Alejandra Name Cruz: Sí, pues creo que, igual o sea, como que la parte técnica la vamos a justificar todo en el reporte muy bien explicado que hicimos, y la presentación es justo, pues, como la simulación de la vida real de hacer que el el Bayer Pitch. Y, pues, de que vender la idea y salgan los números como esperamos o no.
+
+21:37:36 --> 21:37:38
+Filiberto López: Y y.
+
+21:37:51 --> 21:38:13
+231829 Sari Alejandra Name Cruz: Es parte del Speech decir en esta primera versión del algoritmo. Con estas variables que encontramos, podemos llegar hasta este tipo de precisión o cualquier cosa? Bueno, la métrica que vayamos a utilizar este. Y entonces, ya para una segunda o tercera iteración, para poder refinar más esas decisiones. Este más respaldadas, podemos, ¿se puede implementar esto o el otro o buscar una base de datos que tenga este tipo de información.
+
+21:38:13 --> 21:38:16
+231829 Sari Alejandra Name Cruz: Creo que es parte como del Selling Point.
+
+21:38:13 --> 21:38:19
+Filiberto López: Y se podría plantear como una un como, digamos, nexy steps.
+
+21:38:19 --> 21:38:20
+Filiberto López: Mhm.
+
+21:38:19 --> 21:38:23
+231829 Sari Alejandra Name Cruz: Sí, sí. Como es más, como de negocios, como.
+
+21:38:19 --> 21:38:20
+Luis Alberto Rabasa: Mhm.
+
+21:38:20 --> 21:38:21
+Filiberto López: Por leyes.
+
+21:38:21 --> 21:38:27
+Filiberto López: En esencia, ajá en este sí exactamente. En esencia se llama. Miren. Este es.
+
+21:38:27 --> 21:38:44
+Filiberto López: El prototipo o alguna cosa así. Permite hacer unas cuestiones, y vimos algo que está muy promisorio. Y aquí sí, estoy inventando. No es muy promisorio esto esto y aquello, pero pues, para completarlo más, pues necesitamos, o sea, esto viene en la fase siguiente del proyecto.
+
+21:38:44 --> 21:38:46
+Filiberto López: Eso lo he hecho muchas veces, o sea.
+
+21:38:46 --> 21:38:48
+Luis Alberto Rabasa: Mhm.
+
+21:38:46 --> 21:38:52
+Filiberto López: Este siglo. Me la pasé un buen rato trabajando en varias compañías que.
+
+21:38:52 --> 21:39:01
+Filiberto López: Los que venden proyectos de consultoría, ¿no? Entonces hacer presentaciones ahí para enamorar al cliente era.
+
+21:39:01 --> 21:39:11
+Filiberto López: Cuestión de vida o muerte? No, porque si no hay proyectos, pues no, los consultores empiezan a causar baja de la compañía entonces era este.
+
+21:39:02 --> 21:39:03
+Luis Alberto Rabasa: Claro.
+
+21:39:03 --> 21:39:04
+231829 Sari Alejandra Name Cruz: Sí, Sí.
+
+21:39:06 --> 21:39:08
+231829 Sari Alejandra Name Cruz: Sí.
+
+21:39:10 --> 21:39:11
+Luis Alberto Rabasa: Claro.
+
+21:39:12 --> 21:39:15
+Filiberto López: Era parte de la motivación de.
+
+21:39:15 --> 21:39:17
+Filiberto López: De hacer presentaciones, así.
+
+21:39:15 --> 21:39:17
+Luis Alberto Rabasa: Ay.
+
+21:39:17 --> 21:39:31
+Luis Alberto Rabasa: No. Y además, él lo ha aplaudido. Lo ha este enfatizado no, o sea, incluso en una de esas. Creo que fue una clase que te dejamos solo. Pero habló precisamente como de como hacer. Este tipo de speeches. No.
+
+21:39:31 --> 21:39:38
+Filiberto López: Y el Storytelling. Y digo, yo he dado cursos de storytelling a la gente de del technologies. Y eso o sea sí. Creo que podemos hacer un.
+
+21:39:38 --> 21:39:47
+Filiberto López: Una cosa que que se vea muy mono Así, Casi casi convenzo a los del grupo a que le fueran al América, Sí, Entonces, pues imagínate.
+
+21:39:44 --> 21:39:46
+231829 Sari Alejandra Name Cruz: Y si.
+
+21:39:45 --> 21:39:48
+Luis Alberto Rabasa: Ahh.
+
+21:39:48 --> 21:39:50
+Filiberto López: Sí, no, no, no, no, no.
+
+21:39:50 --> 21:39:55
+Filiberto López: Andaba. Me voy a ir al infierno por eso. Pero bueno.
+
+21:39:55 --> 21:39:57
+Luis Alberto Rabasa: No, no.
+
+21:39:56 --> 21:39:59
+Filiberto López: Sí. Y oye qué onda.
+
+21:39:57 --> 21:40:02
+Luis Alberto Rabasa: Oigan. Yo tengo bueno, una duda, y y es sobre todo, como por mi ex.
+
+21:40:02 --> 21:40:07
+Luis Alberto Rabasa: Poca experiencia en en Jet y en Ghou.
+
+21:40:07 --> 21:40:09
+Luis Alberto Rabasa: O sea, com cómo.
+
+21:40:09 --> 21:40:11
+Luis Alberto Rabasa: Cuando de.
+
+21:40:11 --> 21:40:20
+Luis Alberto Rabasa: Digamos cuando dividieron las tareas y todo. Yo sé que ya habíamos hecho una idea, y eso tú lo compila este no, pero.
+
+21:40:20 --> 21:40:24
+Filiberto López: Anna: Digo, Alejandra, Sí.
+
+21:40:20 --> 21:40:21
+231829 Sari Alejandra Name Cruz: Unificar.
+
+21:40:20 --> 21:40:23
+Luis Alberto Rabasa: Pues si lo cortas lo unificaste no vale.
+
+21:40:23 --> 21:40:24
+231829 Sari Alejandra Name Cruz: Sí.
+
+21:40:23 --> 21:40:37
+Luis Alberto Rabasa: Pero las tareas las hiciste basadas en en esos notebooks. O sea, cómo cómo que esa parte, digo, me daba mucha curiosidad. La verdad, como es parte de que le hiciste de Project Manager.
+
+21:40:31 --> 21:40:37
+231829 Sari Alejandra Name Cruz: Pues sí, o sea, con las más conclusiones de la edad unificado y.
+
+21:40:37 --> 21:40:52
+231829 Sari Alejandra Name Cruz: Pues eso de que ya que estaba la edad unificado, pues con sus conclusiones y bueno, igual, las notas que dejó Philip de todos de nuestra Junta. Sirvió súper bien para ver de que los acuerdos y, como las decisiones que teníamos abiertas, digamos, para la función de accesibilidad.
+
+21:40:52 --> 21:41:03
+231829 Sari Alejandra Name Cruz: Y pues ahí simplemente traje como una lista de tareas. Vi La dependencia se notaron entre sus propias tareas, era que necesitaban de que su tarea estuviera terminada para hacer la siguiente. Entonces las dividí, así como secuencialmente.
+
+21:41:06 --> 21:41:08
+Luis Alberto Rabasa: Okay Okay Okay. Ya.
+
+21:41:07 --> 21:41:16
+Filiberto López: Digo, me queda claro de que ale ha hecho esto un montón de veces porque se fue derechito. Y la otra cosa que creo que quedó.
+
+21:41:09 --> 21:41:10
+Luis Alberto Rabasa: A Tito.
+
+21:41:13 --> 21:41:14
+231829 Sari Alejandra Name Cruz: Sí.
+
+21:41:15 --> 21:41:17
+231829 Sari Alejandra Name Cruz: Yo estoy en software.
+
+21:41:16 --> 21:41:33
+Filiberto López: Sí, Sí, no. Y me quedó muy claro de que, o sea, en la arquitectura del Pipeline también, o sea, las interfaces y como se conecta, qué con qué? Y este, qué es lo que entre qué es lo que sale de cada función, pues me pareció que estuvo muy mono, muy bien pensado.
+
+21:41:33 --> 21:41:35
+231829 Sari Alejandra Name Cruz: Mhm.
+
+21:41:34 --> 21:41:36
+Filiberto López: Entonces.
+
+21:41:35 --> 21:41:36
+231829 Sari Alejandra Name Cruz: Gracias. Gracias.
+
+21:41:35 --> 21:41:41
+Luis Alberto Rabasa: Así hacen los proyectos en Fort Alle. O sea así, los gestionan igual. Es solo curiosidad.
+
+21:41:39 --> 21:41:52
+231829 Sari Alejandra Name Cruz: Sí. Di: Sí, Sí, sí, sí, se dividen por funciones este para que sean así como armadas por rompecabezas en el pipeline y ya así se desarrolla. Y cada quien, como que las va unificando y se hacen pruebas justas y cruzadas, y así.
+
+21:41:42 --> 21:41:44
+Luis Alberto Rabasa: Pe B, ajá.
+
+21:41:53 --> 21:41:55
+Luis Alberto Rabasa: Ahh Okay Okay Okay.
+
+21:41:53 --> 21:42:09
+Filiberto López: Y pues tú que eres este ingeniero mecatrónico. Te debe de quedar claro. ¿no? Que dices. Bueno, esto tiene que estar hecho en módulos, y cada módulo es una caja negra. Y si la caja negra no sirve, la quitamos y ponemos otra, pues así suele Así suele el el.
+
+21:42:05 --> 21:42:07
+Luis Alberto Rabasa: Es otra claro.
+
+21:42:09 --> 21:42:11
+Filiberto López: El Pipeline.
+
+21:42:11 --> 21:42:18
+Filiberto López: En el hipotético caso que nos encontramos con una bronca con el componente que está.
+
+21:42:18 --> 21:42:37
+Filiberto López: Clicando las fechas o qué? Bueno, no, no. Porque está más padre porque hay un archivo de configuración por ahí. Entonces quieres cambiar los límites del que el 2 004, si se considera y el 2, digo 2 024 sí se considera y el 2 025 2 modificas: el archivo y el software. Lo este no hay que hacerle absolutamente nada. No.
+
+21:42:37 --> 21:42:44
+Filiberto López: Ese esa idea del archivo de configuraciones es bastante buena. No.
+
+21:42:38 --> 21:42:40
+Luis Alberto Rabasa: Sí, claro, sí, sí, sí.
+
+21:42:44 --> 21:42:52
+Filiberto López: Pero también. O sea, si Ahh! Se me ocurre un ejemplo mejor si estuviera corriendo muy lento un componente.
+
+21:42:52 --> 21:42:58
+Filiberto López: Pues cambias ese ese modulito y y el que sigue. Aunque también vi que no está.
+
+21:42:53 --> 21:42:54
+Luis Alberto Rabasa: Mhm.
+
+21:42:59 --> 21:43:00
+Filiberto López: No está.
+
+21:43:00 --> 21:43:15
+Filiberto López: Lento. El asunto está funcionando bastante rápido. Bueno. Hasta donde voy, no hasta donde he revisado, se está yendo rápido. Y, además, eso se va a correr una vez, o sea, se corre al principio. Y ya después, pues lo que se tarde el.
+
+21:43:06 --> 21:43:09
+231829 Sari Alejandra Name Cruz: Ya veremos. Después.
+
+21:43:16 --> 21:43:20
+Filiberto López: Los modelos que le vayamos a meter para.
+
+21:43:20 --> 21:43:23
+Filiberto López: Para predecir.
+
+21:43:25 --> 21:43:28
+Filiberto López: Pero sí siento que estuvo muy.
+
+21:43:25 --> 21:43:28
+Luis Alberto Rabasa: Sí recuerda.
+
+21:43:28 --> 21:43:30
+Filiberto López: Estuvo muy mono. Esa parte también.
+
+21:43:32 --> 21:43:34
+Filiberto López: Pero esto es, ¿qué sigue?
+
+21:43:33 --> 21:43:36
+Luis Alberto Rabasa: Sí, muy bien. Tenía mucha curiosidad sobre eso. Okay.
+
+21:43:36 --> 21:43:39
+Filiberto López: Sí, Sí, no se ve que a él le se dedica a esto, ¿eh? O sea.
+
+21:43:37 --> 21:43:38
+231829 Sari Alejandra Name Cruz: Eh.
+
+21:43:37 --> 21:43:38
+Luis Alberto Rabasa: No, no.
+
+21:43:39 --> 21:43:41
+231829 Sari Alejandra Name Cruz: Y.
+
+21:43:40 --> 21:43:41
+Diana Arroyo: Mhm.
+
+21:43:40 --> 21:43:42
+Filiberto López: Aplauso. Aplauso.
+
+21:43:41 --> 21:43:45
+231829 Sari Alejandra Name Cruz: Gracias de algo. Tenía que servir, porque yo no sé nada de datos ni de imaginar ni.
+
+21:43:44 --> 21:43:56
+Filiberto López: No, no, Pero el desarrollo de software sí. Y luego se pierde de vista. Eso. ¿eh? O sea, yo he visto proyectos de Data Saints que el prototipo Jala. Re: Bien, pero ¿qué quieres a la hora que lo quieren.
+
+21:43:45 --> 21:43:46
+231829 Sari Alejandra Name Cruz: Y en.
+
+21:43:56 --> 21:43:57
+Filiberto López: Este.
+
+21:43:57 --> 21:44:03
+Filiberto López: Poner en producción truena como puritito, ejote.
+
+21:43:57 --> 21:43:59
+231829 Sari Alejandra Name Cruz: Escalar.
+
+21:44:02 --> 21:44:04
+Luis Alberto Rabasa: No.
+
+21:44:03 --> 21:44:15
+Filiberto López: Sí es porque la construcción de sí, porque no es lo mismo hacer un un piloto o un prototipo que funciona, que hacer algo que diga si es que van a conectarse.
+
+21:44:03 --> 21:44:05
+231829 Sari Alejandra Name Cruz: Sí, Sí.
+
+21:44:15 --> 21:44:25
+Filiberto López: Cinco 1 000 usuarios diario, y cada usuario tiene que recibir su respuesta en menos de tanto tiempo. Y hacer ese tipo de cosas tiene bastante chiste.
+
+21:44:25 --> 21:44:30
+Filiberto López: ¿es este la diferencia entre hacer una casita de adobe y hacer un edificio de.
+
+21:44:30 --> 21:44:33
+Filiberto López: 50 pisos. No.
+
+21:44:33 --> 21:44:35
+231829 Sari Alejandra Name Cruz: Sí, la verdad. Sí.
+
+21:44:34 --> 21:44:36
+Luis Alberto Rabasa: Claro, claro, claro.
+
+21:44:38 --> 21:44:43
+231829 Sari Alejandra Name Cruz: Pero, bueno, creo que para esta reunión sólo sería como si.
+
+21:44:38 --> 21:44:41
+Luis Alberto Rabasa: Bueno. Entonces este.
+
+21:44:43 --> 21:44:49
+231829 Sari Alejandra Name Cruz: De que ahorita, necesitan como liberar algo, sea alguna dependencia que necesitamos de que oye porfa chécame esto, o así.
+
+21:44:49 --> 21:44:53
+231829 Sari Alejandra Name Cruz: Y quedar quien planea el espíritu.
+
+21:44:54 --> 21:44:56
+231829 Sari Alejandra Name Cruz: Que sería el Beige Line No.
+
+21:44:54 --> 21:44:56
+Luis Alberto Rabasa: Sí.
+
+21:44:56 --> 21:44:59
+231829 Sari Alejandra Name Cruz: Bueno, Island, y ya las los ajustes.
+
+21:44:56 --> 21:44:58
+Filiberto López: Cómo.
+
+21:44:57 --> 21:44:58
+Luis Alberto Rabasa: ¿cómo serían.
+
+21:44:59 --> 21:45:07
+Luis Alberto Rabasa: Cómo serán los siguientes experiencias, cuáles serían, o sea, este es el beige line, y luego otros modelos para comparar.
+
+21:45:07 --> 21:45:12
+231829 Sari Alejandra Name Cruz: Sí a ver. Déjame. Creo que sí. Te había planeado un poquito. Entonces déjame ver qué había escrito rápido.
+
+21:45:11 --> 21:45:14
+Filiberto López: A ver? A ver? Sí, Sí, Sí.
+
+21:45:48 --> 21:45:49
+231829 Sari Alejandra Name Cruz: Mhm.
+
+21:46:19 --> 21:46:21
+Luis Alberto Rabasa: ¿qué fue tu materia?
+
+21:46:21 --> 21:46:24
+Luis Alberto Rabasa: Fili, el actor, clase.
+
+21:46:22 --> 21:46:39
+Filiberto López: Esa se llama programación avanzada. Haz de cuenta que es el complemento de este de esta de de machine learning, porque el machine learning, Pues, ¿qué es lo que pasa? Cada vez que vemos código no nos platica braulio. Miren y échale un vistazo no.
+
+21:46:40 --> 21:46:47
+Filiberto López: Y la materia esta que estoy llevando es no es échenle un vistazo, sino. Vamos a hacer jalar el software. Con esto no.
+
+21:46:47 --> 21:46:50
+Filiberto López: Entonces pues nos metieron.
+
+21:46:50 --> 21:47:01
+Filiberto López: Con un lenguaje que se llama R, con un lenguaje que se llama Python. Este limpieza de datos, por ejemplo, estuvimos haciendo, pues, un mes completo de cómo le haces para.
+
+21:47:01 --> 21:47:14
+Filiberto López: Limpiar los datos ahorita para esta última clase que andamos acabando, Pues andaban poniéndonos cómo vamos a hacer para subir un canijo modelo en Amazon Web Services. No.
+
+21:47:14 --> 21:47:20
+Filiberto López: Y que el canijo modelo sea un pues, un A P I, un servicio no.
+
+21:47:20 --> 21:47:23
+Filiberto López: Entonces tú le mandas a través de.
+
+21:47:23 --> 21:47:31
+Filiberto López: De la web, un una petición escrita en formato Json. Y esa cosa te devuelve los datos con en.
+
+21:47:32 --> 21:47:35
+Filiberto López: En formato. Json: También.
+
+21:47:35 --> 21:47:38
+Filiberto López: Y este es un show.
+
+21:47:36 --> 21:47:45
+Luis Alberto Rabasa: Okay suena una materia que llevamos que se llamaba estadística computacional, salvador mármol.
+
+21:47:41 --> 21:47:43
+Filiberto López: Okay.
+
+21:47:43 --> 21:47:46
+Filiberto López: Salvador. Sí, es ese cuate. Es con ese cuate.
+
+21:47:46 --> 21:47:49
+Luis Alberto Rabasa: Ah, ya muy bien.
+
+21:47:47 --> 21:47:54
+Filiberto López: Es con ese cuate si exactamente se lo estoy llevando nada más de que, pues estas 2 las llevé. Este.
+
+21:47:54 --> 21:47:57
+Filiberto López: Las llevé juntas, No.
+
+21:47:57 --> 21:48:07
+Filiberto López: Y y he estado, he estado cotorrón. Digo, tengo más idea de cómo se construyen las cosas que de la parte teórica, que es lo que hemos estado viendo con.
+
+21:47:58 --> 21:47:59
+Luis Alberto Rabasa: Está bien.
+
+21:48:07 --> 21:48:09
+Luis Alberto Rabasa: Comprable.
+
+21:48:07 --> 21:48:10
+Filiberto López: Comprar un lío? Sí.
+
+21:48:10 --> 21:48:12
+Filiberto López: Y también nos dejó un.
+
+21:48:13 --> 21:48:17
+Filiberto López: Bonito proyecto final, Y este.
+
+21:48:13 --> 21:48:15
+Luis Alberto Rabasa: Proyecto Claro.
+
+21:48:17 --> 21:48:22
+Filiberto López: Y pero me tiene menos angustiado, ahorita.
+
+21:48:22 --> 21:48:26
+Filiberto López: El Juan Mármol, que que braulio.
+
+21:48:25 --> 21:48:28
+Luis Alberto Rabasa: Braulio, Ok? Muy.
+
+21:48:27 --> 21:48:35
+Filiberto López: Tal porque digo, me queda claro que el varón le conoce muy, muy, muy bien, o sea, respira y vive con esto del.
+
+21:48:28 --> 21:48:29
+Luis Alberto Rabasa: Está bien.
+
+21:48:35 --> 21:48:38
+Filiberto López: De la del machine learning. Sí.
+
+21:48:35 --> 21:48:37
+Luis Alberto Rabasa: Machine learning.
+
+21:48:38 --> 21:48:46
+Filiberto López: Sí lo tiene así. Muy, po. Muy visto, se se ve que se dedica a eso, pues es clarísimo que se dedique este a soñar.
+
+21:48:47 --> 21:48:55
+Filiberto López: Hace un ratito aquí? No, no, no, No andábamos haciendo tiempo mientras checabas.
+
+21:48:47 --> 21:48:50
+231829 Sari Alejandra Name Cruz: Okay, ya chequeé, Ah, perdóname.
+
+21:48:50 --> 21:48:52
+231829 Sari Alejandra Name Cruz: Este.
+
+21:48:53 --> 21:48:56
+Luis Alberto Rabasa: Sí, Yo sí. Sí, Sí.
+
+21:48:53 --> 21:48:55
+231829 Sari Alejandra Name Cruz: Ay.
+
+21:48:55 --> 21:49:10
+231829 Sari Alejandra Name Cruz: No, en realidad, decir que si quieren yo sólo las tareas mañana, este, pero que justo es que lo que estoy viendo que sí. Ya las había detallado. No sabía que había hecho todo esto, ya ni sé yo qué hago, pero éstas iban a ser un poquito más dependientes, justo, porque primero es, o sea, como.
+
+21:48:58 --> 21:49:00
+Filiberto López: Órale.
+
+21:49:04 --> 21:49:06
+Filiberto López: Mhm.
+
+21:49:05 --> 21:49:06
+Luis Alberto Rabasa: Mhm.
+
+21:49:10 --> 21:49:16
+231829 Sari Alejandra Name Cruz: Mañana, ya si, o sea, entre mañana y digamos el miércoles, terminar como de juntar lo de.
+
+21:49:16 --> 21:49:22
+231829 Sari Alejandra Name Cruz: Este este sprint y hacer finalizar como las decisiones. Y entonces sería de que el modelo base.
+
+21:49:23 --> 21:49:35
+231829 Sari Alejandra Name Cruz: O sea bueno, va a ser el marco de evaluación. El Beige Ling como de métricas, la tabla, la partición, la medida de entrenamiento. Como toda esa proporción de hacer de que modelos lineales regularizados de create lasso, el Asticnet.
+
+21:49:35 --> 21:49:38
+231829 Sari Alejandra Name Cruz: Este, como en Pipeline. También.
+
+21:49:38 --> 21:49:55
+231829 Sari Alejandra Name Cruz: Probarlo con modelos de árboles de que Random Forest o Grait Busting, este para ir comprando. Y de ahí, justo de hacer validación con ajustes y parámetros. Y de ahí probar de que quitando muestras para checar qué qué tanto va a afectar como en el la como en la competencia, de que si le quite este trapo.
+
+21:49:54 --> 21:49:56
+Filiberto López: Mhm.
+
+21:49:55 --> 21:50:05
+231829 Sari Alejandra Name Cruz: 30 por 100. ¿cuánto se mueve por allá? De ahí de que cerrarlo. Y el Sprinterest son los de que los reportes y la presentación. Pero entonces, como son un poco dependientes de tiempo, acá.
+
+21:50:01 --> 21:50:02
+Filiberto López: Okay.
+
+21:50:05 --> 21:50:17
+231829 Sari Alejandra Name Cruz: Quisiera más bien que si mañana me pueden entre hoy y mañana, si me podrían mandar qué días de la semana les queda mejor para trabajar. Digamos, creo que yo me podría un poquito más hacia jueves y viernes que ahorita que estoy en una entrega de trabajo.
+
+21:50:06 --> 21:50:07
+Filiberto López: A ver qué.
+
+21:50:17 --> 21:50:24
+231829 Sari Alejandra Name Cruz: Para asignarles las tareas igual con su disponibilidad de tiempo, a ver cuándo cuándo le podían trabajar en esto esta semana.
+
+21:50:24 --> 21:50:26
+Filiberto López: Y yo, en principio no tengo.
+
+21:50:25 --> 21:50:27
+Luis Alberto Rabasa: Súper.
+
+21:50:26 --> 21:50:40
+Filiberto López: No tengo mayores restricciones. O sea, tengo, pues ya andamos acabando las clases, así de que ya tengo clases, Este que es lunes, martes, miércoles y jueves. Todas son en la mañana.
+
+21:50:40 --> 21:50:49
+Filiberto López: Normalmente a las di bueno, excepto el lunes, que es de 6 a 9, ¿no? Pero martes, miércoles y jueves a las 10 de la mañana, ya ando.
+
+21:50:49 --> 21:50:52
+Filiberto López: Y ando libre. Y este.
+
+21:50:52 --> 21:50:54
+Filiberto López: Y pues.
+
+21:50:54 --> 21:51:00
+Filiberto López: En principio, pues si cualquier día puedo, no, no tengo muchas.
+
+21:51:01 --> 21:51:04
+231829 Sari Alejandra Name Cruz: Perfecto. Diana Luis y ustedes tienen restricción.
+
+21:51:02 --> 21:51:04
+Luis Alberto Rabasa: Yo preferiría. Yo preferiría.
+
+21:51:05 --> 21:51:11
+Luis Alberto Rabasa: Pues yo preferiría justo primero, como tengo otro proyecto que tengo que.
+
+21:51:08 --> 21:51:10
+231829 Sari Alejandra Name Cruz: Primero.
+
+21:51:11 --> 21:51:13
+Luis Alberto Rabasa: Que empezar.
+
+21:51:13 --> 21:51:14
+231829 Sari Alejandra Name Cruz: Sí, Sí.
+
+21:51:13 --> 21:51:24
+Luis Alberto Rabasa: Pues por ahí del miércoles. Y no llevo nada y es individual, Bueno, diana lleva esa materia conmigo y es de agentes de I A y, bueno.
+
+21:51:15 --> 21:51:16
+Filiberto López: Ohh.
+
+21:51:16 --> 21:51:18
+Filiberto López: Uf.
+
+21:51:18 --> 21:51:20
+Filiberto López: Uy.
+
+21:51:19 --> 21:51:20
+231829 Sari Alejandra Name Cruz: Tremendo. Va.
+
+21:51:23 --> 21:51:26
+231829 Sari Alejandra Name Cruz: A veces se escucha padre.
+
+21:51:24 --> 21:51:26
+Diana Arroyo: Íbamos mal.
+
+21:51:25 --> 21:51:28
+Filiberto López: Okay, agentes, agentes, Ok.
+
+21:51:26 --> 21:51:28
+Luis Alberto Rabasa: Sí.
+
+21:51:28 --> 21:51:31
+231829 Sari Alejandra Name Cruz: Porque entonces tú también prefieres primero de nada, o después.
+
+21:51:28 --> 21:51:30
+Luis Alberto Rabasa: Sí.
+
+21:51:31 --> 21:51:34
+Diana Arroyo: No. Yo prefiero, a partir del jueves.
+
+21:51:34 --> 21:51:35
+231829 Sari Alejandra Name Cruz: Okay.
+
+21:51:35 --> 21:51:40
+Diana Arroyo: Esto tengo otro para el miércoles. Entonces, a partir del jueves ahí me voy acomodando.
+
+21:51:38 --> 21:51:40
+231829 Sari Alejandra Name Cruz: Súper.
+
+21:51:40 --> 21:51:54
+231829 Sari Alejandra Name Cruz: Va. Yo creo que primero voy a poner a Luis luego a Philip. Y luego ahí veo entre tú y yo diana que somos los que esta semana más apretadas estamos, les parece, creo, las las tareas. Eso sí, mañana. Hoy ya no me voy a tener tiempo de hacerlo.
+
+21:51:52 --> 21:51:54
+Filiberto López: Okay.
+
+21:51:53 --> 21:51:54
+Diana Arroyo: Vale.
+
+21:51:54 --> 21:51:56
+Filiberto López: Órale.
+
+21:51:54 --> 21:51:57
+Luis Alberto Rabasa: Ay, muchísimas gracias. Sale.
+
+21:51:56 --> 21:51:58
+Diana Arroyo: Eres un amor.
+
+21:51:56 --> 21:51:59
+Filiberto López: Entonces la recomendación sería.
+
+21:51:59 --> 21:52:05
+Filiberto López: Que todo el mundo acabe lo que tiene pendiente lo más pronto posible para empezar pronto con el.
+
+21:52:03 --> 21:52:05
+Luis Alberto Rabasa: Sí.
+
+21:52:04 --> 21:52:14
+231829 Sari Alejandra Name Cruz: A. Digamos que mañana subo el sprint entonces que para mañana se pueden quedar que todo marchede main para cualquier actualización, así que se tenga que hacer, y ya podemos empezar con las siguientes.
+
+21:52:05 --> 21:52:07
+Filiberto López: En el otro. No.
+
+21:52:14 --> 21:52:16
+Filiberto López: Exacto.
+
+21:52:15 --> 21:52:16
+Diana Arroyo: Va.
+
+21:52:17 --> 21:52:18
+231829 Sari Alejandra Name Cruz: Su peso.
+
+21:52:18 --> 21:52:21
+Luis Alberto Rabasa: Sí pregunta. O sea, se tiene que Digo.
+
+21:52:21 --> 21:52:29
+Luis Alberto Rabasa: Por idealmente sí, Pero como por proceso en Github, terminar el Sprint, 1.
+
+21:52:29 --> 21:52:34
+Luis Alberto Rabasa: Para empezar, el 2 o no es necesario? Es pregunta general.
+
+21:52:32 --> 21:52:35
+231829 Sari Alejandra Name Cruz: Como en.
+
+21:52:34 --> 21:52:37
+Filiberto López: Más bien es respetar las dependencias entre tareas.
+
+21:52:38 --> 21:52:40
+Luis Alberto Rabasa: Sí, sí, sí, independientemente del es.
+
+21:52:38 --> 21:52:58
+Filiberto López: Y y además, me acabo de decir, otra una cuestión filosófica. Este, el esto de los Sprints, es un modelo para este organización de proyectos. Lo más normal de la organización de proyectos es que agarras y haces tu.
+
+21:52:40 --> 21:52:42
+Luis Alberto Rabasa: Del sprint.
+
+21:52:53 --> 21:52:54
+231829 Sari Alejandra Name Cruz: Sí.
+
+21:52:58 --> 21:53:16
+Filiberto López: Una gráfica de una red de P, E, R, T, Y entonces este alguien se suelta estimando. ¿cuánto te vas a tardar en cada tarea y de alguna manera, ya, utilizando así técnicas de ese tipo, pues determinas en qué fecha vas a tener cada cosa y al final, cuánto te tardas, y así no.
+
+21:53:16 --> 21:53:23
+Filiberto López: Entonces este los proyectos fallan Cuando no puedes estimar cuánto te vas a tardar en cada tarea.
+
+21:53:23 --> 21:53:32
+Filiberto López: Y muchas veces, pues a la hora que estás planeando un proyecto, este pues partes de la premisa de que no vas a fallar.
+
+21:53:23 --> 21:53:25
+Luis Alberto Rabasa: Sí, Sí, Sí.
+
+21:53:32 --> 21:53:35
+Filiberto López: Entonces, ahí hay 2 errores. No.
+
+21:53:35 --> 21:53:46
+Filiberto López: O el primer error es el que el que crees que puedes estimar las tareas más o menos con cierta precisión. Y segundo, pues, que.
+
+21:53:36 --> 21:53:37
+Luis Alberto Rabasa: Sí, claro.
+
+21:53:46 --> 21:53:57
+Filiberto López: El creer que no va a haber retrasos, no va a haber fallas. Es que eso a veces viene muy relacionado con otra cosa, que son los requerimientos que te queda clarísimo qué es lo que tienes que hacer.
+
+21:53:57 --> 21:54:09
+Filiberto López: Entonces, pues por ahí de finales de los 90 se empezaron con la onda de es algo que le llaman metod metodología ágil. Entonces la idea de la metodología ágil es 1.
+
+21:54:09 --> 21:54:24
+Filiberto López: Sobre todo en el software. Pasa mucho eso no que vas y le preguntas al usuario, al cliente o al usuario, qué es lo que quieres Y el usuario no tiene ni idea, aunque no te o no te sabe explicar qué es lo que quiere o si sabe qué es lo que quiere, pero lo que quiere no es lo que necesita, no, O sea, hay.
+
+21:54:19 --> 21:54:20
+Luis Alberto Rabasa: Ahh.
+
+21:54:24 --> 21:54:40
+Filiberto López: Unas broncas ahí. Entonces no puedes empezar con los requerimientos más o menos bien definidos. Eso no pasa cuando estás construyendo un edificio, ¿no? Cuando estás construyendo un edificio, Pues sí, te queda más o menos Claro, cuántas habitaciones quieres y dónde va a estar ubicado y.
+
+21:54:33 --> 21:54:34
+Luis Alberto Rabasa: Ajá.
+
+21:54:40 --> 21:54:45
+Filiberto López: Cosas así, No proyectos de ingeniería. Si vas a construir un barco o algo Así pues, es.
+
+21:54:45 --> 21:54:48
+Filiberto López: Es lo mismo, ¿no? Y este.
+
+21:54:48 --> 21:54:51
+Filiberto López: Entonces, bueno, ahí tienes la cuestión de los requerir.
+
+21:54:49 --> 21:54:52
+Luis Alberto Rabasa: Si el alcance puede ir cambiando.
+
+21:54:51 --> 21:55:12
+Filiberto López: Puede ir cambiando y puede ir cambiando una semana a otra, no porque agarran y que el gobierno, mete una ley que no había. Y pues resulta que el software que ya tenías, pues va para atrás. Entonces, estos tipos con la idea de la metodología ágil. Dijeron, bueno, como no podemos saber cuánto nos vamos a tardar, porque hay un montón de factores, lo que vamos a hacer es: ¿vamos a dividir en rebanadas de tamaño preciso.
+
+21:55:00 --> 21:55:02
+Luis Alberto Rabasa: Sí, Sí.
+
+21:55:12 --> 21:55:24
+Filiberto López: Este el proyecto. Y esa rebanada se le pone, se les puso el nombre de Sprint, que es un sprint. Normalmente dura una semana, o hay gente que le gusta hacer un sprint de 2 semanas. No.
+
+21:55:24 --> 21:55:40
+Filiberto López: Tú usas una lista de tareas que vas a hacer durante ese Sprint, o sea, de alguna manera te fumas de la verde o algo, y decides como qué tareas van a entrar en ese Sprint. Pero si de pura casualidad no acabas todo lo que tenías que hacer en el Sprint. De todas maneras, como el Sprint no cambia de tamaño.
+
+21:55:40 --> 21:55:48
+Filiberto López: Acabando el Sprint. Se acabó el Sprint y todo lo que no pudiste acabar de hacer en el sprint lo pasas al siguiente: sprint.
+
+21:55:48 --> 21:55:50
+Filiberto López: Mhm.
+
+21:55:49 --> 21:56:08
+231829 Sari Alejandra Name Cruz: El chiste sería que, pues, ajustarás tu planeación de que lo divides el en tareas más chiquitas para que así lo puedas terminar en Sprint, medir bien tu carga de trabajo y todo este rollo, Pero sí, o sea, el el Sprint, es sólo organización es tiempo de lunes a lunes o equis fecha. Si no acabas lo pasas al siguiente y sigues este partiendo las tareas y tratando de hacerlas.
+
+21:55:49 --> 21:55:51
+Luis Alberto Rabasa: Chao.
+
+21:55:52 --> 21:55:53
+Filiberto López: Mhm.
+
+21:55:58 --> 21:56:01
+Filiberto López: Y y si y si te.
+
+21:56:02 --> 21:56:03
+Filiberto López: Mhm.
+
+21:56:03 --> 21:56:05
+Luis Alberto Rabasa: De.
+
+21:56:08 --> 21:56:10
+231829 Sari Alejandra Name Cruz: Y aprendiendo de eso.
+
+21:56:09 --> 21:56:19
+Filiberto López: Sí y tem. Y Y ahí dijo ale algo muy importante. Si a él, si las tareas son lo suficientemente chiquitas, una arraigada en la estimación o algo así por el estilo no es tan fatal.
+
+21:56:20 --> 21:56:37
+Filiberto López: Y puedes aprender del asunto, ¿no? Pues yo creí que me iba a tardar esto, y resultó que eso se tarda el doble, ¿no? Entonces, cuando estimas el siguiente sprint, pues ya este con base en lo que aprendiste en el sprint anterior, pues puedes decir, ah, es que esto lo sale más rápido a esto sale muy.
+
+21:56:20 --> 21:56:21
+Luis Alberto Rabasa: Mhm.
+
+21:56:37 --> 21:56:41
+Filiberto López: Muy lento, ¿no? Entonces pues leí el este.
+
+21:56:39 --> 21:56:41
+Luis Alberto Rabasa: Y es, o sea.
+
+21:56:41 --> 21:56:44
+Luis Alberto Rabasa: Esa metodología también la llaman Scrum o esa es otra.
+
+21:56:43 --> 21:56:46
+Filiberto López: Ese screen exactamente.
+
+21:56:45 --> 21:56:47
+231829 Sari Alejandra Name Cruz: Van de la mano. Sí.
+
+21:56:46 --> 21:56:56
+Filiberto López: Mira esos términos experiencias crómitos, eso es bien del rugby. No sé si estés familiarizado con ese hermoso deporte que se llama.
+
+21:56:47 --> 21:56:49
+Luis Alberto Rabasa: Okay.
+
+21:56:55 --> 21:57:00
+Luis Alberto Rabasa: Bueno, lo conozco, pero no sabía que la metodología.
+
+21:56:56 --> 21:56:58
+Filiberto López: Rugby No, inc.
+
+21:56:58 --> 21:57:16
+Filiberto López: En la terminología. De eso viene de ahí los tipos que inventaron la metodología les gustó la idea de que, Pues Sprint, no porque es como se divide el partido, no de que agarras y corres con la bola, entonces es un sprint y el escroma es cuando todos se ponen ahí juntos para empujarse y a ver quién agarra la bola y.
+
+21:57:09 --> 21:57:10
+Luis Alberto Rabasa: Ya.
+
+21:57:16 --> 21:57:28
+Filiberto López: Todo ese tipo de de términos. Se les ocurrió que era bueno yo usarlas para este tipo de cosas. Y se les ocurrió que era una idea llamarles. Han hecho una serie de mezclas ahí Con eso no.
+
+21:57:26 --> 21:57:27
+Luis Alberto Rabasa: Ya.
+
+21:57:28 --> 21:57:29
+Luis Alberto Rabasa: Sí.
+
+21:57:28 --> 21:57:44
+Filiberto López: El Cambam, por ejemplo. También lo Mete mucho con esto. No que agarras y pases tus tarjetitas de canvan, ahí. Están todas las tareas y el que acaba primero agarra una tarjetita de Cambania y se pone a hacer esas tareas. Y este o sea, cosas que te permiten darle Felix.
+
+21:57:44 --> 21:57:46
+Filiberto López: Flexibilidad, a cómo te organices.
+
+21:57:47 --> 21:57:49
+Luis Alberto Rabasa: Okay. Muy bien.
+
+21:57:48 --> 21:57:50
+Filiberto López: Mhm.
+
+21:57:49 --> 21:57:57
+Luis Alberto Rabasa: Sí digo, no es que no me había tocado. Como tal no sé. Tal vez se usa más en programación software que en otro tipo de proyectos.
+
+21:57:55 --> 21:57:59
+Filiberto López: Sí, Sí, aquí es aquí es este el.
+
+21:57:57 --> 21:58:00
+231829 Sari Alejandra Name Cruz: Es de software, principalmente.
+
+21:57:59 --> 21:58:01
+Luis Alberto Rabasa: Ajá.
+
+21:57:59 --> 21:58:17
+Filiberto López: Es el sí, pero también se usa para el desarrollo de nuevos productos que tampoco tienen idea cuánto se van a tardar, tampoco les queda muy claro qué tipo de cosas quieren en el producto. Entonces este se pues, se hace así y también luego, en proyectos de consultoría sextil hacer este tipo de cosas. Por lo mismo.
+
+21:58:12 --> 21:58:14
+Luis Alberto Rabasa: Okay.
+
+21:58:17 --> 21:58:35
+Filiberto López: Que dicen, pues vamos a dedicar 2 meses a determinar requerimientos. Pero, pues, con el pleno conocimiento de que bien podría suceder que casi al final el proyecto salen más requerimientos, ¿no? Pero al ir cerrando las fases y procurar que al final esa es una cosa también importante que al final del sprint.
+
+21:58:29 --> 21:58:30
+Luis Alberto Rabasa: Ajá.
+
+21:58:35 --> 21:58:46
+Filiberto López: Tengas un producto entregable, aunque sea intermedio, no el final. El objetivo del Sprint. Uno es, pues, tener el pipe line red de.
+
+21:58:46 --> 21:58:51
+Filiberto López: De limpieza de datos, pues el sprint 2 debiera de ser: vamos a obtener el.
+
+21:58:51 --> 21:59:00
+Filiberto López: Cómo se llama el modelo beige line o el modelo beige line y alguno que otro adicional, o sea, el el que tengas cosas muy.
+
+21:59:00 --> 21:59:12
+Filiberto López: Muy precisas para que no sea porque no hay nada peor que decir. Oye y cómo va el proyecto. Llevamos un 70 por 100 de avance que quiere decir 70 por 100 de avance, o sea, espérame, no.
+
+21:59:00 --> 21:59:02
+Luis Alberto Rabasa: Sí, Sí, Sí.
+
+21:59:12 --> 21:59:22
+Filiberto López: Es mucho mejor que digas. Sabes qué? Ya tenemos el el pipe, o y llevamos.
+
+21:59:13 --> 21:59:14
+Luis Alberto Rabasa: Claro.
+
+21:59:20 --> 21:59:26
+Luis Alberto Rabasa: El plan de limpieza. El El modelo va a ser, y así no sobre cómo.
+
+21:59:22 --> 21:59:24
+Filiberto López: Mhm Mhm Mhm.
+
+21:59:26 --> 21:59:28
+Luis Alberto Rabasa: Cosas muy concretas, No.
+
+21:59:27 --> 21:59:36
+Filiberto López: Cosas muy concretas. Y entonces mides el avance en entregables no mides el avance en porcentajes o cosas así, ese tipo que que no sirven de nada.
+
+21:59:37 --> 21:59:39
+Luis Alberto Rabasa: Okay. Muy bien. Bueno.
+
+21:59:38 --> 21:59:40
+Filiberto López: Mhm.
+
+21:59:39 --> 21:59:46
+Luis Alberto Rabasa: Pues, gracias por la clase. Pero si tenía mucha curiosidad al gracias.
+
+21:59:42 --> 21:59:53
+Filiberto López: No, no es un resumen breve de de cómo está este show. Sí, Sí, es y te lo vas a encontrar, sobre todo si te quieres meter esto de ciencia de datos, y eso, seguro vas a andarlo viendo más seguido.
+
+21:59:53 --> 21:59:54
+Luis Alberto Rabasa: Sí, Sí.
+
+21:59:56 --> 21:59:58
+Luis Alberto Rabasa: Va que va.
+
+21:59:59 --> 22:00:02
+Filiberto López: Pues, entonces, ¿qué hacemos este.
+
+22:00:02 --> 22:00:07
+Filiberto López: Cerramos la sesión. Y lo que hacemos es nada más tocar base. La.
+
+22:00:07 --> 22:00:21
+Filiberto López: Mañana este ya sea Whatsapp o algo así, o nos vemos si quie Ah, no en clase. Tenemos clase, pero a las 8 de la mañana no vamos a tener gran cosa. Fíjate o no sé si va, si alguien no vaya a dormir hoy, pero este.
+
+22:00:09 --> 22:00:11
+Luis Alberto Rabasa: Mañana nos vemos No.
+
+22:00:12 --> 22:00:14
+Luis Alberto Rabasa: Bueno, bueno, o.
+
+22:00:21 --> 22:00:23
+Filiberto López: Y.
+
+22:00:21 --> 22:00:23
+Luis Alberto Rabasa: A la.
+
+22:00:23 --> 22:00:32
+Luis Alberto Rabasa: Sí, Bueno, ahí podemos nada más ver que como vamos con los pendientes del Sprint, 1 o mañana en la tarde. Y bueno, lo que dijo ale.
+
+22:00:26 --> 22:00:28
+Filiberto López: Sí se se.
+
+22:00:29 --> 22:00:38
+Filiberto López: Y ver si ya te si Doña si doña le nos hizo el favor de Tenerle Sprint, 2 para allá, poder este también moverle con eso. No.
+
+22:00:38 --> 22:00:45
+231829 Sari Alejandra Name Cruz: Antes de la clase, No, Pero para la tarde sí, Y creo que es celos. Yo creo que se los creo.
+
+22:00:40 --> 22:00:45
+Filiberto López: Sí, Sí, no, no, no, no está bien, está bien. Tá: Bien, es lo que decía yo que mañana el.
+
+22:00:43 --> 22:00:44
+Luis Alberto Rabasa: No, no.
+
+22:00:45 --> 22:00:52
+231829 Sari Alejandra Name Cruz: Y luego leen. Y cualquier pregunta, vemos si una llamadita rápida o por mensaje este.
+
+22:00:45 --> 22:00:47
+Filiberto López: El.
+
+22:00:50 --> 22:00:53
+Filiberto López: O o cómo le hacemos.
+
+22:00:51 --> 22:00:53
+Luis Alberto Rabasa: Sí.
+
+22:00:52 --> 22:00:55
+231829 Sari Alejandra Name Cruz: Para para igual, aprovechar el tiempo para las las tareas y así.
+
+22:00:55 --> 22:00:58
+Filiberto López: Sí, sí. Las otras cosas que hay que hacer. Mhm.
+
+22:00:55 --> 22:00:57
+Luis Alberto Rabasa: Sí.
+
+22:00:56 --> 22:00:57
+Diana Arroyo: Va.
+
+22:00:58 --> 22:00:59
+Luis Alberto Rabasa: Vale.
+
+22:00:58 --> 22:00:59
+Filiberto López: Aquí. Do, aquí.
+
+22:00:59 --> 22:01:01
+Filiberto López: Bueno, pues.
+
+22:01:00 --> 22:01:02
+Luis Alberto Rabasa: Muchas gracias.
+
+22:01:01 --> 22:01:03
+231829 Sari Alejandra Name Cruz: Muchas gracias. Equipo.
+
+22:01:01 --> 22:01:03
+Filiberto López: Al contrario de ustedes.
+
+22:01:02 --> 22:01:05
+Diana Arroyo: Gracias. Bye.
+
+22:01:03 --> 22:01:04
+Filiberto López: Paypain.
+
+22:01:04 --> 22:01:06
+231829 Sari Alejandra Name Cruz: Hay.

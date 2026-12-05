@@ -8,25 +8,16 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT_DIR / "src"))
 
 from steam_exito import carga, config
-from steam_exito.variables_generos import quitarNoJuegos
-from steam_exito.limpieza_basica import (
-    convertirTipos,
-    limpiarFechas,
-    limpiarPrecios,
-    marcarSinDato,
-)
 from steam_exito.evaluacion import fechasDeCorte, particionTemporal
+from steam_exito.pipeline import PASOS_LIMPIEZA
 from steam_exito.muestra import construirObjetivo, filtrarMuestra
 
 
 def main():
     df = carga.cargarSlim()
     carga.verificarVersion(df)
-    df = convertirTipos(df)
-    df = limpiarFechas(df)
-    df = limpiarPrecios(df)
-    df = marcarSinDato(df)
-    df = quitarNoJuegos(df)
+    for paso in PASOS_LIMPIEZA:
+        df = paso.funcion(df)
 
     objetivo = construirObjetivo(df)
     df = df.set_index("app_id").join(objetivo).reset_index()
