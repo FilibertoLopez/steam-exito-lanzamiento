@@ -233,7 +233,7 @@ Con la proporción positiva previa del desarrollador y del publisher, la correla
 - Bergmeir, C. y Benítez, J. M. (2012). On the use of cross-validation for time series predictor evaluation. *Information Sciences*, 191, 192-213. https://doi.org/10.1016/j.ins.2011.12.028
 - Kaufman, S., Rosset, S., Perlich, C. y Stitelman, O. (2012). Leakage in data mining: formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data*, 6(4), art. 15. https://doi.org/10.1145/2382577.2382579
 - Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the American Statistical Association*, 22(158), 209-212. https://doi.org/10.1080/01621459.1927.10502953
-- Sidorowicz, H. (2026). *Steam Games Dataset – All Games* [conjunto de datos]. Kaggle (licencia MIT). Versión congelada del 24 de noviembre de 2026.
+- Sidorowicz, H. (s. f.). *Steam Games Dataset – All Games* [conjunto de datos]. Kaggle. https://www.kaggle.com/datasets/hubertsidorowicz/steam-games-dataset-daily-updates (versión congelada del 24 de noviembre de 2026; licencia MIT).
 
 ---
 

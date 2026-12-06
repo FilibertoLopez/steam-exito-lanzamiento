@@ -199,15 +199,6 @@ def figuraParticion(muestra: pd.DataFrame, particion: pd.Series, cortes: tuple, 
 # --------------------------------------------------------------------------------------------
 # Flujo principal (usa los datos congelados y las funciones del pipeline)
 # --------------------------------------------------------------------------------------------
-def _quitarNoJuegos():
-    """Devuelve quitarNoJuegos si S1-04 ya está en la rama; si no, None."""
-    try:
-        from steam_exito.variables_generos import quitarNoJuegos
-    except Exception:
-        return None
-    return quitarNoJuegos
-
-
 def main(sinDatos: bool = False) -> None:
     from steam_exito import config
     estiloBase()
@@ -221,31 +212,24 @@ def main(sinDatos: bool = False) -> None:
 
     from steam_exito import carga
     from steam_exito.evaluacion import fechasDeCorte, particionTemporal
-    from steam_exito.limpieza_basica import convertirTipos, limpiarFechas, limpiarPrecios, marcarSinDato
+    from steam_exito import carga
+    from steam_exito.evaluacion import fechasDeCorte, particionTemporal
     from steam_exito.muestra import construirObjetivo, filtrarMuestra
+    from steam_exito.pipeline import PASOS_LIMPIEZA
 
     df = carga.cargarSlim()
     carga.verificarVersion(df)
     pasos = [("Archivo congelado (24-nov-2026)", len(df))]
 
-    df = convertirTipos(df)
-    df = limpiarFechas(df)
-    pasos.append(("Fecha de lanzamiento inválida", len(df)))
-    df = limpiarPrecios(df)
-    pasos.append(("Precio atípico (107,500 USD)", len(df)))
-    df = marcarSinDato(df)
-
-    quitar = _quitarNoJuegos()
-    conNoJuegos = False
-    if quitar is not None:
-        try:
-            df = quitar(df)
-            pasos.append(("No son videojuegos", len(df)))
-            conNoJuegos = True
-        except NotImplementedError:
-            pass
-    if not conNoJuegos:
-        print("AVISO: quitarNoJuegos (S1-04) no está implementada; las cifras son PRELIMINARES.")
+    # Mismos pasos que el pipeline, para que el embudo no se desfase si se agrega uno.
+    etiquetas = {"fechas": "Fecha de lanzamiento inválida",
+                 "precios": "Precio atípico (107,500 USD)",
+                 "no_juegos": "No son videojuegos"}
+    for paso in PASOS_LIMPIEZA:
+        antes = len(df)
+        df = paso.funcion(df)
+        if len(df) != antes:
+            pasos.append((etiquetas.get(paso.nombre, paso.nombre), len(df)))
 
     fechas = pd.to_datetime(df["release_date"], errors="coerce")
     pasos.append((f"Universo hasta {config.ANIO_MAX}", int((fechas.dt.year <= config.ANIO_MAX).sum())))
@@ -272,10 +256,6 @@ def main(sinDatos: bool = False) -> None:
     print(tablaPart.to_string(index=False))
     print("Cortes:", [c.date().isoformat() for c in cortes])
     figuraParticion(muestra, particion, cortes, figuras / "03_reporte_fig7_5_particion.png")
-
-    if not conNoJuegos:
-        print("RECUERDA: vuelve a correr este script cuando S1-04 esté integrada y actualiza las tablas del reporte.")
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
