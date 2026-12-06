@@ -3,19 +3,18 @@ titulo: Preparación e ingeniería de variables (§7 del reporte)
 estado: borrador
 notebook: notebooks/03_limpieza.ipynb, notebooks/04_ingenieria_variables.ipynb
 codigo: src/steam_exito/, scripts/generar_figuras_reporte.py
-actualizado: 2026-11-29
-acuerdos: [A-003, A-008, D-002, D-003, D-004, D-005, D-010, D-011, D-012, D-013, D-014, D-033, D-034]
+actualizado: 2026-12-05
+acuerdos: [A-003, A-008, D-002, D-003, D-004, D-005, D-010, D-011, D-012, D-013, D-014, D-027, D-033, D-034, D-035, D-036]
 ---
 
 # 7. Preparación e ingeniería de variables
 
 > **NOTAS PARA ALEJANDRA (borrar antes de entregar)**
 > - Borrador del issue S1-R4. Estructura: §7.1 a §7.9 más referencias.
-> - Todo lo marcado como **[PENDIENTE: …]** depende de S1-07, S1-08, S1-09, S1-14 o de decisiones del equipo.
 > - Numeración de tablas y figuras: «7.x» para no chocar con las Figuras 1 a 15 de la §6. Tablas 7.1 a 7.4; Figuras 7.1 a 7.5.
-> - Las figuras se generan con `python scripts/generar_figuras_reporte.py` (la 7.4 la genera el script de S1-12). Hasta que existan los PNG, las imágenes aparecerán rotas en GitHub.
+> - Las figuras se generan con `python scripts/generar_figuras_reporte.py` (la 7.4 la genera `scripts/generar_sensibilidad.py`, S1-12).
 > - Las referencias bibliográficas están citadas de memoria: verifica los datos y dales el formato que pidan los lineamientos.
-> - Los textos de §7.2 resumen `docs/04-estrategia-limpieza.md` (S1-01, Filiberto); no se contradicen con él. §7.5 describe bloques de otros integrantes con base en el plan del sprint: que cada responsable valide su subsección.
+> - Los textos de §7.2 resumen `docs/04-estrategia-limpieza.md` (S1-01, Filiberto); no se contradicen con él. §7.5 describe bloques de otros integrantes: que cada responsable valide su subsección.
 
 ---
 
@@ -40,11 +39,11 @@ Cada paso queda registrado en una bitácora con el número de filas antes y desp
 
 Las cifras de esta sección se calcularon con la versión congelada, adoptada como única fuente para evitar que los análisis individuales usaran descargas distintas del mismo conjunto, que cambia a diario (acuerdo A-008). El criterio general fue eliminar un registro solo cuando su valor es imposible o falta información indispensable, y conservar los valores extremos pero posibles, que se suavizan después con transformaciones.
 
-**Valores faltantes.** En este conjunto un faltante puede presentarse como nulo, texto vacío, lista vacía (`[]`) o un cero que significa «sin dato»; medir solo los nulos subestima el problema. Solo se eliminan las 82 filas sin fecha de lanzamiento válida, porque sin ella no es posible asignar el juego a una cohorte ni ubicarlo en la partición temporal. En el resto de las columnas el faltante se conserva como valor nulo y cada bloque de variables decide cómo tratarlo, con un indicador `*_sin_dato` cuando la ausencia tiene significado (por ejemplo, 1,380 juegos retirados de la venta no tienen precio).
+**Valores faltantes.** En este conjunto un faltante puede presentarse como nulo, texto vacío, lista vacía (`[]`) o un cero que significa «sin dato»; medir solo los nulos subestima el problema. Solo se eliminan las 82 filas sin fecha de lanzamiento válida, porque sin ella no es posible asignar el juego a una cohorte ni ubicarlo en la partición temporal. En el resto de las columnas el faltante se conserva como valor nulo y cada bloque de variables decide cómo tratarlo, con un indicador `*_sin_dato` cuando la ausencia tiene significado (por ejemplo, 1,291 juegos retirados de la venta no tienen precio).
 
-**Ceros que significan «sin dato».** En nueve columnas la fuente usa el valor cero (o el rango «0 - 0» de los propietarios estimados) cuando no tiene información. Se convirtieron a nulo para que no distorsionen promedios ni correlaciones: por ejemplo, el 99.93 % de `user_score` y el 97.15 % de `metacritic_score` quedan como faltantes. Los ceros que sí son valores reales (juegos gratuitos, juegos sin logros o sin reseñas) no se modificaron. Las nueve columnas son posteriores al lanzamiento y no se usan como predictoras (D-012); se limpian porque sirven para validar y para la auditoría de fuga.
+**Ceros que significan «sin dato».** En nueve columnas la fuente usa el valor cero (o el rango «0 - 0» de los propietarios estimados) cuando no tiene información. Se convirtieron a nulo para que no distorsionen promedios ni correlaciones: por ejemplo, el 99.93 % de `user_score` y el 97.12 % de `metacritic_score` quedan como faltantes. Los ceros que sí son valores reales (juegos gratuitos, juegos sin logros o sin reseñas) no se modificaron. Las nueve columnas son posteriores al lanzamiento y no se usan como predictoras (D-012); se limpian porque sirven para validar y para la auditoría de fuga.
 
-**Duplicados.** `app_id` es único, por lo que no hubo duplicados por llave. Existen fichas distintas con el mismo nombre, fecha y desarrollador (179 filas en 67 grupos), principalmente ediciones o versiones regionales de títulos de 2006 a 2015, cada una con su propia página y sus propias reseñas; fusionarlas implicaría inventar datos. Tampoco generan fuga, porque la partición temporal nunca parte un mismo día y el historial del desarrollador no cuenta los juegos del mismo día. La decisión sobre estos grupos sigue abierta para la sesión del 30 de noviembre.
+**Duplicados.** `app_id` es único, por lo que no hubo duplicados por llave. Existen fichas distintas con el mismo nombre, fecha y desarrollador (179 filas en 67 grupos), principalmente ediciones o versiones regionales de títulos de 2006 a 2015, cada una con su propia página y sus propias reseñas; fusionarlas implicaría inventar datos. Tampoco generan fuga, porque la partición temporal nunca parte un mismo día y el historial del desarrollador no cuenta los juegos del mismo día. Se decidió conservar todas las fichas (D-035).
 
 **Valores atípicos.** Solo se eliminaron los dos registros con precio de 107,500 USD (ambos de 2026), claramente erróneos (D-004). Los demás precios altos corresponden a 2025 y 2026, que el periodo de la muestra excluye, o a programas profesionales que el filtro de no-juegos retira. Los logros (máximo de 10,979) son valores posibles y se usan en escala logarítmica.
 
@@ -64,7 +63,7 @@ Las cifras de esta sección se calcularon con la versión congelada, adoptada co
 | Menos de 50 reseñas | `filtrarMuestra` (D-014) | 67,196 | 28,708 |
 | **Muestra de modelado** | | | **28,708** |
 
-*Fuentes: `docs/03` §2, `docs/04` (bitácora de la limpieza básica); `reports/metrics/03_reporte_embudo.csv`. **[PENDIENTE: confirmar cada cifra con la bitácora del pipeline completo (S1-14).]***
+*Fuentes: `docs/03` §2, `docs/04` y la bitácora del pipeline completo; `reports/metrics/03_reporte_embudo.csv` y `reports/metrics/03_limpieza_embudo.csv`, que coinciden.*
 
 ![Figura 7.2. Embudo de filas](../reports/figures/03_reporte_fig7_2_embudo.png)
 
@@ -78,7 +77,7 @@ La pregunta de investigación se refiere a qué tan bien se recibe un juego, no 
 
 $$y_{\text{pct\_pos}} = \frac{\text{positivas}}{\text{positivas} + \text{negativas}}$$
 
-La proporción es `NaN` (no cero) cuando un juego no tiene reseñas, de modo que no se confunde un juego sin evidencia con uno mal recibido. Esta medida casi no depende del volumen: su correlación de Spearman con el número de reseñas es de apenas 0.08, por lo que no hereda el sesgo de exposición de las métricas de volumen, que dependen de cuánto tiempo lleva el juego en la tienda (correlación de 0.69 con la antigüedad).
+La proporción es `NaN` (no cero) cuando un juego no tiene reseñas, de modo que no se confunde un juego sin evidencia con uno mal recibido. Esta medida casi no depende del volumen: su correlación de Spearman con el número de reseñas es de apenas −0.08 entre los juegos con reseñas del universo limpio, por lo que no hereda el sesgo de exposición de las métricas de volumen, que dependen de cuánto tiempo lleva el juego en la tienda (el número de reseñas tiene una correlación de 0.70 con la antigüedad en ese mismo universo).
 
 Como alternativas, el módulo construye cuatro variantes (todas con el prefijo `y_`, el único bloque autorizado para usar `positive` y `negative`):
 
@@ -134,20 +133,20 @@ La Tabla 7.2 muestra dos regularidades. Al subir el umbral, la media de la propo
 
 ## 7.5 Ingeniería de variables
 
-Se construyeron nueve bloques de variables, uno por prefijo, cada uno con una fila por juego, columnas numéricas o booleanas, sin infinitos y sin ninguna columna posterior al lanzamiento. Los faltantes se conservan como valores nulos y, cuando la ausencia es informativa, se acompañan de un indicador `*_sin_dato`. El verificador del contrato de cada bloque rechaza las columnas con nombres de variables posteriores al lanzamiento y los prefijos incorrectos.
+Se construyeron nueve bloques de columnas, uno por prefijo: ocho de variables predictoras (95 columnas en total) y uno de la variable objetivo (`y_`, 5 columnas). Cada bloque tiene una fila por juego, columnas numéricas o booleanas, sin infinitos y sin ninguna columna posterior al lanzamiento. Los faltantes se conservan como valores nulos y, cuando la ausencia es informativa, se acompañan de un indicador `*_sin_dato`. El verificador del contrato de cada bloque rechaza las columnas con nombres de variables posteriores al lanzamiento y los prefijos incorrectos.
 
 **Tabla 7.3. Bloques de variables.**
 
 | Bloque | Prefijo | Variables principales | Justificación (evidencia del EDA) | Columnas |
-|---|---|---|---|---|
+|---|---|---|---|---:|
 | Precio | `precio_` | log del precio, gratis, sin dato, rango, percentil dentro del año | Relación no lineal con la recepción (H3): 5 a 20 USD por encima de su cohorte; 40 USD o más por debajo. Es el precio actual (Pre\*) | 5 |
 | Fecha | `fecha_` | mes (y su seno y coseno), día de la semana, fin de semana | El mes varía poco (rango de 0.02); sin año ni antigüedad (D-013) | 5 |
-| Ficha | `ficha_` | plataformas Mac y Linux, logros (log e indicador), sitio, soporte, aviso adulto | Mac y Linux se asocian con mejor recepción (+0.05 sobre la cohorte); logros +0.044 | 9 |
+| Ficha | `ficha_` | plataformas Mac y Linux y número de plataformas (Windows no entra como variable individual, D-036), logros (log e indicador), sitio web, soporte (URL y correo), aviso adulto | Mac y Linux se asocian con mejor recepción (+0.05 frente a los juegos sin esa plataforma, descontada la cohorte); logros +0.044 con la misma comparación. Logros, sitio web y correo de soporte son Pre\* (D-027) | 9 |
 | Géneros | `gen_` | indicadores de 9 géneros de juego, 3 etiquetas de marketing, aviso maduro, número de géneros y sin dato | Massively Multiplayer (−0.108) y Early Access (−0.068) los más rezagados; marketing separado de género (D-005) | 15 |
 | Categorías | `cat_` | indicadores de las 42 categorías con al menos 1 % de los juegos y dos conteos | Multijugador en línea por debajo y servicios de Steam por encima de la cohorte; se excluye Steam Trading Cards | 44 |
 | Idiomas | `idi_` | número de idiomas y de audios, inglés, español, chino, ruso y sin dato | Asociación débil (Spearman de 0.055 con la proporción); se conserva para contrastar H4 | 7 |
-| Desarrollador | `dev_` | juegos previos, previos maduros, proporción positiva previa, sin historial | Mayor asociación de todos los predictores (Spearman de 0.475 con la proporción); cobertura del 32.5 % | [PENDIENTE] |
-| Publisher | `pub_` | igual que desarrollador más autopublicado | Spearman de 0.451; el 63 % de los juegos se autopublica | [PENDIENTE] |
+| Desarrollador | `dev_` | juegos previos, previos maduros, proporción positiva previa, sin historial | Mayor asociación de todos los predictores (Spearman de 0.474 con la proporción); cobertura del 32.5 % | 4 |
+| Publisher | `pub_` | juegos previos, previos maduros, proporción positiva previa, sin historial, autopublicado y juegos publicados previos | Spearman de 0.450 con la proporción; el 63 % de los juegos se autopublica | 6 |
 | Objetivo | `y_` | proporción, Wilson, percentil de cohorte, bueno, número de reseñas | §7.3 | 5 |
 
 ### 7.5.1 Codificación de las variables categóricas
@@ -156,15 +155,15 @@ Las variables con múltiples valores (géneros, categorías) se codifican con in
 
 ### 7.5.2 Transformaciones
 
-Las variables muy asimétricas se transforman en lugar de recortarse: el precio y los logros se usan en escala logarítmica, y el precio también como percentil dentro del año de lanzamiento. `precio_pct_cohorte` se calcula con los juegos del mismo año que están presentes en la tabla de entrada; los juegos gratis reciben el rango promedio de sus empates (alrededor de 0.06). Como las variables se construyen antes de la partición, el percentil usa precios de juegos del mismo año que pueden quedar en otro conjunto; no usa el objetivo. El mes se representa con su seno y coseno, para respetar su carácter cíclico. Dos variables (el logaritmo del precio y su percentil por cohorte) tienen correlación de 0.98; se documentan para elegir una en el modelado. Tampoco se usan las descripciones ni las etiquetas de usuarios: el procesamiento de texto queda fuera del alcance (D-007) y las etiquetas se generan después del lanzamiento.
+Las variables muy asimétricas se transforman en lugar de recortarse: el precio y los logros se usan en escala logarítmica, y el precio también como percentil dentro del año de lanzamiento. `precio_pct_cohorte` se calcula con los juegos del mismo año que están presentes en la tabla de entrada; los juegos gratis reciben el rango promedio de sus empates (alrededor de 0.11 en el universo limpio y 0.08 en la muestra). Como las variables se construyen antes de la partición, el percentil usa precios de juegos del mismo año que pueden quedar en otro conjunto; no usa el objetivo. El mes se representa con su seno y coseno, para respetar su carácter cíclico. Dos variables (el logaritmo del precio y su percentil por cohorte) tienen correlación de 0.98; se documentan para elegir una en el modelado. Tampoco se usan las descripciones ni las etiquetas de usuarios: el procesamiento de texto queda fuera del alcance (D-007) y las etiquetas se generan después del lanzamiento.
 
 ### 7.5.3 Escalamiento
 
-**[PENDIENTE: decidir y redactar. Propuesta para confirmar con el equipo: no escalar en el Sprint 1 y aplicar estandarización dentro de un `Pipeline` solo para los modelos sensibles a la escala (regresión regularizada), ajustándola únicamente con el conjunto de entrenamiento para no introducir fuga; los modelos basados en árboles no la requieren. Registrar la decisión en `docs/05`.]**
+Las variables no se escalan al construir la tabla de modelado. La estandarización se aplica solo dentro de un `Pipeline` y únicamente en los modelos sensibles a la escala (regresión regularizada), ajustada con el conjunto de entrenamiento para no introducir fuga de información; los modelos basados en árboles no la requieren.
 
 ### 7.5.4 Variables con reserva (Pre\*)
 
-Cinco columnas (precio, categorías, idiomas, idiomas con audio y número de DLC) guardan el valor actual de la tienda y no el del lanzamiento. Si los juegos exitosos reciben después traducciones o contenido, la señal podría ser consecuencia del éxito y no su causa. Por eso entran con reserva (D-010): se audita su deriva por año (S1-09) y en el Sprint 2 se hará una ablación que compare el desempeño con y sin ellas.
+Ocho columnas de la fuente (precio, categorías, idiomas, idiomas con audio, número de DLC, logros, sitio web y correo de soporte) guardan el valor actual de la tienda y no el del lanzamiento. Si los juegos exitosos reciben después traducciones, contenido o una página de soporte, la señal podría ser consecuencia del éxito y no su causa. Por eso entran con reserva (D-010 y D-027): se audita su deriva por año (S1-09) y en el Sprint 2 se hará una ablación que compare el desempeño con y sin ellas.
 
 ---
 
@@ -174,7 +173,7 @@ La fuga ocurre cuando el modelo usa información que no estaría disponible al p
 
 1. **Solo información previa al lanzamiento.** Las 11 columnas posteriores (reseñas, propietarios estimados, jugadores simultáneos, tiempos de juego, puntuaciones de crítica y de usuarios) se excluyen como predictoras. La auditoría de fuga muestra por qué: `user_score` correlaciona 0.997 con la proporción, pero existe en el 0.2 % de los juegos; `metacritic_score` correlaciona 0.58 con apenas el 13.8 % de cobertura.
 2. **Ni el año ni la antigüedad son variables** (D-013). Se usan para filtrar, formar cohortes y particionar.
-3. **Historial de desarrollador y publisher solo con el pasado y con madurez.** Para un juego lanzado en la fecha $$F$$ solo cuentan los juegos lanzados al menos 12 meses antes de $$F$$ (D-011), porque las reseñas de un juego reciente siguen acumulándose, y la calidad se promedia solo entre los que tienen al menos 50 reseñas. Nunca se usa el valor del propio juego ni el de juegos posteriores. La regla baja la correlación (de 0.540 a 0.475) y la cobertura (del 42.1 % al 32.5 %): es el costo de evitar la fuga.
+3. **Historial de desarrollador y publisher solo con el pasado y con madurez.** Para un juego lanzado en la fecha $$F$$ solo cuentan los juegos lanzados al menos 12 meses antes de $$F$$ (D-011), porque las reseñas de un juego reciente siguen acumulándose, y la calidad se promedia solo entre los que tienen al menos 50 reseñas. Nunca se usa el valor del propio juego ni el de juegos posteriores. La regla baja la correlación (de 0.54 a 0.47) y la cobertura (del 42.1 % al 32.5 %): es el costo de evitar la fuga. Queda una reserva, descrita en §7.9: la proporción positiva de cada juego anterior usa las reseñas acumuladas hasta la descarga.
 4. **Percentiles de cohorte dentro del propio año** de lanzamiento, sin usar años posteriores.
 5. **Partición temporal** (§7.7), para que el conjunto de prueba sea posterior al de entrenamiento.
 
@@ -182,7 +181,7 @@ La fuga ocurre cuando el modelo usa información que no estaría disponible al p
 
 ## 7.7 Partición temporal
 
-La proporción media de reseñas positivas sube año con año (0.713 en 2014; 0.834 en 2024). Una partición aleatoria mezclaría épocas y sobreestimaría el desempeño, porque el modelo vería juegos «del futuro» al entrenar; las validaciones con orden temporal son la práctica recomendada en problemas con deriva (Bergmeir y Benítez, 2012). Se adoptó una partición temporal 70/15/15 por fecha de lanzamiento (decisión 0003), aplicada sobre la muestra de §7.4.
+La proporción media de reseñas positivas sube año con año (0.713 en 2014; 0.834 en 2024). Una partición aleatoria mezclaría épocas y sobreestimaría el desempeño, porque el modelo vería juegos «del futuro» al entrenar; con series que cambian en el tiempo, evaluar sobre el bloque más reciente, fuera de la muestra de entrenamiento, es la opción más segura (Bergmeir y Benítez, 2012). Se adoptó una partición temporal 70/15/15 por fecha de lanzamiento (decisión 0003), aplicada sobre la muestra de §7.4.
 
 Los cortes se calculan con los cuantiles de la fecha de lanzamiento al 70 % y al 85 %; los juegos con la fecha del corte quedan en el conjunto anterior y, como todos los juegos de un mismo día van al mismo conjunto, nunca se parte un día. La asignación no usa aleatoriedad ni ninguna columna distinta de la fecha.
 
@@ -194,7 +193,7 @@ Los cortes se calculan con los cuantiles de la fecha de lanzamiento al 70 % y al
 | Validación | 4,311 | 2021-11-02 | 2023-08-02 | 0.815 |
 | Prueba | 4,299 | 2023-08-03 | 2024-12-31 | 0.831 |
 
-*Fuente: `reports/metrics/03_particion_cortes.csv`; fechas de corte de `evaluacion.fechasDeCorte` y decisión 0003.*
+*Fuente: `reports/metrics/03_particion_cortes.csv` y `reports/metrics/03_reporte_particion_media.csv`; fechas de corte de `evaluacion.fechasDeCorte` y decisión 0003.*
 
 La Tabla 7.4 muestra el efecto de la deriva: la media de la proporción es 0.067 mayor en prueba que en entrenamiento. Como referencia mínima, predecir la media del entrenamiento en el conjunto de prueba da una raíz del error cuadrático medio de 0.150 con un sesgo de +0.067 (la desviación del conjunto de prueba es 0.135); todo modelo debe superarla y el sesgo debe reportarse. La «tasa base de la cohorte» se evalúa con la media del año anterior, no con la del propio año, porque en el momento de predecir esta última no se conoce. Además, en el Sprint 2 se evaluará una partición agrupada por desarrollador como prueba de robustez.
 
@@ -206,7 +205,13 @@ La Tabla 7.4 muestra el efecto de la deriva: la media de la proporción es 0.067
 
 ## 7.8 Ensamblado de la tabla de modelado
 
-**[PENDIENTE (S1-14, Filiberto): describir la tabla final `steam_modelo.parquet` (juegos × columnas), la unión de los bloques por `app_id`, la tabla de cobertura de faltantes por bloque y las correlaciones del resultado (notebook 04). Verificar que la muestra final sea de 28,708 juegos.]**
+La tabla de modelado se arma uniendo los nueve bloques de columnas por `app_id` con la tabla base (`app_id`, `name`, `release_date`): 149,384 juegos × 103 columnas (3 de identificación, 95 predictoras y 5 del objetivo). Si dos bloques repiten una columna, el ensamblado falla. Tras aplicar el filtro de la muestra y la partición temporal, `data/processed/steam_modelo.parquet` queda con 28,708 juegos × 103 columnas y `data/processed/particion.parquet` asigna cada juego a entrenamiento, validación o prueba (20,098 / 4,311 / 4,299). Ambos se generan con `python -m steam_exito.pipeline`, que falla si algún paso queda pendiente.
+
+Entre las predictoras, las columnas con más faltantes en la muestra son `dev_pct_pos_previo` (67.5 %), `pub_pct_pos_previo` (53.9 %) e `idi_n_audio` (31.4 %); en estas dos primeras el faltante significa «sin historial» y coincide con los indicadores `dev_sin_historial` y `pub_sin_historial`. Las columnas de precio tienen 2.0 % de faltantes (juegos retirados de la venta) y el resto de los bloques no tiene ninguno.
+
+Con la proporción positiva previa del desarrollador y del publisher, la correlación de Spearman con `y_pct_pos` es de 0.474 y 0.450; ninguna otra columna supera |ρ| = 0.2 con la diferencia respecto de la cohorte (las siguientes son `ficha_n_plataformas`, 0.180, `cat_steam_cloud`, 0.178, y la plataforma Mac, 0.165). Hay 20 pares de columnas con |ρ| ≥ 0.8, entre ellos el trío de precio (0.96 a 0.98), `pub_n_previos` con `pub_n_publicados_previos` (0.9998), los conteos de juegos maduros con sus indicadores de «sin historial» y Mac con el número de plataformas (0.94). Esa redundancia se tendrá en cuenta al elegir variables en el modelado.
+
+*Fuentes: `reports/metrics/04_ingenieria_columnas.csv`, `04_ingenieria_correlaciones.csv`, `04_ingenieria_historial.csv` y `04_ingenieria_pares_redundantes.csv`.*
 
 ---
 
@@ -215,8 +220,9 @@ La Tabla 7.4 muestra el efecto de la deriva: la media de la proporción es 0.067
 - **Sesgo de selección.** La muestra incluye únicamente juegos con al menos 50 reseñas y lanzados hasta 2024; los resultados no se generalizan al catálogo completo ni a lanzamientos de 2025 en adelante.
 - **Variables Pre\*.** Reflejan el valor de la tienda al 24 de noviembre de 2026, no el del lanzamiento; la ablación del Sprint 2 evaluará su efecto.
 - **Cobertura del historial.** Solo alrededor de un tercio de los juegos tiene historial calificado de desarrollador; los demás (*cold start*) se representan con un indicador.
-- **Ceros sospechosos.** Entre el 22 % y el 38 % de los juegos de 2021 a 2024 no tiene reseñas; puede deberse a falta de exposición o a datos de SteamSpy sin actualizar, y está pendiente auditarlo contra la tienda.
-- **Duplicados de contenido.** Se conservan las fichas con el mismo nombre, fecha y desarrollador (cada una tiene reseñas propias); la decisión final está pendiente.
+- **Historial acumulado.** Aunque solo cuentan los juegos anteriores con al menos 12 meses de antigüedad, la proporción de positivas de cada uno se calcula con las reseñas acumuladas hasta la fecha de la base congelada, no con las que tenía en ese momento (D-011). La ablación del Sprint 2 (S2-06) evaluará el efecto.
+- **Ceros sospechosos.** Entre el 23 % y el 38 % de los juegos de 2021 a 2024 no tiene reseñas; puede deberse a falta de exposición o a datos de SteamSpy sin actualizar, y está pendiente auditarlo contra la tienda.
+- **Duplicados de contenido.** Se conservan todas las fichas con el mismo nombre, fecha y desarrollador, porque cada una tiene reseñas propias (D-035).
 - **Sensibilidad de la partición.** Los cortes dependen de los cuantiles de fecha y se desplazan unos días con cualquier cambio de la muestra; se recalculan automáticamente, pero las cifras de §7.7 cambian si se modifican el umbral o el periodo.
 - **Datos observacionales.** Los resultados son asociaciones, no efectos causales; no hay datos de seguidores, listas de deseos, presupuesto de marketing ni búsquedas previas, que la literatura señala como predictores importantes.
 
@@ -235,9 +241,5 @@ La Tabla 7.4 muestra el efecto de la deriva: la media de la proporción es 0.067
 
 | # | Pendiente | Depende de | Sección |
 |---|---|---|---|
-| 1 | Confirmar el embudo con la bitácora del pipeline | S1-14 | §7.2 |
-| 2 | Completar `dev_` y `pub_` y validar las filas pendientes de la Tabla 7.3 | S1-07, S1-08 y notebook 04 | §7.5 |
-| 3 | Decidir y redactar el escalamiento | Reunión del 30-nov y Sprint 2 | §7.5.3 |
-| 4 | Redactar la decisión final de 0002 y 0004 | Reunión del 30-nov | §7.4 |
-| 5 | §7.8 | S1-14 | §7.8 |
-| 6 | Verificar el formato de las referencias | Lineamientos del curso | Referencias |
+| 1 | Verificar el formato de las referencias | Lineamientos del curso | Referencias |
+| 2 | Que Diana y cada responsable validen las filas de la Tabla 7.3 y las limitaciones | Revisión del PR | §7.5 y §7.9 |
