@@ -11,7 +11,8 @@ Una fila por sesión de Zoom (F = Filiberto, D = Diana, A = Alejandra, L = Luis)
 ## Próxima sesión
 
 - **La reunión de arranque del 2026-12-02 no se hizo.** Las decisiones de periodo, umbral, duplicados, plataformas, Pre\* y versiones se tomaron por consulta al equipo el 2026-12-03 (ver abajo y [acuerdos](../acuerdos.md#decisiones-vigentes)).
-- **Siguen pendientes de aprobar:** los planes de los Sprints [2](../sprint-2-tareas.md) y [3](../sprint-3-tareas.md) (A-014), las propuestas A-021 a A-026 y D-023 a D-026 y D-028.
+- **Aprobadas el 2026-12-06 por consulta al equipo:** D-023 a D-026 y D-028, el protocolo de modelado ([nota 0005](../../decisiones/0005-protocolo-de-modelado.md)), con las precisiones de Alejandra: umbral fijo en D-025, y diferencia pareada con bootstrap por desarrollador en D-026.
+- **Siguen pendientes de aprobar:** los planes de los Sprints [2](../sprint-2-tareas.md) y [3](../sprint-3-tareas.md) (A-014) y las propuestas A-021 a A-026.
 - **Fecha propuesta:** revisión del Sprint 2, miércoles 2026-12-09 a las 21:05 (propuesta A-026), por confirmar.
 - **Acuerdos a revisar:** A-008, A-009, A-013 a A-018 y A-027 a A-032 ([acuerdos](../acuerdos.md#acuerdos-abiertos)).
 
