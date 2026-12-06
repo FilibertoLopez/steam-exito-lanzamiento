@@ -13,8 +13,6 @@ Salidas (reports/figures y reports/metrics):
     03_reporte_particion_media.csv      Tabla 7.4   Partición con media de y_pct_pos
 
 La Figura 7.4 (sensibilidad) la genera el script de S1-12; aquí no se repite.
-Si quitarNoJuegos (S1-04) todavía no está implementada, el embudo y la muestra se calculan sin ese paso
-y el script lo avisa: vuelve a correrlo cuando S1-04 esté en la rama.
 """
 from pathlib import Path
 import argparse
@@ -210,8 +208,6 @@ def main(sinDatos: bool = False) -> None:
     if sinDatos:
         return
 
-    from steam_exito import carga
-    from steam_exito.evaluacion import fechasDeCorte, particionTemporal
     from steam_exito import carga
     from steam_exito.evaluacion import fechasDeCorte, particionTemporal
     from steam_exito.muestra import construirObjetivo, filtrarMuestra
