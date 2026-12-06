@@ -26,6 +26,20 @@ from steam_exito import config
 COLUMNAS_REGRESION = ("modelo", "conjunto", "rmse", "mae", "sesgo")
 
 
+def nombreCanonico(modelo):
+    """Traduce el nombre de un modelo a su nombre canónico de config.
+
+    Entradas:
+        modelo: nombre como aparece en un CSV de resultados.
+
+    Salida:
+        El nombre de config.ALIAS_MODELOS si es un alias (por ejemplo
+        "RandomForest" -> "rf"); si no, el mismo nombre.
+    """
+
+    return config.ALIAS_MODELOS.get(modelo, modelo)
+
+
 def tablaValidacion(resultados):
     """Junta resultados de regresión y calcula la brecha de generalización.
 
@@ -39,8 +53,9 @@ def tablaValidacion(resultados):
         (NaN si el modelo no tiene métricas de train, como B2).
 
     Reglas:
-        Falla si falta alguna columna del contrato, si hay filas de
-        prueba o si un modelo aparece repetido en un mismo conjunto.
+        Los nombres se traducen con nombreCanonico(). Falla si falta
+        alguna columna del contrato, si hay filas de prueba o si un
+        modelo aparece repetido en un mismo conjunto.
     """
 
     if isinstance(resultados, (list, tuple)):
@@ -50,6 +65,10 @@ def tablaValidacion(resultados):
 
     if faltantes:
         raise ValueError(f"Faltan columnas del contrato: {sorted(faltantes)}")
+
+    resultados = resultados.assign(
+        modelo=resultados["modelo"].map(nombreCanonico)
+    )
 
     if resultados["conjunto"].eq("test").any():
         raise ValueError("No se permite comparar con el conjunto de prueba")

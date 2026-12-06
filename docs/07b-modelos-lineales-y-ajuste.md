@@ -213,20 +213,26 @@ Como en las referencias, la prevalencia de `y_bueno` es 0.25 en cada año por co
 
 ### Comparación conjunta en validación
 
-**Tabla 7b.6. Comparación de los modelos en validación (provisional, sin modelos de árboles).**
+**Tabla 7b.6. Comparación de los modelos en validación.**
 
-| Modelo | RMSE | MAE | Sesgo | Brecha | Supera B1 y B2 | ΔRMSE vs. mejor | EE de ΔRMSE | Dentro de 1 EE |
-|---|---:|---:|---:|---:|---|---:|---:|---|
-| B3 - OLS | 0.130139 | 0.104430 | +0.027666 | −0.011746 | Sí | 0 | 0 | Sí (mejor) |
-| Lasso | 0.131309 | 0.105748 | +0.030055 | −0.011143 | Sí | +0.001170 | 0.000234 | No |
-| Ridge | 0.131540 | 0.105809 | +0.030331 | −0.010668 | Sí | +0.001401 | 0.000176 | No |
-| ElasticNet | 0.132051 | 0.106484 | +0.030947 | −0.010887 | Sí | +0.001912 | 0.000309 | No |
-| B2 - Cohorte previa | 0.136461 | 0.108944 | +0.003659 | — | No | — | — | — |
-| B1 - Media de train | 0.145354 | 0.122433 | +0.050301 | −0.015023 | No | — | — | — |
+| Modelo | RMSE | MAE | Sesgo | Brecha | Supera B1 y B2 | Simplicidad | Seleccionado |
+|---|---:|---:|---:|---:|---|---:|---|
+| HGB - Gradient boosting | 0.124297 | 0.096733 | +0.013067 | +0.004172 | Sí | 4 | **Sí** |
+| RF - Bosque aleatorio | 0.126017 | 0.100089 | +0.020566 | +0.029168 | Sí | 3 | No |
+| B3 - OLS | 0.130139 | 0.104430 | +0.027666 | −0.011746 | Sí | 0 | No |
+| Lasso | 0.131309 | 0.105748 | +0.030055 | −0.011143 | Sí | 2 | No |
+| Ridge | 0.131540 | 0.105809 | +0.030331 | −0.010668 | Sí | 1 | No |
+| ElasticNet | 0.132051 | 0.106484 | +0.030947 | −0.010887 | Sí | 2 | No |
+| B2 - Cohorte previa | 0.136461 | 0.108944 | +0.003659 | — | No | — | — |
+| B1 - Media de train | 0.145354 | 0.122433 | +0.050301 | −0.015023 | No | — | — |
 
-Fuente: [06_comparacion_validacion.csv](../reports/metrics/06_comparacion_validacion.csv). El error estándar de ΔRMSE se estima con bootstrap pareado de los 4 311 juegos de validación (`config.N_BOOTSTRAP_ABLACION` = 200 remuestras, las mismas para ambos modelos).
+Fuente: [06_comparacion_validacion.csv](../reports/metrics/06_comparacion_validacion.csv), que junta [06a_baselines.csv](../reports/metrics/06a_baselines.csv), [06b_lineales_validacion.csv](../reports/metrics/06b_lineales_validacion.csv) y [06c_arboles_validacion.csv](../reports/metrics/06c_arboles_validacion.csv) (S2-03, parámetros base).
 
-`s2_comparar.py` aplica la regla de selección de S2-04: entre los candidatos de `config.MODELOS_CANDIDATOS` gana el de menor RMSE en validación, salvo que otro más simple (`config.ORDEN_SIMPLICIDAD`: OLS < Ridge < Lasso = ElasticNet < bosque aleatorio < gradient boosting) quede a menos de 1 error estándar. Con los modelos lineales, el seleccionado provisional es **B3 - OLS**. El error estándar pareado es pequeño porque los cuatro modelos lineales hacen predicciones muy parecidas; por eso diferencias de 0.001 en RMSE ya superan un error estándar. La tabla se completará cuando estén los resultados de árboles de S2-03 (`06c_arboles_validacion.csv` y sus predicciones de validación).
+`s2_comparar.py` aplica la regla de selección de S2-04: entre los candidatos de `config.MODELOS_CANDIDATOS` gana el de menor RMSE en validación, salvo que otro más simple (`config.ORDEN_SIMPLICIDAD`: OLS < Ridge < Lasso = ElasticNet < bosque aleatorio < gradient boosting) quede a menos de 1 error estándar. El error estándar es el de la diferencia de RMSE contra el mejor modelo, con bootstrap pareado de los 4 311 juegos de validación (`config.N_BOOTSTRAP_ABLACION` = 200 remuestras, las mismas para ambos modelos).
+
+El seleccionado es **HGB**, con un RMSE 4.5 % menor que el de OLS y un sesgo menor que el de cualquier modelo lineal. Por ahora `06c` no trae predicciones de validación, así que la tabla publicada no calcula el error estándar contra HGB. Una estimación aparte, reajustando los dos modelos de árboles con los parámetros base de S2-03, da para RF una diferencia de +0.00172 con un error estándar de 0.00049, y para OLS +0.00584 con un error estándar de 0.00071. Ninguno queda a menos de 1 error estándar, por lo que la selección no cambia. Cuando S2-03 publique `06c_predicciones_valid.csv`, la tabla incluirá estas columnas.
+
+Entre los modelos lineales, las diferencias de Lasso, Ridge y ElasticNet contra OLS (+0.00117, +0.00140 y +0.00191) también superan un error estándar (0.00023, 0.00018 y 0.00031). El error estándar pareado es pequeño porque los modelos lineales hacen predicciones muy parecidas.
 
 ### Conclusiones de los modelos lineales
 
@@ -234,6 +240,7 @@ Fuente: [06_comparacion_validacion.csv](../reports/metrics/06_comparacion_valida
 - El límite de los modelos lineales es el sesgo, no la varianza: todos subestiman en validación (≈ +0.03) porque el nivel de `y_pct_pos` sube con el tiempo. Esto apoya reajustar el modelo final con train ∪ validación (D-025) y probar modelos no lineales (S2-03).
 - Lasso aporta interpretación más que precisión: conserva 68 de 101 columnas, descarta el calendario de lanzamiento y destaca el precio relativo, el historial del publisher y del desarrollador, la gratuidad y Steam Cloud. Esto alimenta S2-08.
 - La logística L2 discrimina bien el cuartil superior (AUC 0.712 en validación) y es la referencia para el clasificador de S2-09.
+- En la comparación conjunta, los árboles superan a todos los modelos lineales y HGB pasa a S2-04 como modelo por ajustar.
 
 ### Reproducibilidad
 

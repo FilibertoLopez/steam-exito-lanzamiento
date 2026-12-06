@@ -171,3 +171,15 @@ def testReglaSinPrediccionesSoloRmse():
 
     assert np.isnan(resultado.loc["ridge", "ee_delta"])
     assert resultado.loc["hgb", "seleccionado"]
+
+
+def testAliasModelosArboles():
+    """Los nombres de 06c se traducen a los candidatos rf y hgb."""
+
+    resultados = _resultados()
+    resultados.loc[resultados["modelo"].eq("hgb"), "modelo"] = "HistGradientBoosting"
+
+    tabla = tablaValidacion(resultados)
+
+    assert "hgb" in set(tabla["modelo"])
+    assert "HistGradientBoosting" not in set(tabla["modelo"])

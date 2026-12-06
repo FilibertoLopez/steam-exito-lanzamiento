@@ -150,6 +150,8 @@ ESPACIO_BUSQUEDA = {
 # Regla de selección de s2_comparar.py (S2-04): candidatos y orden de simplicidad (menor = más simple)
 MODELOS_CANDIDATOS = ("B3_OLS", "ridge", "lasso", "elasticnet", "rf", "hgb")
 ORDEN_SIMPLICIDAD = {"B3_OLS": 0, "ridge": 1, "lasso": 2, "elasticnet": 2, "rf": 3, "hgb": 4}
+# Nombres que usan los CSV de resultados -> nombre canónico de arriba (06c de S2-03)
+ALIAS_MODELOS = {"RandomForest": "rf", "HistGradientBoosting": "hgb"}
 
 # --- Se llenan al congelar (NO editar a mano fuera de los PR indicados) ---
 PARAMS_CANDIDATO = {"modelo": None, "params": {}}                     # S2-04, dom 6 dic -> etiqueta candidato-v1

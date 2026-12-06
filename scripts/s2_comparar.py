@@ -28,6 +28,7 @@ from steam_exito import config
 from steam_exito.ajuste import (
     COLUMNAS_REGRESION,
     aplicarReglaSeleccion,
+    nombreCanonico,
     marcarSuperaBaselines,
     tablaValidacion
 )
@@ -73,6 +74,8 @@ def leerPredicciones(rutaMetricas):
 
         tabla = pd.read_csv(ruta)
 
+        tabla["modelo"] = tabla["modelo"].map(nombreCanonico)
+
         for modelo, grupo in tabla.groupby("modelo"):
             if modelo in predicciones:
                 raise ValueError(f"Predicciones repetidas de {modelo} en {ruta.name}")
@@ -87,6 +90,7 @@ def main():
     rutaMetricas = config.REPORTS_DIR / "metrics"
 
     resultados = leerResultados(rutaMetricas)
+    resultados["modelo"] = resultados["modelo"].map(nombreCanonico)
     fuentes = resultados.drop_duplicates("modelo").set_index("modelo")["fuente"]
 
     tabla = marcarSuperaBaselines(
