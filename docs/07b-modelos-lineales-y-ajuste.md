@@ -91,13 +91,15 @@ El valor de $\alpha$ (y de `l1_ratio` en ElasticNet) se elige con validación cr
 
 | Modelo | Hiperparámetro | Valores evaluados | Valor base |
 |---|---|---|---:|
-| Ridge | `alpha` | 0.001, 0.01, 0.1, 1, 10, 100, 1000 | 1.0 |
+| Ridge | `alpha` | 0.001, 0.01, 0.1, 1, 10, 100, 1000, 10000, 100000 | 1.0 |
 | Lasso | `alpha` | 0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1 | 0.001 |
 | ElasticNet | `alpha` | 0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1 | 0.001 |
 | ElasticNet | `l1_ratio` | 0.1, 0.3, 0.5, 0.7, 0.9 | 0.5 |
 | Logística | `C` | 0.001, 0.01, 0.1, 1, 10, 100 | 1.0 |
 
 Fuente: `config.ALPHAS_RIDGE`, `config.ALPHAS_LASSO`, `config.L1_RATIOS`, `config.CS_LOGISTICA` y `config.PARAMS_BASE` en [config.py](../src/steam_exito/config.py).
+
+La rejilla original de Ridge terminaba en 1000 y la validación cruzada elegía justo ese extremo, señal de que el óptimo podía estar fuera de la rejilla. Se amplió en saltos de una década hasta $10^5$: el RMSE medio vuelve a subir desde $10^4$ (Figura 7b.1), así que el valor elegido queda en el interior. Lasso y ElasticNet usan `max_iter = 10000` para que el descenso por coordenadas converja con los valores pequeños de $\alpha$.
 
 Para la regresión logística, $C$ se elige con el mismo esquema de validación cruzada temporal, pero con el criterio `config.SCORING_LOGISTICA` (AUC medio de los folds), que es la métrica de discriminación de D-028. La rejilla `config.CS_LOGISTICA` tiene seis valores en escala logarítmica, de 0.001 a 100, e incluye el valor base $C = 1$: los valores pequeños imponen una regularización fuerte y los grandes se acercan a una logística sin penalizar. La precisión y el recall no se usan para elegir $C$ porque dependen del umbral, que se fija después en validación con F1.
 
@@ -133,84 +135,105 @@ La columna `supera_baselines` indica si el modelo obtiene un RMSE de validación
 
 ### Resultados de regresión
 
-> [!todo] Pendiente
-> Completar con `reports/metrics/06b_lineales_validacion.csv`, generado por `python scripts/s2_02_lineales.py`.
-
 **Tabla 7b.3. Desempeño de los modelos lineales regularizados.**
 
 | Modelo | Hiperparámetros elegidos | Conjunto | RMSE | MAE | Sesgo | Brecha | Supera B1 y B2 | Supera B3 |
 |---|---|---|---:|---:|---:|---:|---|---|
-| Ridge | Pendiente | Train | | | | | | |
-| Ridge | Pendiente | Valid | | | | | | |
-| Lasso | Pendiente | Train | | | | | | |
-| Lasso | Pendiente | Valid | | | | | | |
-| ElasticNet | Pendiente | Train | | | | | | |
-| ElasticNet | Pendiente | Valid | | | | | | |
+| Ridge | $\alpha = 1000$ | Train | 0.142208 | 0.111405 | 0.000000 | | | |
+| Ridge | $\alpha = 1000$ | Valid | 0.131540 | 0.105809 | +0.030331 | −0.010668 | Sí | No |
+| Lasso | $\alpha = 0.001$ | Train | 0.142451 | 0.111621 | 0.000000 | | | |
+| Lasso | $\alpha = 0.001$ | Valid | 0.131309 | 0.105748 | +0.030055 | −0.011143 | Sí | No |
+| ElasticNet | $\alpha = 0.003$, `l1_ratio` $= 0.5$ | Train | 0.142938 | 0.112032 | 0.000000 | | | |
+| ElasticNet | $\alpha = 0.003$, `l1_ratio` $= 0.5$ | Valid | 0.132051 | 0.106484 | +0.030947 | −0.010887 | Sí | No |
+| B3 - OLS (referencia) | — | Valid | 0.130139 | 0.104430 | +0.027666 | −0.011746 | Sí | — |
 
-Fuente: [06b_lineales_validacion.csv](../reports/metrics/06b_lineales_validacion.csv).
+Fuente: [06b_lineales_validacion.csv](../reports/metrics/06b_lineales_validacion.csv) y [06a_baselines.csv](../reports/metrics/06a_baselines.csv). Brecha = RMSE de validación − RMSE de train.
 
 **Figura 7b.1. RMSE medio de la validación cruzada temporal según $\alpha$.**
 
-Pendiente (figura propuesta): `reports/figures/06b_lineales_alpha.png`.
+![RMSE de la validación cruzada temporal según alpha](../reports/figures/06b_lineales_alpha.png)
 
-Puntos a discutir cuando estén los resultados:
+Cada punto es el RMSE medio de los cinco folds de `cvTemporal` dentro de train; las barras marcan ±1 error estándar entre folds. ElasticNet se muestra con el `l1_ratio` elegido. Ridge y Lasso/ElasticNet usan escalas de $\alpha$ distintas (ver *Formulación*), por lo que las curvas no se comparan punto a punto. Fuente: [06b_lineales_cv.csv](../reports/metrics/06b_lineales_cv.csv).
 
-- Si algún modelo regularizado mejora a OLS en validación o si las diferencias son marginales.
-- La forma de la curva de $\alpha$: dónde empieza a crecer el error por exceso de regularización.
-- El sesgo en validación: si la regularización corrige o acentúa la subestimación observada en B1 y B3.
-- La brecha train–validación de cada modelo frente a la de OLS.
+Lectura de los resultados:
+
+- **Los tres modelos superan a B1 y B2, pero ninguno mejora a OLS.** En validación, Lasso queda 0.90 % por encima del RMSE de B3, Ridge 1.08 % y ElasticNet 1.47 %. Con bootstrap pareado de los juegos de validación, las tres diferencias son mayores que un error estándar (Tabla 7b.6).
+- **La curva de $\alpha$ es casi plana.** En Ridge, el RMSE de la CV apenas cambia entre $\alpha = 0.001$ y $\alpha = 1000$ (de 0.143539 a 0.142495, menos que un error estándar entre folds) y crece a partir de $10^4$. En Lasso y ElasticNet el error sube con claridad desde $\alpha = 0.01$, cuando la penalización empieza a eliminar variables útiles. La regularización elegida por la CV mejora a OLS dentro de train por muy poco, y esa ventaja no se traslada al periodo de validación.
+- **El sesgo no se corrige.** Todos los modelos subestiman en validación (sesgo ≈ +0.03, un poco más que B3). La regularización encoge los coeficientes hacia la media de train, que es menor que la de validación (0.764 frente a 0.815), así que no ayuda con el cambio de nivel del objetivo en el tiempo, que es el problema principal.
+- **No hay sobreajuste que corregir.** Las brechas son negativas, como la de B3, porque validación es un periodo con menor dispersión del objetivo; la de los modelos regularizados es entre 0.0006 y 0.0011 menos negativa que la de OLS. Con 95 variables (101 con los indicadores de ausencia) y 20 098 juegos de entrenamiento, OLS tiene poca varianza y la penalización solo añade sesgo.
 
 ### Variables seleccionadas por Lasso y ElasticNet
 
-> [!todo] Pendiente
-> Completar con `reports/metrics/06b_lasso_coeficientes.csv`.
-
 La tabla de coeficientes reporta, para Lasso y ElasticNet con sus hiperparámetros elegidos, el coeficiente estandarizado de cada variable y si sobrevive (coeficiente distinto de cero). Los coeficientes están en la escala estandarizada, por lo que su magnitud indica el cambio en `y_pct_pos` asociado a una desviación estándar de la variable, manteniendo las demás constantes.
 
-**Tabla 7b.4. Variables con coeficiente distinto de cero.**
+Lasso conserva 68 de las 101 columnas de entrada (las 95 variables más 6 indicadores de ausencia) y ElasticNet, 63. Por grupo, sobreviven en Lasso 27 de 44 categorías, 12 de 15 géneros, 7 de 9 variables de ficha, 7 de 8 de idiomas, 5 de 8 de precio, 5 de 7 de publisher, 4 de 5 de desarrollador y 1 de 5 de fecha. Las variables de calendario (mes, día de la semana, fin de semana) prácticamente desaparecen: el mes de lanzamiento no aporta información una vez consideradas las demás.
+
+**Tabla 7b.4. Las 15 variables con mayor coeficiente en Lasso.**
 
 | Variable | Grupo | Coeficiente Lasso | Coeficiente ElasticNet |
 |---|---|---:|---:|
-| Pendiente | | | |
+| `precio_pct_cohorte` | precio | +0.036238 | +0.021951 |
+| `pub_pct_pos_previo` | publisher | +0.025333 | +0.025400 |
+| `precio_es_gratis` | precio | +0.017931 | +0.018757 |
+| `cat_steam_cloud` | categorias | +0.013676 | +0.013019 |
+| `dev_pct_pos_previo` | desarrollador | +0.012464 | +0.012175 |
+| `gen_mkt_EarlyAccess` | generos | −0.011553 | −0.011040 |
+| `gen_Casual` | generos | +0.010690 | +0.010151 |
+| `precio_log` | precio | −0.010438 | 0 |
+| `gen_n_generos` | generos | −0.009488 | −0.008609 |
+| `cat_multi_player` | categorias | −0.009337 | −0.008491 |
+| `ficha_mac` | ficha | +0.008210 | +0.007823 |
+| `ficha_aviso_adulto` | ficha | +0.007759 | +0.007550 |
+| `idi_tiene_chino` | idiomas | +0.007640 | +0.007739 |
+| `precio_rango` | precio | −0.007635 | −0.003006 |
+| `cat_n_otras` | categorias | +0.007604 | +0.006491 |
 
-Fuente: [06b_lasso_coeficientes.csv](../reports/metrics/06b_lasso_coeficientes.csv).
+Fuente: [06b_lasso_coeficientes.csv](../reports/metrics/06b_lasso_coeficientes.csv) (todas las variables, con grupo y si sobreviven en cada modelo).
+
+Las variables de precio relativo a la cohorte y el historial de reseñas del publisher y del desarrollador encabezan la lista; también pesan la gratuidad, Steam Cloud y, en sentido negativo, el acceso anticipado y el modo multijugador. `precio_log` y `precio_pct_cohorte` están correlacionadas: Lasso conserva ambas y ElasticNet anula `precio_log` y reparte el peso en `precio_pct_cohorte`, un ejemplo de lo inestable que es la selección entre variables correlacionadas.
 
 Esta tabla alimenta la interpretación de S2-08. Sus coeficientes describen asociaciones condicionales dentro del modelo y no deben leerse como efectos causales; además, cuando dos variables están correlacionadas, Lasso puede conservar una y descartar la otra de forma arbitraria.
 
 ### Resultados de clasificación
 
-> [!todo] Pendiente
-> Completar con las filas de la regresión logística en `06b_lineales_validacion.csv` (o en un CSV de clasificación con las columnas del contrato).
-
-**Tabla 7b.5. Desempeño de la regresión logística.**
+**Tabla 7b.5. Desempeño de la regresión logística L2 ($C = 0.1$).**
 
 | Modelo | Conjunto | AUC | Precisión | Recall | Umbral | Prevalencia |
 |---|---|---:|---:|---:|---:|---:|
-| Logística L2 | Train | | | | | |
-| Logística L2 | Valid | | | | | |
+| Logística L2 | Train | 0.735925 | 0.376374 | 0.742340 | 0.228128 | 0.250075 |
+| Logística L2 | Valid | 0.711792 | 0.361800 | 0.743396 | 0.228128 | 0.245883 |
 
-Fuente: Pendiente.
+Fuente: [06b_lineales_clasificacion.csv](../reports/metrics/06b_lineales_clasificacion.csv) (mismas columnas del contrato de clasificación).
 
 Referencias: la prevalencia constante obtiene un AUC de 0.5 y la cohorte previa, 0.505265 en validación ([06a_baselines_clasificacion.csv](../reports/metrics/06a_baselines_clasificacion.csv)).
 
+La CV temporal eligió $C = 0.1$ (AUC medio 0.711632), aunque la curva es plana entre $C = 0.01$ y $C = 100$; solo $C = 0.001$ empeora con claridad. En validación, la logística alcanza un AUC de 0.712, muy por encima de las dos referencias. El umbral que maximiza F1 (0.228) queda por debajo de la prevalencia, por lo que el clasificador favorece el recall: identifica 74 % de los juegos del cuartil superior con una precisión de 36 %. La brecha de AUC entre train y validación (0.024) es pequeña.
+
+Como en las referencias, la prevalencia de `y_bueno` es 0.25 en cada año por construcción (cuartil superior de la cohorte), así que la cohorte previa no aporta información sobre la prevalencia; la comparación útil es contra el AUC de 0.5.
+
 ### Comparación conjunta en validación
 
-> [!todo] Pendiente
-> Completar con `reports/metrics/06_comparacion_validacion.csv`, generado por `python scripts/s2_comparar.py` una vez que existan `06a`, `06b` y `06c` (modelos de árboles, S2-03).
+**Tabla 7b.6. Comparación de los modelos en validación (provisional, sin modelos de árboles).**
 
-**Tabla 7b.6. Comparación de todos los modelos en validación.**
+| Modelo | RMSE | MAE | Sesgo | Brecha | Supera B1 y B2 | ΔRMSE vs. mejor | EE de ΔRMSE | Dentro de 1 EE |
+|---|---:|---:|---:|---:|---|---:|---:|---|
+| B3 - OLS | 0.130139 | 0.104430 | +0.027666 | −0.011746 | Sí | 0 | 0 | Sí (mejor) |
+| Lasso | 0.131309 | 0.105748 | +0.030055 | −0.011143 | Sí | +0.001170 | 0.000234 | No |
+| Ridge | 0.131540 | 0.105809 | +0.030331 | −0.010668 | Sí | +0.001401 | 0.000176 | No |
+| ElasticNet | 0.132051 | 0.106484 | +0.030947 | −0.010887 | Sí | +0.001912 | 0.000309 | No |
+| B2 - Cohorte previa | 0.136461 | 0.108944 | +0.003659 | — | No | — | — | — |
+| B1 - Media de train | 0.145354 | 0.122433 | +0.050301 | −0.015023 | No | — | — | — |
 
-| Modelo | RMSE | MAE | Sesgo | Brecha | Supera B1 y B2 |
-|---|---:|---:|---:|---:|---|
-| Pendiente | | | | | |
+Fuente: [06_comparacion_validacion.csv](../reports/metrics/06_comparacion_validacion.csv). El error estándar de ΔRMSE se estima con bootstrap pareado de los 4 311 juegos de validación (`config.N_BOOTSTRAP_ABLACION` = 200 remuestras, las mismas para ambos modelos).
 
-Fuente: [06_comparacion_validacion.csv](../reports/metrics/06_comparacion_validacion.csv).
-
-La regla de selección que aplica `s2_comparar.py` se describe en la sección de ajuste de hiperparámetros.
+`s2_comparar.py` aplica la regla de selección de S2-04: entre los candidatos de `config.MODELOS_CANDIDATOS` gana el de menor RMSE en validación, salvo que otro más simple (`config.ORDEN_SIMPLICIDAD`: OLS < Ridge < Lasso = ElasticNet < bosque aleatorio < gradient boosting) quede a menos de 1 error estándar. Con los modelos lineales, el seleccionado provisional es **B3 - OLS**. El error estándar pareado es pequeño porque los cuatro modelos lineales hacen predicciones muy parecidas; por eso diferencias de 0.001 en RMSE ya superan un error estándar. La tabla se completará cuando estén los resultados de árboles de S2-03 (`06c_arboles_validacion.csv` y sus predicciones de validación).
 
 ### Conclusiones de los modelos lineales
 
-Pendiente.
+- Con esta muestra y estas variables, **la regularización no mejora la generalización**: OLS sigue siendo el mejor modelo lineal en validación, y Ridge, Lasso y ElasticNet quedan entre 0.9 % y 1.5 % por encima de su RMSE.
+- El límite de los modelos lineales es el sesgo, no la varianza: todos subestiman en validación (≈ +0.03) porque el nivel de `y_pct_pos` sube con el tiempo. Esto apoya reajustar el modelo final con train ∪ validación (D-025) y probar modelos no lineales (S2-03).
+- Lasso aporta interpretación más que precisión: conserva 68 de 101 columnas, descarta el calendario de lanzamiento y destaca el precio relativo, el historial del publisher y del desarrollador, la gratuidad y Steam Cloud. Esto alimenta S2-08.
+- La logística L2 discrimina bien el cuartil superior (AUC 0.712 en validación) y es la referencia para el clasificador de S2-09.
 
 ### Reproducibilidad
 
@@ -223,10 +246,15 @@ python scripts/s2_comparar.py
 
 Archivos generados:
 
-- `reports/metrics/06b_lineales_validacion.csv`
-- `reports/metrics/06b_lasso_coeficientes.csv`
-- `reports/metrics/06_comparacion_validacion.csv`
-- `reports/figures/06b_lineales_alpha.png`
+- `reports/metrics/06b_lineales_validacion.csv`: métricas de regresión, hiperparámetros, brecha y comparación con los baselines.
+- `reports/metrics/06b_lineales_clasificacion.csv`: métricas de la logística.
+- `reports/metrics/06b_lineales_cv.csv`: bitácora de la validación cruzada temporal (todas las combinaciones, con el valor de cada fold).
+- `reports/metrics/06b_lasso_coeficientes.csv`: coeficientes de Lasso y ElasticNet.
+- `reports/metrics/06b_predicciones_valid.csv`: predicciones de validación de OLS y de los modelos regularizados (para el bootstrap de `s2_comparar.py`).
+- `reports/metrics/06_comparacion_validacion.csv`: comparación conjunta y regla de selección.
+- `reports/figures/06b_lineales_alpha.png`: Figura 7b.1.
+
+`s2_02_lineales.py` tarda alrededor de 100 segundos con la muestra real (criterio de aceptación: menos de 5 minutos). `s2_comparar.py` necesita que antes se haya corrido `s2_01_baselines.py`.
 
 La presentación de los resultados está en el notebook [06b_modelos_lineales.ipynb](../notebooks/06b_modelos_lineales.ipynb).
 
