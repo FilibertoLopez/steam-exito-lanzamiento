@@ -14,14 +14,21 @@ fuga entre train y validación). Los parámetros base salen de
 config.PARAMS_BASE y la aleatoriedad, de config.SEMILLA.
 """
 
+import json
 from itertools import product
+
+import numpy as np
+import pandas as pd
 
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import ElasticNet, Lasso, LogisticRegression, Ridge
+from sklearn.metrics import roc_auc_score
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 from steam_exito import config
+from steam_exito.datos_modelo import cvTemporal
+from steam_exito.metricas import rmse
 
 
 def _combinarParametros(nombreModelo, params):
@@ -247,3 +254,192 @@ def rejillaHiperparametros(nombreModelo):
         raise ValueError(f"Modelo lineal desconocido: {nombreModelo}")
 
     return rejillas[nombreModelo]
+
+
+def evaluarRejillaTemporal(nombreModelo, X, y, fechas, nSplits=None):
+    """Evalúa la rejilla de un modelo lineal con CV temporal en train.
+
+    Entradas:
+        nombreModelo: "ridge", "lasso", "elasticnet" o "logistica".
+        X: predictores del conjunto de entrenamiento.
+        y: objetivo alineado con X (y_pct_pos para regresión,
+            y_bueno para la logística).
+        fechas: fechas de lanzamiento alineadas con X.
+        nSplits: número de folds; por omisión
+            config.CV_TEMPORAL_SPLITS.
+
+    Salida:
+        DataFrame con una fila por combinación de la rejilla y las
+        columnas modelo, params (texto), un fold_k por fold, media,
+        desviacion y error_estandar del criterio, criterio y una
+        columna por hiperparámetro.
+
+    Reglas:
+        Los folds salen de cvTemporal(fechas): cada fold entrena con
+        juegos anteriores y valida con los siguientes. Regresión usa
+        RMSE (menor es mejor); la logística usa
+        config.SCORING_LOGISTICA ("roc_auc", mayor es mejor). Cada
+        fold ajusta un Pipeline nuevo, por lo que la imputación y el
+        escalado se aprenden solo con la parte de ajuste del fold.
+        Recibe solo datos de train (D-024); no lee ni escribe
+        archivos.
+    """
+
+    if len(X) != len(y) or len(X) != len(fechas):
+        raise ValueError("X, y y fechas deben tener la misma longitud")
+
+    esClasificacion = nombreModelo == "logistica"
+
+    if esClasificacion and config.SCORING_LOGISTICA != "roc_auc":
+        raise ValueError(
+            f"Criterio no soportado: {config.SCORING_LOGISTICA}"
+        )
+
+    criterio = "auc" if esClasificacion else "rmse"
+
+    folds = cvTemporal(fechas, nSplits=nSplits)
+
+    XArreglo = X.reset_index(drop=True)
+    yArreglo = pd.Series(y).reset_index(drop=True)
+
+    filas = []
+
+    for params in rejillaHiperparametros(nombreModelo):
+
+        valores = []
+
+        for indiceAjuste, indiceEvaluacion in folds:
+
+            modelo = construirModelo(nombreModelo, **params)
+
+            modelo.fit(
+                XArreglo.iloc[indiceAjuste],
+                yArreglo.iloc[indiceAjuste]
+            )
+
+            XEvaluacion = XArreglo.iloc[indiceEvaluacion]
+            yEvaluacion = yArreglo.iloc[indiceEvaluacion]
+
+            if esClasificacion:
+                probabilidad = modelo.predict_proba(XEvaluacion)[:, 1]
+                valores.append(
+                    float(roc_auc_score(yEvaluacion, probabilidad))
+                )
+            else:
+                valores.append(
+                    rmse(yEvaluacion, modelo.predict(XEvaluacion))
+                )
+
+        valores = np.asarray(valores, dtype=float)
+
+        fila = {
+            "modelo": nombreModelo,
+            "params": json.dumps(params, sort_keys=True),
+            **{
+                f"fold_{numero}": valor
+                for numero, valor in enumerate(valores, start=1)
+            },
+            "media": float(valores.mean()),
+            "desviacion": float(valores.std(ddof=1)),
+            "error_estandar": float(
+                valores.std(ddof=1) / np.sqrt(len(valores))
+            ),
+            "criterio": criterio,
+            **params
+        }
+
+        filas.append(fila)
+
+    return pd.DataFrame(filas)
+
+
+def elegirHiperparametros(tablaRejilla):
+    """Elige la mejor combinación de una rejilla evaluada.
+
+    Entradas:
+        tablaRejilla: salida de evaluarRejillaTemporal().
+
+    Salida:
+        Diccionario de hiperparámetros listo para construirModelo().
+
+    Reglas:
+        Si el criterio es "rmse" gana la media más baja; si es
+        "auc", la más alta. Ante empates exactos gana la primera
+        combinación de la rejilla (la más regularizada en Ridge, la
+        menos regularizada en Lasso y ElasticNet, según el orden de
+        config).
+    """
+
+    if tablaRejilla.empty:
+        raise ValueError("La rejilla está vacía")
+
+    criterios = tablaRejilla["criterio"].unique()
+
+    if len(criterios) != 1:
+        raise ValueError("La rejilla mezcla criterios")
+
+    if criterios[0] == "rmse":
+        posicion = int(np.argmin(tablaRejilla["media"].to_numpy()))
+    else:
+        posicion = int(np.argmax(tablaRejilla["media"].to_numpy()))
+
+    return json.loads(tablaRejilla["params"].iloc[posicion])
+
+
+def grupoDeVariable(nombreVariable):
+    """Devuelve el grupo de config.GRUPOS_VARIABLES de una variable.
+
+    Entradas:
+        nombreVariable: nombre de columna; acepta los indicadores de
+            ausencia del imputador ("missingindicator_<columna>").
+
+    Salida:
+        Nombre del grupo, o "otro" si ningún prefijo coincide.
+    """
+
+    base = nombreVariable.removeprefix("missingindicator_")
+
+    for grupo, prefijos in config.GRUPOS_VARIABLES.items():
+        if base.startswith(prefijos):
+            return grupo
+
+    return "otro"
+
+
+def coeficientesLineales(modelo, columnas):
+    """Extrae los coeficientes estandarizados de un Pipeline ajustado.
+
+    Entradas:
+        modelo: Pipeline ajustado de construirRidge/Lasso/ElasticNet
+            (o la logística).
+        columnas: nombres de las columnas de X con las que se ajustó.
+
+    Salida:
+        DataFrame con variable, grupo, es_indicador, coeficiente y
+        sobrevive (coeficiente distinto de cero), en el orden de
+        salida del imputador.
+
+    Reglas:
+        Los nombres incluyen los indicadores de ausencia que agrega
+        SimpleImputer(add_indicator=True). Los coeficientes están en
+        la escala estandarizada del StandardScaler.
+    """
+
+    imputador = modelo.named_steps["imputacion"]
+    estimador = modelo.named_steps["modelo"]
+
+    nombres = list(imputador.get_feature_names_out(list(columnas)))
+    coeficientes = np.ravel(estimador.coef_)
+
+    if len(nombres) != len(coeficientes):
+        raise ValueError("Los nombres no coinciden con los coeficientes")
+
+    return pd.DataFrame({
+        "variable": nombres,
+        "grupo": [grupoDeVariable(nombre) for nombre in nombres],
+        "es_indicador": [
+            nombre.startswith("missingindicator_") for nombre in nombres
+        ],
+        "coeficiente": coeficientes,
+        "sobrevive": coeficientes != 0
+    })

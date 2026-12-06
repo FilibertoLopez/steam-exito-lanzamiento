@@ -1,0 +1,173 @@
+"""Pruebas de la comparación de modelos y la regla de selección.
+
+Responsable: Filiberto.
+Issues: S2-02 y S2-04.
+"""
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from steam_exito import config
+from steam_exito.ajuste import (
+    aplicarReglaSeleccion,
+    errorEstandarDiferencia,
+    marcarSuperaBaselines,
+    tablaValidacion
+)
+
+
+def _resultados():
+    """Resultados de regresión con el formato del contrato."""
+
+    filas = [
+        ("B1_media_train", "train", 0.16), ("B1_media_train", "valid", 0.145),
+        ("B2_cohorte_previa", "valid", 0.136),
+        ("B3_OLS", "train", 0.142), ("B3_OLS", "valid", 0.130),
+        ("ridge", "train", 0.141), ("ridge", "valid", 0.1302),
+        ("hgb", "train", 0.100), ("hgb", "valid", 0.120)
+    ]
+
+    return pd.DataFrame(
+        [
+            {"modelo": m, "conjunto": c, "rmse": r, "mae": r * 0.8, "sesgo": 0.01}
+            for m, c, r in filas
+        ]
+    )
+
+
+def testTablaValidacionBrecha():
+    """La brecha es RMSE de valid menos RMSE de train; NaN sin train."""
+
+    tabla = tablaValidacion(_resultados()).set_index("modelo")
+
+    assert tabla.loc["hgb", "brecha"] == pytest.approx(0.020)
+    assert np.isnan(tabla.loc["B2_cohorte_previa", "brecha"])
+    assert len(tabla) == 5
+
+
+def testTablaValidacionSinPrueba():
+    """Falla si aparecen filas de prueba."""
+
+    resultados = _resultados()
+    resultados.loc[0, "conjunto"] = "test"
+
+    with pytest.raises(ValueError):
+        tablaValidacion(resultados)
+
+
+def testTablaValidacionContrato():
+    """Falla si falta una columna del contrato."""
+
+    with pytest.raises(ValueError):
+        tablaValidacion(_resultados().drop(columns="sesgo"))
+
+
+def testMarcarSuperaBaselines():
+    """Solo los modelos con RMSE menor que B1 y B2 se marcan."""
+
+    tabla = marcarSuperaBaselines(tablaValidacion(_resultados())).set_index("modelo")
+
+    assert tabla.loc["B3_OLS", "supera_baselines"]
+    assert tabla.loc["hgb", "supera_baselines"]
+    assert not tabla.loc["B1_media_train", "supera_baselines"]
+    assert not tabla.loc["B2_cohorte_previa", "supera_baselines"]
+
+
+def testErrorEstandarDiferencia():
+    """Diferencia exacta, error estándar positivo y reproducible."""
+
+    generador = np.random.default_rng(0)
+    y = generador.normal(size=500)
+    prediccionA = y + generador.normal(scale=0.5, size=500)
+    prediccionB = y + generador.normal(scale=0.4, size=500)
+
+    diferencia, errorEstandar = errorEstandarDiferencia(y, prediccionA, prediccionB, nBootstrap=100)
+
+    esperado = np.sqrt(np.mean((y - prediccionA) ** 2)) - np.sqrt(np.mean((y - prediccionB) ** 2))
+
+    assert diferencia == pytest.approx(esperado)
+    assert errorEstandar > 0
+    assert errorEstandarDiferencia(y, prediccionA, prediccionB, nBootstrap=100) == (diferencia, errorEstandar)
+
+
+def testErrorEstandarModelosIguales():
+    """Dos predicciones idénticas tienen diferencia y error estándar cero."""
+
+    y = np.arange(10.0)
+    prediccion = y + 1
+
+    assert errorEstandarDiferencia(y, prediccion, prediccion, nBootstrap=20) == (0.0, 0.0)
+
+
+def _prediccionesValid(ruidos, n=400):
+    """Objetivo y predicciones sintéticas con distinto nivel de ruido."""
+
+    generador = np.random.default_rng(config.SEMILLA)
+    indice = pd.Index(np.arange(n), name="app_id")
+    y = pd.Series(generador.normal(size=n), index=indice)
+
+    predicciones = {
+        modelo: y + generador.normal(scale=ruido, size=n)
+        for modelo, ruido in ruidos.items()
+    }
+
+    tabla = pd.DataFrame({
+        "modelo": list(ruidos),
+        "rmse": [float(np.sqrt(np.mean((y - p) ** 2))) for p in predicciones.values()],
+        "mae": 0.0,
+        "sesgo": 0.0
+    })
+
+    return tabla, y, predicciones
+
+
+def testReglaPrefiereSimpleDentroDe1EE():
+    """Si Ridge queda a menos de 1 EE de HGB, gana Ridge."""
+
+    tabla, y, predicciones = _prediccionesValid({"hgb": 0.300, "ridge": 0.301})
+
+    resultado = aplicarReglaSeleccion(tabla, y, predicciones, nBootstrap=200).set_index("modelo")
+
+    assert resultado.loc["ridge", "dentro_1ee"]
+    assert resultado.loc["ridge", "seleccionado"]
+    assert not resultado.loc["hgb", "seleccionado"]
+
+
+def testReglaMejorClaro():
+    """Si la diferencia supera 1 EE, gana el de menor RMSE."""
+
+    tabla, y, predicciones = _prediccionesValid({"hgb": 0.2, "ridge": 0.6})
+
+    resultado = aplicarReglaSeleccion(tabla, y, predicciones, nBootstrap=200).set_index("modelo")
+
+    assert not resultado.loc["ridge", "dentro_1ee"]
+    assert resultado.loc["hgb", "seleccionado"]
+    assert resultado["seleccionado"].sum() == 1
+
+
+def testReglaIgnoraNoCandidatos():
+    """Los baselines B1 y B2 nunca se seleccionan."""
+
+    tabla, y, predicciones = _prediccionesValid({"B1_media_train": 0.01, "ridge": 0.5})
+
+    resultado = aplicarReglaSeleccion(tabla, y, predicciones, nBootstrap=50).set_index("modelo")
+
+    assert not resultado.loc["B1_media_train", "candidato"]
+    assert resultado.loc["ridge", "seleccionado"]
+
+
+def testReglaSinPrediccionesSoloRmse():
+    """Un candidato sin predicciones no entra dentro de 1 EE salvo que sea el mejor."""
+
+    tabla, y, predicciones = _prediccionesValid({"hgb": 0.300, "ridge": 0.301})
+    del predicciones["ridge"]
+
+    # fijar el orden: ridge queda apenas por detrás de hgb
+    rmseHgb = tabla.loc[tabla["modelo"].eq("hgb"), "rmse"].iloc[0]
+    tabla.loc[tabla["modelo"].eq("ridge"), "rmse"] = rmseHgb + 0.001
+
+    resultado = aplicarReglaSeleccion(tabla, y, predicciones, nBootstrap=50).set_index("modelo")
+
+    assert np.isnan(resultado.loc["ridge", "ee_delta"])
+    assert resultado.loc["hgb", "seleccionado"]

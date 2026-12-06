@@ -17,11 +17,15 @@ from steam_exito import config
 from steam_exito.datos_modelo import columnasPredictoras
 from steam_exito.modelos_lineales import (
     CONSTRUCTORES as CONSTRUCTORES_POR_NOMBRE,
+    coeficientesLineales,
     construirElasticNet,
     construirLasso,
     construirLogistica,
     construirModelo,
     construirRidge,
+    elegirHiperparametros,
+    evaluarRejillaTemporal,
+    grupoDeVariable,
     rejillaHiperparametros
 )
 from tests.datos_sinteticos import tablaSintetica
@@ -252,3 +256,138 @@ def testModeloDesconocido():
 
     with pytest.raises(ValueError):
         rejillaHiperparametros("svm")
+
+
+# ---------------------------------------------------------------------------
+# Validación cruzada temporal, elección y coeficientes
+# ---------------------------------------------------------------------------
+
+@pytest.fixture
+def trainSintetico():
+    """Devuelve X, y, yBueno y fechas sintéticas de train."""
+
+    tabla, particion = tablaSintetica()
+
+    tabla = tabla.set_index("app_id")
+    conjunto = particion.reindex(tabla.index)
+    tabla = tabla.loc[conjunto.eq("train")].sort_values("release_date")
+
+    return {
+        "X": tabla[columnasPredictoras(tabla)],
+        "y": tabla[config.OBJETIVO_PRINCIPAL],
+        "yBueno": tabla[config.OBJETIVO_CLASIFICACION],
+        "fechas": tabla["release_date"]
+    }
+
+
+@pytest.mark.parametrize("nombre", ["ridge", "lasso", "logistica"])
+def testRejillaTemporalEstructura(nombre, trainSintetico):
+    """La bitácora trae una fila por combinación y un valor por fold."""
+
+    objetivo = trainSintetico["yBueno" if nombre == "logistica" else "y"]
+
+    tabla = evaluarRejillaTemporal(
+        nombre,
+        trainSintetico["X"],
+        objetivo,
+        trainSintetico["fechas"],
+        nSplits=3
+    )
+
+    assert len(tabla) == len(rejillaHiperparametros(nombre))
+    assert [f"fold_{k}" for k in (1, 2, 3)] == [
+        columna for columna in tabla.columns if columna.startswith("fold_")
+    ]
+    assert tabla["criterio"].eq("auc" if nombre == "logistica" else "rmse").all()
+    assert np.isfinite(tabla["media"]).all()
+    assert np.allclose(
+        tabla["error_estandar"],
+        tabla["desviacion"] / np.sqrt(3)
+    )
+
+
+def testRejillaTemporalReproducible(trainSintetico):
+    """Dos corridas con los mismos datos dan la misma bitácora."""
+
+    argumentos = (
+        "elasticnet",
+        trainSintetico["X"],
+        trainSintetico["y"],
+        trainSintetico["fechas"]
+    )
+
+    pd.testing.assert_frame_equal(
+        evaluarRejillaTemporal(*argumentos, nSplits=3),
+        evaluarRejillaTemporal(*argumentos, nSplits=3)
+    )
+
+
+def testRejillaTemporalLongitudes(trainSintetico):
+    """Falla si X, y y fechas no están alineadas."""
+
+    with pytest.raises(ValueError):
+        evaluarRejillaTemporal(
+            "ridge",
+            trainSintetico["X"],
+            trainSintetico["y"].iloc[:-1],
+            trainSintetico["fechas"]
+        )
+
+
+def testElegirHiperparametros():
+    """RMSE elige la media mínima y AUC la máxima."""
+
+    regresion = pd.DataFrame({
+        "params": ['{"alpha": 1}', '{"alpha": 10}', '{"alpha": 100}'],
+        "media": [0.20, 0.10, 0.15],
+        "criterio": "rmse"
+    })
+
+    clasificacion = pd.DataFrame({
+        "params": ['{"C": 0.1}', '{"C": 1}'],
+        "media": [0.70, 0.65],
+        "criterio": "auc"
+    })
+
+    assert elegirHiperparametros(regresion) == {"alpha": 10}
+    assert elegirHiperparametros(clasificacion) == {"C": 0.1}
+
+
+def testElegirHiperparametrosCriteriosMezclados():
+    """Falla si la bitácora mezcla criterios."""
+
+    tabla = pd.DataFrame({
+        "params": ['{"alpha": 1}', '{"C": 1}'],
+        "media": [0.1, 0.7],
+        "criterio": ["rmse", "auc"]
+    })
+
+    with pytest.raises(ValueError):
+        elegirHiperparametros(tabla)
+
+
+def testGrupoDeVariable():
+    """Asigna grupos por prefijo, también a los indicadores de ausencia."""
+
+    assert grupoDeVariable("precio_log") == "precio"
+    assert grupoDeVariable("missingindicator_dev_pct_pos_previo") == "desarrollador"
+    assert grupoDeVariable("sin_prefijo") == "otro"
+
+
+def testCoeficientesLineales(datosSinteticos):
+    """Un coeficiente por columna de salida del imputador, con indicadores."""
+
+    X = datosSinteticos["XTrain"].copy()
+    X.iloc[:10, 0] = np.nan
+
+    modelo = construirLasso(alpha=0.01)
+    modelo.fit(X, datosSinteticos["yTrain"])
+
+    tabla = coeficientesLineales(modelo, X.columns)
+
+    nombres = modelo.named_steps["imputacion"].get_feature_names_out(list(X.columns))
+
+    assert list(tabla["variable"]) == list(nombres)
+    assert tabla["es_indicador"].sum() >= 1
+    assert tabla["sobrevive"].equals(tabla["coeficiente"].ne(0))
+    assert not tabla["grupo"].eq("otro").any()
