@@ -77,7 +77,7 @@ La pregunta de investigación se refiere a qué tan bien se recibe un juego, no 
 
 $$y_{\text{pct\_pos}} = \frac{\text{positivas}}{\text{positivas} + \text{negativas}}$$
 
-La proporción es `NaN` (no cero) cuando un juego no tiene reseñas, de modo que no se confunde un juego sin evidencia con uno mal recibido. Esta medida casi no depende del volumen: su correlación de Spearman con el número de reseñas es de apenas −0.08 entre los juegos con reseñas del universo limpio, por lo que no hereda el sesgo de exposición de las métricas de volumen, que dependen de cuánto tiempo lleva el juego en la tienda (el número de reseñas tiene una correlación de 0.70 con la antigüedad en ese mismo universo).
+La proporción es `NaN` (no cero) cuando un juego no tiene reseñas, de modo que no se confunde un juego sin evidencia con uno mal recibido. Esta medida casi no depende del volumen: su correlación de Spearman con el número de reseñas es de apenas −0.08 entre los juegos con reseñas del universo limpio, por lo que no hereda el sesgo de exposición de las métricas de volumen, que dependen de cuánto tiempo lleva el juego en la tienda (el número de reseñas, contando los juegos sin reseñas, tiene una correlación de 0.70 con la antigüedad en el universo limpio).
 
 Como alternativas, el módulo construye cuatro variantes (todas con el prefijo `y_`, el único bloque autorizado para usar `positive` y `negative`):
 
@@ -86,7 +86,7 @@ Como alternativas, el módulo construye cuatro variantes (todas con el prefijo `
 
 $$\text{LI} = \frac{\hat p + \frac{z^2}{2n} - z\sqrt{\frac{\hat p(1-\hat p)}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}$$
 
-  con $$\hat p$$ la proporción observada, $$n$$ el número de reseñas y $$z$$ el cuantil de la normal estándar. Con al menos 50 reseñas, la proporción y el límite de Wilson casi coinciden (Spearman de 0.974), lo que respalda a la proporción como objetivo principal.
+  con $\hat p$ la proporción observada, $n$ el número de reseñas y $z$ el cuantil de la normal estándar. Con al menos 50 reseñas, la proporción y el límite de Wilson casi coinciden (Spearman de 0.974), lo que respalda a la proporción como objetivo principal.
 - **`y_pct_cohorte`**: percentil de la proporción dentro de la cohorte de lanzamiento (el año del juego), calculado solo entre juegos con reseñas suficientes. Los años con pocos juegos se agrupan en una sola cohorte inicial (con los datos congelados, «≤ 2008»). Elimina por construcción la tendencia temporal.
 - **`y_bueno`**: indicador de que el juego está en el cuartil superior de su cohorte (alrededor del 25 % de la muestra). Es el objetivo secundario de clasificación.
 
@@ -119,7 +119,7 @@ El año y la antigüedad se usan solo para formar cohortes y particionar: nunca 
 
 *Fuente: `reports/metrics/03_sensibilidad_muestra.csv`. El universo (95,904 juegos) son los juegos con fecha válida y año de lanzamiento hasta 2024, sin importar el número de reseñas.*
 
-La Tabla 7.2 muestra dos regularidades. Al subir el umbral, la media de la proporción aumenta y su dispersión disminuye: se gana estabilidad en el objetivo a costa de una muestra menor y más sesgada hacia juegos con tracción. Al restringir el periodo a 2019 o después, la media es más alta y la dispersión menor, porque la recepción promedio crece con los años (de 0.713 en 2014 a 0.834 en 2024), pero se pierde cerca de la mitad de la muestra, incluyendo todos los juegos anteriores a esa fecha.
+La Tabla 7.2 muestra dos regularidades. Al subir el umbral, la media de la proporción aumenta y su dispersión disminuye: se gana estabilidad en el objetivo a costa de una muestra menor y más sesgada hacia juegos con tracción. Al restringir el periodo a 2019 o después, la media es más alta y la dispersión menor, porque la recepción promedio crece con los años (de 0.712 en 2014 a 0.834 en 2024), pero se pierde cerca de la mitad de la muestra, incluyendo todos los juegos anteriores a esa fecha.
 
 **Sesgo de selección.** Los umbrales sesgan la muestra hacia juegos que lograron cierta tracción. La oferta crece de 2,461 lanzamientos en 2015 a 19,748 en 2024, pero la proporción que llega a 50 reseñas cae del 77 % al 16 %. Los resultados describen, por tanto, a los juegos con evidencia suficiente de recepción, no al catálogo completo; se declara como limitación en §7.9.
 
@@ -173,7 +173,7 @@ La fuga ocurre cuando el modelo usa información que no estaría disponible al p
 
 1. **Solo información previa al lanzamiento.** Las 11 columnas posteriores (reseñas, propietarios estimados, jugadores simultáneos, tiempos de juego, puntuaciones de crítica y de usuarios) se excluyen como predictoras. La auditoría de fuga muestra por qué: `user_score` correlaciona 0.997 con la proporción, pero existe en el 0.2 % de los juegos; `metacritic_score` correlaciona 0.58 con apenas el 13.8 % de cobertura.
 2. **Ni el año ni la antigüedad son variables** (D-013). Se usan para filtrar, formar cohortes y particionar.
-3. **Historial de desarrollador y publisher solo con el pasado y con madurez.** Para un juego lanzado en la fecha $$F$$ solo cuentan los juegos lanzados al menos 12 meses antes de $$F$$ (D-011), porque las reseñas de un juego reciente siguen acumulándose, y la calidad se promedia solo entre los que tienen al menos 50 reseñas. Nunca se usa el valor del propio juego ni el de juegos posteriores. La regla baja la correlación (de 0.54 a 0.47) y la cobertura (del 42.1 % al 32.5 %): es el costo de evitar la fuga. Queda una reserva, descrita en §7.9: la proporción positiva de cada juego anterior usa las reseñas acumuladas hasta la descarga.
+3. **Historial de desarrollador y publisher solo con el pasado y con madurez.** Para un juego lanzado en la fecha $F$ solo cuentan los juegos lanzados al menos 12 meses antes de $F$ (D-011), porque las reseñas de un juego reciente siguen acumulándose, y la calidad se promedia solo entre los que tienen al menos 50 reseñas. Nunca se usa el valor del propio juego ni el de juegos posteriores. La regla baja la correlación (de 0.54 a 0.47) y la cobertura (del 42.1 % al 32.5 %): es el costo de evitar la fuga. Queda una reserva, descrita en §7.9: la proporción positiva de cada juego anterior usa las reseñas acumuladas hasta la descarga.
 4. **Percentiles de cohorte dentro del propio año** de lanzamiento, sin usar años posteriores.
 5. **Partición temporal** (§7.7), para que el conjunto de prueba sea posterior al de entrenamiento.
 
@@ -181,7 +181,7 @@ La fuga ocurre cuando el modelo usa información que no estaría disponible al p
 
 ## 7.7 Partición temporal
 
-La proporción media de reseñas positivas sube año con año (0.713 en 2014; 0.834 en 2024). Una partición aleatoria mezclaría épocas y sobreestimaría el desempeño, porque el modelo vería juegos «del futuro» al entrenar; con series que cambian en el tiempo, evaluar sobre el bloque más reciente, fuera de la muestra de entrenamiento, es la opción más segura (Bergmeir y Benítez, 2012). Se adoptó una partición temporal 70/15/15 por fecha de lanzamiento (decisión 0003), aplicada sobre la muestra de §7.4.
+La proporción media de reseñas positivas sube año con año (0.712 en 2014; 0.834 en 2024). Una partición aleatoria mezclaría épocas y sobreestimaría el desempeño, porque el modelo vería juegos «del futuro» al entrenar; con series que cambian en el tiempo, evaluar sobre el bloque más reciente, fuera de la muestra de entrenamiento, es la opción más segura (Bergmeir y Benítez, 2012). Se adoptó una partición temporal 70/15/15 por fecha de lanzamiento (decisión 0003), aplicada sobre la muestra de §7.4.
 
 Los cortes se calculan con los cuantiles de la fecha de lanzamiento al 70 % y al 85 %; los juegos con la fecha del corte quedan en el conjunto anterior y, como todos los juegos de un mismo día van al mismo conjunto, nunca se parte un día. La asignación no usa aleatoriedad ni ninguna columna distinta de la fecha.
 
@@ -199,7 +199,7 @@ La Tabla 7.4 muestra el efecto de la deriva: la media de la proporción es 0.067
 
 ![Figura 7.5. Partición temporal](../reports/figures/03_reporte_fig7_5_particion.png)
 
-*Figura 7.5. Partición temporal de la muestra. Arriba, juegos por año de lanzamiento según el conjunto al que pertenecen; abajo, media anual de la proporción de reseñas positivas. Las líneas punteadas marcan los cortes. La media sube con los años, por lo que el conjunto de prueba tiene una recepción promedio mayor que el de entrenamiento.*
+*Figura 7.5. Partición temporal de la muestra. Arriba, juegos por año de lanzamiento según el conjunto al que pertenecen; abajo, media anual de la proporción de reseñas positivas. Las líneas punteadas marcan los cortes. Desde 2014 la media sube con los años, por lo que el conjunto de prueba tiene una recepción promedio mayor que el de entrenamiento.*
 
 ---
 
@@ -230,9 +230,9 @@ Con la proporción positiva previa del desarrollador y del publisher, la correla
 
 ## Referencias
 
-- Bergmeir, C. y Benítez, J. M. (2012). On the use of cross-validation for time series predictor evaluation. *Information Sciences*, 191, 192-213.
-- Kaufman, S., Rosset, S., Perlich, C. y Stitelman, O. (2012). Leakage in data mining: formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data*, 6(4), art. 15.
-- Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the American Statistical Association*, 22(158), 209-212.
+- Bergmeir, C. y Benítez, J. M. (2012). On the use of cross-validation for time series predictor evaluation. *Information Sciences*, 191, 192-213. https://doi.org/10.1016/j.ins.2011.12.028
+- Kaufman, S., Rosset, S., Perlich, C. y Stitelman, O. (2012). Leakage in data mining: formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data*, 6(4), art. 15. https://doi.org/10.1145/2382577.2382579
+- Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the American Statistical Association*, 22(158), 209-212. https://doi.org/10.1080/01621459.1927.10502953
 - Sidorowicz, H. (2026). *Steam Games Dataset – All Games* [conjunto de datos]. Kaggle (licencia MIT). Versión congelada del 24 de noviembre de 2026.
 
 ---
