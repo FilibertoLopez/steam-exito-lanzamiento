@@ -365,9 +365,11 @@ def elegirHiperparametros(tablaRejilla):
     Reglas:
         Si el criterio es "rmse" gana la media más baja; si es
         "auc", la más alta. Ante empates exactos gana la primera
-        combinación de la rejilla (la más regularizada en Ridge, la
-        menos regularizada en Lasso y ElasticNet, según el orden de
-        config).
+        combinación de la rejilla según el orden de config: como
+        ALPHAS_RIDGE y ALPHAS_LASSO van en orden ascendente, en Ridge,
+        Lasso y ElasticNet gana la menos regularizada (alfa menor); como
+        CS_LOGISTICA también es ascendente y C = 1/lambda, en la
+        logística gana la más regularizada (C menor).
     """
 
     if tablaRejilla.empty:

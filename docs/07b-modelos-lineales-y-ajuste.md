@@ -209,6 +209,8 @@ Referencias: la prevalencia constante obtiene un AUC de 0.5 y la cohorte previa,
 
 La CV temporal eligió $C = 0.1$ (AUC medio 0.711632), aunque la curva es plana entre $C = 0.01$ y $C = 100$; solo $C = 0.001$ empeora con claridad. En validación, la logística alcanza un AUC de 0.712, muy por encima de las dos referencias. El umbral que maximiza F1 (0.228) queda por debajo de la prevalencia, por lo que el clasificador favorece el recall: identifica 74 % de los juegos del cuartil superior con una precisión de 36 %. La brecha de AUC entre train y validación (0.024) es pequeña.
 
+El umbral de F1 se eligió con los mismos juegos de validación en los que se miden la precisión, el recall y el F1 de la fila `valid`, así que esas tres cifras son optimistas: es lo acordado en D-028, y la estimación sin ese sesgo es la de prueba (S2-07), con el umbral ya fijo. El AUC no depende del umbral y no tiene este sesgo.
+
 Como en las referencias, la prevalencia de `y_bueno` es 0.25 en cada año por construcción (cuartil superior de la cohorte), así que la cohorte previa no aporta información sobre la prevalencia; la comparación útil es contra el AUC de 0.5.
 
 ### Comparación conjunta en validación
@@ -228,9 +230,11 @@ Como en las referencias, la prevalencia de `y_bueno` es 0.25 en cada año por co
 
 Fuente: [06_comparacion_validacion.csv](../reports/metrics/06_comparacion_validacion.csv), que junta [06a_baselines.csv](../reports/metrics/06a_baselines.csv), [06b_lineales_validacion.csv](../reports/metrics/06b_lineales_validacion.csv) y [06c_arboles_validacion.csv](../reports/metrics/06c_arboles_validacion.csv) (S2-03, parámetros base).
 
-`s2_comparar.py` aplica la regla de selección de S2-04: entre los candidatos de `config.MODELOS_CANDIDATOS` gana el de menor RMSE en validación, salvo que otro más simple (`config.ORDEN_SIMPLICIDAD`: OLS < Ridge < Lasso = ElasticNet < bosque aleatorio < gradient boosting) quede a menos de 1 error estándar. El error estándar es el de la diferencia de RMSE contra el mejor modelo, con bootstrap pareado de los 4 311 juegos de validación (`config.N_BOOTSTRAP_ABLACION` = 200 remuestras, las mismas para ambos modelos).
+`s2_comparar.py` aplica la regla de selección de S2-04: entre los candidatos de `config.MODELOS_CANDIDATOS` gana el de menor RMSE en validación, salvo que otro más simple (`config.ORDEN_SIMPLICIDAD`: OLS < Ridge < Lasso = ElasticNet < bosque aleatorio < gradient boosting) quede a menos de 1 error estándar. Solo compiten los candidatos que superan a B1 y B2 (columna `supera_baselines`); si ninguno los supera, el script se detiene con un error en vez de elegir uno. El error estándar es el de la diferencia de RMSE contra el mejor modelo, con bootstrap pareado de los 4 311 juegos de validación (`config.N_BOOTSTRAP_ABLACION` = 200 remuestras, las mismas para ambos modelos).
 
-El seleccionado es **HGB**, con un RMSE 4.5 % menor que el de OLS y un sesgo menor que el de cualquier modelo lineal. Por ahora `06c` no trae predicciones de validación, así que la tabla publicada no calcula el error estándar contra HGB. Una estimación aparte, reajustando los dos modelos de árboles con los parámetros base de S2-03, da para RF una diferencia de +0.00172 con un error estándar de 0.00049, y para OLS +0.00584 con un error estándar de 0.00071. Ninguno queda a menos de 1 error estándar, por lo que la selección no cambia. Cuando S2-03 publique `06c_predicciones_valid.csv`, la tabla incluirá estas columnas.
+El seleccionado es **HGB**, con un RMSE 4.5 % menor que el de OLS y un sesgo menor que el de cualquier modelo lineal. Por ahora `06c` no trae predicciones de validación, así que la tabla publicada no calcula el error estándar contra HGB. Una estimación aparte, reajustando los dos modelos de árboles con los parámetros base de S2-03, da para RF una diferencia de +0.00172 con un error estándar de 0.00049, y para OLS +0.00584 con un error estándar de 0.00071. Ninguno queda a menos de 1 error estándar, por lo que la selección no cambia. Cuando S2-03 publique `06c_predicciones_valid.csv`, la tabla incluirá estas columnas. Mientras tanto, la tabla publicada se generó con `--provisional` (columna `provisional` = True) y no sirve para congelar `candidato-v1`: sin esa bandera, `s2_comparar.py` se detiene si falta `06c_arboles_validacion.csv` o si algún candidato no tiene predicciones de validación.
+
+Si dos familias quedan a menos de 1 error estándar del mejor, la regla de S2-04 ajusta las dos con `config.N_ITER_BUSQUEDA // 2` iteraciones cada una; ese reparto lo hace `s2_04_ajuste.py` a partir de la columna `dentro_1ee`.
 
 Entre los modelos lineales, las diferencias de Lasso, Ridge y ElasticNet contra OLS (+0.00117, +0.00140 y +0.00191) también superan un error estándar (0.00023, 0.00018 y 0.00031). El error estándar pareado es pequeño porque los modelos lineales hacen predicciones muy parecidas.
 
@@ -248,7 +252,8 @@ Los resultados de esta sección se generan desde la raíz del repositorio con:
 
 ```bash
 python scripts/s2_02_lineales.py
-python scripts/s2_comparar.py
+python scripts/s2_comparar.py                 # definitiva: exige 06c y predicciones de todos los candidatos
+python scripts/s2_comparar.py --provisional   # mientras 06c no traiga predicciones de validación
 ```
 
 Archivos generados:
