@@ -31,7 +31,7 @@ descargar el dataset de Kaggle**: cambia todos los días y rompería la reproduc
 |---|---|---|
 | `raw/` | Las 8 partes `steam_parte_*.parquet` de la versión congelada (PR #23, A-020) | Sí, con Git LFS |
 | `interim/` | Resultados intermedios: `top100.csv` y `hist.csv` del notebook `02d` | No |
-| `processed/` | Tabla para modelar (`steam_modelo.parquet`), partición (`particion.parquet`) y salidas de notebooks como `percentilesCohorte_juegos.csv` (`02b`) | No |
+| `processed/` | Tabla para modelar (`steam_modelo.parquet`), partición (`particion.parquet`), grupos de desarrollador (`grupos_desarrollador.parquet`) y salidas de notebooks como `percentilesCohorte_juegos.csv` (`02b`) | No |
 | `sample/` | Reservada para una muestra pequeña con semilla fija; hoy está vacía. Las pruebas usan `tests/datos_mini.py` | Sí (solo `.gitkeep`) |
 
 `.gitignore` excluye todo lo de `raw/` salvo las partes congeladas, y todo lo de `interim/` y `processed/`.
@@ -106,6 +106,7 @@ Si la muestra no da 28,708 juegos con `config.UMBRAL_RESENAS = 50`, hay que inve
 |---|---|---|
 | `processed/steam_modelo.parquet` | `pipeline.correrPipeline(guardar=True)`: la muestra de 28,708 juegos × 103 columnas (`app_id`, `name`, `release_date`, 95 predictoras en los bloques `precio_`, `fecha_`, `ficha_`, `gen_`, `cat_`, `idi_`, `dev_` y `pub_`, y 5 del objetivo `y_`) | `python -m steam_exito.pipeline` |
 | `processed/particion.parquet` | `evaluacion.particionTemporal` (S1-13): columna `conjunto` (`train`, `valid` o `test`) indexada por `app_id`; 20,098 / 4,311 / 4,299 juegos | `python -m steam_exito.pipeline` |
+| `processed/grupos_desarrollador.parquet` | `pipeline.gruposDesarrollador` (S2-00): columnas `app_id` y `grupo_dev` (primer desarrollador de `parsers.aLista`, con `strip()` y `casefold()`; `sin_dev_<app_id>` si no hay); 28,708 juegos en 16,794 grupos (11,802 / 3,633 / 3,788 por conjunto). Lo usan la partición agrupada de S2-06 y el bootstrap por desarrollador de S2-07 | `python -m steam_exito.pipeline` |
 | `processed/percentilesCohorte_juegos.csv` | Notebook `02b_percentiles_cohorte` | Ejecutar el notebook |
 | `interim/top100.csv` | Notebook `02d_evolucion_top100`: los 100 juegos con más recomendaciones en la versión congelada | Ejecutar el notebook |
 | `interim/hist.csv` | Notebook `02d_evolucion_top100`: historial mensual de reseñas descargado de Steam el 2026-11-22 | Pedirlo a Filiberto; con `descargarHistorial = True` se vuelve a consultar Steam, pero los datos cambian |
