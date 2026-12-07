@@ -20,6 +20,7 @@ Documentación del Proyecto Final. Ábrela en Obsidian (la bóveda es la carpeta
 - [0002 Mínimo de reseñas](decisiones/0002-minimo-de-resenas.md)
 - [0003 Partición temporal](decisiones/0003-particion-temporal.md)
 - [0004 Periodo de la muestra](decisiones/0004-periodo-de-la-muestra.md)
+- [0005 Protocolo de modelado](decisiones/0005-protocolo-de-modelado.md)
 
 ## Equipo
 

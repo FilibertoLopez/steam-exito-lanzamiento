@@ -105,17 +105,19 @@ Notebooks: `06a` Luis · `06b` Filiberto · `06c` Diana · `06d` Alejandra · `0
 - **Datos:** `data/processed/*.parquet` no se versiona; se regenera con `python -m steam_exito.pipeline`.
 - **Ramas:** `nombre/s2-XX-tema`; un PR por tarea.
 
-## 6. Decisiones a confirmar en la reunión de arranque (nota 0005)
+## 6. Decisiones del protocolo de modelado (nota 0005)
+
+Aprobadas el 2026-12-06 por consulta al equipo, con las precisiones de Alejandra en D-025 y D-026; el texto completo está en la [nota 0005](../decisiones/0005-protocolo-de-modelado.md) y en [acuerdos](acuerdos.md#decisiones-vigentes).
 
 
-| ID | Propuesta (confirmar en la reunión de arranque) | Por qué |
+| ID | Decisión | Por qué |
 | --- | --- | --- |
-| **D-023** | **Baseline de cohorte previa:** la predicción para un juego del año *Y* es la media de `y_pct_pos` de los juegos del año *Y*−1 usando **solo juegos de conjuntos anteriores al evaluado** (train para evaluar en validación; train ∪ validación para la prueba). Si ese año no tiene juegos permitidos, se usa el último año disponible. | Usar todos los juegos de *Y*−1 metería objetivos de la prueba (desde 2023-08-03) en el baseline de los juegos de 2024. Es una fuga menor, pero un baseline no debe tenerla. |
-| **D-024** | **Protocolo de selección:** todo ajuste y toda comparación se hacen en validación (y en validación hacia adelante dentro de train); la partición de prueba **no existe** en los objetos de datos (`incluirPrueba=False`) y se abre una sola vez en S2-07. | Es el principio rector del equipo y lo exige §3.5 de los lineamientos. |
-| **D-025** | **Modelo final:** con los hiperparámetros y las variables congelados, se reajusta con train ∪ validación antes de evaluar en prueba. | La media de `y_pct_pos` sube con el tiempo (0.764 → 0.815 → 0.831); incluir validación acerca el modelo al periodo de prueba. Si el equipo prefiere no reajustar, se evalúa el modelo ajustado solo con train. |
-| **D-026** | **Regla de ablación:** un grupo de variables se elimina del modelo final si quitarlo no empeora el RMSE de validación en más de 1 error estándar (bootstrap de `N_BOOTSTRAP_ABLACION` remuestras). Se decide el lunes 7 dic a las 14:00 y queda en `config.GRUPOS_FINALES`; la ablación completa se reporta siempre. | Criterio de parsimonia (§6 de los lineamientos: «entre más minimalista, mejor») fijado antes de ver resultados. |
+| **D-023** | **Aceptada el 2026-12-06.** **Baseline de cohorte previa:** la predicción para un juego del año *Y* es la media de `y_pct_pos` de los juegos del año *Y*−1 usando **solo juegos de conjuntos anteriores al evaluado** (train para evaluar en validación; train ∪ validación para la prueba). Si ese año no tiene juegos permitidos, se usa el último año disponible. | Usar todos los juegos de *Y*−1 metería objetivos de la prueba (desde 2023-08-03) en el baseline de los juegos de 2024. Es una fuga menor, pero un baseline no debe tenerla. |
+| **D-024** | **Aceptada el 2026-12-06.** **Protocolo de selección:** todo ajuste y toda comparación se hacen en validación (y en validación hacia adelante dentro de train); la partición de prueba **no existe** en los objetos de datos (`incluirPrueba=False`) y se abre una sola vez en S2-07. | Es el principio rector del equipo y lo exige §3.5 de los lineamientos. |
+| **D-025** | **Aceptada el 2026-12-06.** **Modelo final:** con los hiperparámetros y las variables congelados, se reajusta con train ∪ validación antes de evaluar en prueba. **El umbral de clasificación queda fijo como salió en validación** (`PARAMS_CLASIFICADOR`) y no se vuelve a elegir; se menciona como limitación en el reporte. | La media de `y_pct_pos` sube con el tiempo (0.764 → 0.815 → 0.831); incluir validación acerca el modelo al periodo de prueba. |
+| **D-026** | **Aceptada el 2026-12-06.** **Regla de ablación:** un grupo de variables se elimina del modelo final si ΔRMSE = RMSE sin el grupo − RMSE del modelo completo ≤ 1 error estándar de esa diferencia, con las **mismas remuestras** para ambos modelos (`N_BOOTSTRAP_ABLACION` = 200) y **bootstrap por desarrollador** (`grupos_desarrollador.parquet`; si no está en `main` el lunes 7 a las 12:00, por juego, como limitación). Se decide el lunes 7 dic a las 14:00 y queda en `config.GRUPOS_FINALES`; la ablación completa se reporta siempre. | Criterio de parsimonia (§6 de los lineamientos: «entre más minimalista, mejor») fijado antes de ver resultados. |
 | **D-027** | **Aceptada el 2026-12-03.** **Definición de Pre\* para modelar:** prefijos `precio_`, `cat_`, `idi_` más `ficha_logros_log`, `ficha_tiene_logros`, `ficha_tiene_sitio` y `ficha_tiene_correo_soporte`. | La auditoría S1-09 muestra deriva por año en logros, sitio web y correo de soporte; el PR #38 señaló que no estaban en `VARIABLES_PRE_ASTERISCO`. |
-| **D-028** | **Clasificación (`y_bueno`):** umbral de decisión = el que maximiza F1 en validación; se reportan AUC, precisión y recall; baseline = prevalencia (AUC 0.5). | Métricas fijas para todos los modelos de clasificación. |
+| **D-028** | **Aceptada el 2026-12-06.** **Clasificación (`y_bueno`):** umbral de decisión = el que maximiza F1 en validación; se reportan AUC, precisión y recall; baseline = prevalencia (AUC 0.5). | Métricas fijas para todos los modelos de clasificación. |
 
 ## 7. Definición de terminado del Sprint 2
 
@@ -363,7 +365,7 @@ Notebooks: `06a` Luis · `06b` Filiberto · `06c` Diana · `06d` Alejandra · `0
 **Por qué esta tarea y por qué tú:** Las variables Pre* (precio, categorías, idiomas, logros, sitio web) son los valores **actuales** de la tienda, no los del lanzamiento (auditoría S1-09). Esta ablación responde si el modelo depende de ellas. Diana la hace porque escribió la auditoría Pre*. Empieza el sábado 5 con el mejor modelo base de la comparación y repite la corrida con `candidato-v1` apenas se congele el lunes 7 (un solo comando).
 
 **Qué se te pide (requisitos):**
-- `ablacion(datos, fabricaModelo, escenarios, nBootstrap=config.N_BOOTSTRAP_ABLACION)`: `escenarios` es un diccionario `nombre → lista de columnas a excluir`; devuelve una fila por escenario con RMSE, MAE y sesgo en validación, **ΔRMSE contra el modelo completo** y su error estándar (bootstrap de juegos de validación, el mismo remuestreo para ambos modelos).
+- `ablacion(datos, fabricaModelo, escenarios, nBootstrap=config.N_BOOTSTRAP_ABLACION)`: `escenarios` es un diccionario `nombre → lista de columnas a excluir`; devuelve una fila por escenario con RMSE, MAE y sesgo en validación, **ΔRMSE contra el modelo completo** y su error estándar (bootstrap pareado de validación por desarrollador, con `grupos_desarrollador`: el mismo remuestreo para ambos modelos; D-026).
 - Escenarios: `completo`; `sin_pre_asterisco` y `solo_pre_asterisco` (definición D-027: prefijos y columnas de `config.PRE_ASTERISCO_*`); y para cada grupo de `config.GRUPOS_VARIABLES`: `sin_<grupo>` y `solo_<grupo>`.
 - Tabla de ΔRMSE de `sin_pre_asterisco` **por año de lanzamiento de validación** (2021, 2022, 2023): si Pre* ayuda sobre todo en años viejos, es señal de acumulación posterior al lanzamiento.
 - Figura de ΔRMSE por grupo con barras de error (`05_ablacion_grupos.png`).
