@@ -33,7 +33,7 @@ Al resolver una pregunta en sesión, regístrala en [acuerdos](../acuerdos.md) c
 - **Dónde:** nube de Zoom de quien organizó la sesión (o carpeta compartida del equipo: _pendiente de definir_).
 - **Cómo compartir:** en Zoom → *Grabaciones* → *Compartir* → copiar el enlace (y el código de acceso, si lo tiene) en la columna *Grabación*.
 - **Caducidad:** revisa la política de retención de la cuenta de Zoom; si las grabaciones se borran automáticamente, descárgalas a la carpeta compartida.
-- El repositorio es público: no publiques aquí enlaces con códigos de acceso. Las grabaciones de 2026-11-22 y 2026-11-25 aún tienen su código en la tabla; quitarlos es la propuesta A-023 de la [revisión de estado](../revision-estado-2026-12-01.md).
+- El repositorio es público: no publiques aquí enlaces con códigos de acceso. Las grabaciones de 2026-11-22 y 2026-11-25 aún tienen su código en la tabla; no se quitan: el repositorio pasa a privado el 2026-12-13 a las 10:00 (A-023, ver [acuerdos.md](../acuerdos.md)).
 
 ## Nomenclatura
 
