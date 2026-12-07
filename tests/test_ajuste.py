@@ -183,3 +183,33 @@ def testAliasModelosArboles():
 
     assert "hgb" in set(tabla["modelo"])
     assert "HistGradientBoosting" not in set(tabla["modelo"])
+
+
+def testReglaExigeSuperarBaselines():
+    """Un candidato que no supera a B1 y B2 no se selecciona aunque sea el único."""
+
+    tabla = pd.DataFrame({
+        "modelo": ["B1_media_train", "B2_cohorte_previa", "ridge"],
+        "rmse": [0.14, 0.12, 0.13],
+        "mae": 0.0,
+        "sesgo": 0.0
+    })
+    tabla = marcarSuperaBaselines(tabla)
+
+    assert not tabla.set_index("modelo").loc["ridge", "supera_baselines"]
+
+    with pytest.raises(ValueError, match="Ningún candidato supera a B1 y B2"):
+        aplicarReglaSeleccion(tabla, pd.Series(dtype=float), {}, nBootstrap=10)
+
+
+def testReglaDescartaCandidatoBajoBaselines():
+    """Entre varios candidatos, solo compiten los que superan a los baselines."""
+
+    tabla, y, predicciones = _prediccionesValid({"hgb": 0.300, "ridge": 0.301})
+    tabla["supera_baselines"] = tabla["modelo"].eq("hgb")
+
+    resultado = aplicarReglaSeleccion(tabla, y, predicciones, nBootstrap=200).set_index("modelo")
+
+    assert not resultado.loc["ridge", "candidato"]
+    assert not resultado.loc["ridge", "seleccionado"]
+    assert resultado.loc["hgb", "seleccionado"]

@@ -7,9 +7,15 @@ Este módulo contiene las funciones puras que usa
 scripts/s2_comparar.py para juntar los resultados de 06a, 06b y 06c y
 aplicar la regla de selección de S2-04:
 
-    mejor RMSE en validación entre config.MODELOS_CANDIDATOS; si hay
-    modelos a menos de 1 error estándar del mejor, gana el más simple
-    según config.ORDEN_SIMPLICIDAD.
+    mejor RMSE en validación entre los modelos de
+    config.MODELOS_CANDIDATOS que superan a B1 y B2; si hay modelos a
+    menos de 1 error estándar del mejor, gana el más simple según
+    config.ORDEN_SIMPLICIDAD.
+
+La parte de la regla de S2-04 que dice "si dos familias empatan, se
+ajustan las dos con config.N_ITER_BUSQUEDA // 2 iteraciones" no se
+decide aquí: aplicarReglaSeleccion() deja en dentro_1ee los candidatos
+empatados con el mejor y scripts/s2_04_ajuste.py reparte la búsqueda.
 
 El error estándar es el de la diferencia de RMSE contra el mejor
 modelo, estimado con bootstrap pareado de los juegos de validación
@@ -192,7 +198,10 @@ def aplicarReglaSeleccion(tabla, y, predicciones, nBootstrap=None, semilla=None)
         seleccionado.
 
     Reglas:
-        1. Candidatos: config.MODELOS_CANDIDATOS presentes en la tabla.
+        1. Candidatos: config.MODELOS_CANDIDATOS presentes en la tabla
+           que superan a B1 y B2 (columna supera_baselines de
+           marcarSuperaBaselines(); si la tabla no la trae, no se
+           filtra). Si ningún candidato supera a los baselines, falla.
         2. El mejor es el de menor RMSE de validación.
         3. Un candidato está dentro de 1 error estándar si
            delta_rmse <= ee_delta; el mejor siempre lo está. Si un
@@ -206,10 +215,17 @@ def aplicarReglaSeleccion(tabla, y, predicciones, nBootstrap=None, semilla=None)
     tabla["candidato"] = tabla["modelo"].isin(config.MODELOS_CANDIDATOS)
     tabla["simplicidad"] = tabla["modelo"].map(config.ORDEN_SIMPLICIDAD)
 
+    if not tabla["candidato"].any():
+        raise ValueError("No hay modelos candidatos en la tabla")
+
+    # todo candidato debe superar a B1 y B2 (regla del equipo)
+    if "supera_baselines" in tabla.columns:
+        tabla["candidato"] &= tabla["supera_baselines"].astype(bool)
+
     candidatos = tabla.loc[tabla["candidato"]]
 
     if candidatos.empty:
-        raise ValueError("No hay modelos candidatos en la tabla")
+        raise ValueError("Ningún candidato supera a B1 y B2")
 
     mejor = candidatos.sort_values("rmse", kind="stable")["modelo"].iloc[0]
 
