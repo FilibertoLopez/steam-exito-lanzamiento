@@ -160,6 +160,10 @@ ORDEN_SIMPLICIDAD = {"B3_OLS": 0, "ridge": 1, "lasso": 2, "elasticnet": 2, "rf":
 ALIAS_MODELOS = {"RandomForest": "rf", "HistGradientBoosting": "hgb"}
 
 # --- Se llenan al congelar (NO editar a mano fuera de los PR indicados) ---
-PARAMS_CANDIDATO = {"modelo": None, "params": {}}                     # S2-04, dom 6 dic -> etiqueta candidato-v1
-PARAMS_CLASIFICADOR = {"modelo": None, "params": {}, "umbral": None}  # S2-09, lun 7 dic 12:00
+# "params" sustituye a PARAMS_BASE[modelo]; {} = parámetros base.
+# S2-04 (#50), 2026-12-07 -> etiqueta candidato-v1: HGB gana la regla de selección; la búsqueda
+# (07_bitacora_busqueda.csv) no mejora la validación por más de 1 EE, así que quedan los base (07_candidato.csv).
+PARAMS_CANDIDATO = {"modelo": "hgb", "params": {}}
+# S2-09 (#80, Alejandra): HGB con parámetros base; umbral que maximiza F1 en validación (D-028, 06d_params_clasificador.json).
+PARAMS_CLASIFICADOR = {"modelo": "hgb", "params": {}, "umbral": 0.25498891091928716}
 GRUPOS_FINALES = None   # tupla de grupos que se quedan (regla D-026); lun 7 dic 14:00
