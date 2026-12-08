@@ -123,15 +123,17 @@ MIN_JUEGOS_SUBGRUPO = 100         # análisis de errores por subgrupo (S2-07)
 MESES_SENSIBILIDAD_HISTORIAL = 24 # S2-06: sensibilidad de la madurez del historial
 
 # Rejillas para elegir la regularización (S2-02)
-ALPHAS_RIDGE = (0.001, 0.01, 0.1, 1, 10, 100, 1000)
+ALPHAS_RIDGE = (0.001, 0.01, 0.1, 1, 10, 100, 1000, 10000, 100000)  # S2-02: hasta 1e5 para que el óptimo no quede en el borde
 ALPHAS_LASSO = (0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1)
 L1_RATIOS = (0.1, 0.3, 0.5, 0.7, 0.9)
+CS_LOGISTICA = (0.001, 0.01, 0.1, 1, 10, 100)  # C = 1/lambda de la logística L2; incluye el valor base 1.0
+SCORING_LOGISTICA = "roc_auc"                  # criterio de la CV temporal para elegir C (AUC, D-028)
 
 # Parámetros base ("sin ajustar"): S2-02, S2-03, S2-09
 PARAMS_BASE = {
     "ridge": {"alpha": 1.0},
-    "lasso": {"alpha": 0.001},
-    "elasticnet": {"alpha": 0.001, "l1_ratio": 0.5},
+    "lasso": {"alpha": 0.001, "max_iter": 10000},
+    "elasticnet": {"alpha": 0.001, "l1_ratio": 0.5, "max_iter": 10000},  # max_iter: convergencia con alpha pequeño
     "logistica": {"C": 1.0, "max_iter": 1000},
     "rf": {"n_estimators": 300, "min_samples_leaf": 5, "max_features": 0.5, "n_jobs": -1},
     "hgb": {"learning_rate": 0.05, "max_iter": 300, "max_leaf_nodes": 31,
@@ -144,6 +146,12 @@ ESPACIO_BUSQUEDA = {
     "hgb": {"learning_rate": ("log", 0.02, 0.2), "max_iter": [200, 400, 800], "max_leaf_nodes": [15, 31, 63],
             "min_samples_leaf": [20, 50, 100], "l2_regularization": [0.0, 0.1, 1.0, 10.0]},
 }
+
+# Regla de selección de s2_comparar.py (S2-04): candidatos y orden de simplicidad (menor = más simple)
+MODELOS_CANDIDATOS = ("B3_OLS", "ridge", "lasso", "elasticnet", "rf", "hgb")
+ORDEN_SIMPLICIDAD = {"B3_OLS": 0, "ridge": 1, "lasso": 2, "elasticnet": 2, "rf": 3, "hgb": 4}
+# Nombres que usan los CSV de resultados -> nombre canónico de arriba (06c de S2-03)
+ALIAS_MODELOS = {"RandomForest": "rf", "HistGradientBoosting": "hgb"}
 
 # --- Se llenan al congelar (NO editar a mano fuera de los PR indicados) ---
 PARAMS_CANDIDATO = {"modelo": None, "params": {}}                     # S2-04, dom 6 dic -> etiqueta candidato-v1

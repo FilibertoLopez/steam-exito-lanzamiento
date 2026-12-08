@@ -1,0 +1,275 @@
+---
+titulo: Modelos lineales y ajuste de hiperparámetros
+estado: borrador
+notebook: notebooks/06b_modelos_lineales.ipynb
+---
+
+# Modelos lineales y ajuste de hiperparámetros
+
+Esta sección documenta los modelos lineales regularizados del Sprint 2 (S2-02) y, más adelante, el ajuste de hiperparámetros del modelo candidato (S2-04). Todos los modelos se evalúan con el marco común descrito en [07-exploracion-modelos.md](07-exploracion-modelos.md): la misma muestra, la misma partición temporal, las mismas métricas y los mismos modelos base.
+
+## Modelos lineales
+
+### Objetivo
+
+Los modelos base de S2-01 muestran que una regresión lineal sin regularizar (B3, OLS) reduce el error respecto a las referencias que solo usan la media del objetivo. Esta etapa evalúa si **penalizar la magnitud de los coeficientes** mejora la generalización hacia juegos lanzados después del periodo de entrenamiento y, en el caso de Lasso y ElasticNet, si permite identificar un subconjunto reducido de variables relevantes.
+
+Se ajustan cuatro modelos:
+
+- Ridge (penalización L2) para `y_pct_pos`.
+- Lasso (penalización L1) para `y_pct_pos`.
+- ElasticNet (combinación de L1 y L2) para `y_pct_pos`.
+- Regresión logística con penalización L2 para `y_bueno`.
+
+### Datos y protocolo
+
+Los modelos usan los datos que devuelve `prepararDatos(incluirPrueba=False)`: los conjuntos de entrenamiento y validación, con las mismas variables predictoras que B3 (ver la sección *Partición de evaluación* de [07-exploracion-modelos.md](07-exploracion-modelos.md)). Las variables Pre\* se conservan; su efecto se evalúa en la ablación (S2-05 y S2-06).
+
+De acuerdo con D-024, toda elección de hiperparámetros y toda comparación entre modelos se hace dentro de entrenamiento (validación cruzada temporal) o en validación. El conjunto de prueba no existe en los objetos de datos y se abre una sola vez en S2-07.
+
+### Preprocesamiento dentro del Pipeline
+
+Cada modelo se construye como un `Pipeline` de scikit-learn con tres pasos, igual que B3:
+
+1. `SimpleImputer(strategy="median", add_indicator=True)`: imputa los faltantes con la mediana y agrega un indicador de ausencia por variable con faltantes (por ejemplo, `dev_pct_pos_previo` en desarrolladores sin juegos previos).
+2. `StandardScaler()`: estandariza cada variable con media 0 y desviación estándar 1.
+3. El modelo lineal.
+
+La imputación y la estandarización van **dentro** del `Pipeline` para que sus parámetros (medianas, medias y desviaciones) se calculen solo con los datos con los que se ajusta el modelo. Si se calcularan con toda la muestra, información de validación entraría al entrenamiento. Una prueba unitaria verifica que la media aprendida por el escalador coincide con la media de entrenamiento.
+
+La estandarización es además necesaria para la regularización: la penalización actúa sobre la magnitud de los coeficientes, y sin una escala común las variables medidas en unidades grandes quedarían penalizadas de forma distinta a las demás.
+
+Las funciones `construirRidge()`, `construirLasso()`, `construirElasticNet()` y `construirLogistica()` de `modelos_lineales.py` devuelven estos `Pipeline` sin ajustar, con los parámetros base de `config.PARAMS_BASE`.
+
+### Formulación
+
+Para la regresión, los tres modelos minimizan el error cuadrático más una penalización sobre los coeficientes estandarizados $\beta_1, \dots, \beta_p$ (el intercepto no se penaliza).
+
+**Ridge:**
+
+$$
+\min_{\beta}\ \sum_{i=1}^{n}(y_i-\hat{y}_i)^2 + \alpha\sum_{j=1}^{p}\beta_j^2
+$$
+
+La penalización L2 reduce todos los coeficientes hacia cero sin anularlos, lo que estabiliza la estimación cuando hay variables correlacionadas (por ejemplo, entre bloques de géneros y categorías).
+
+**Lasso:**
+
+$$
+\min_{\beta}\ \frac{1}{2n}\sum_{i=1}^{n}(y_i-\hat{y}_i)^2 + \alpha\sum_{j=1}^{p}|\beta_j|
+$$
+
+La penalización L1 puede llevar coeficientes exactamente a cero, por lo que el modelo realiza una selección de variables.
+
+**ElasticNet:**
+
+$$
+\min_{\beta}\ \frac{1}{2n}\sum_{i=1}^{n}(y_i-\hat{y}_i)^2 + \alpha\,\rho\sum_{j=1}^{p}|\beta_j| + \frac{\alpha(1-\rho)}{2}\sum_{j=1}^{p}\beta_j^2
+$$
+
+Donde $\rho$ corresponde al parámetro `l1_ratio`. Con $\rho = 1$ el modelo equivale a Lasso y con $\rho = 0$, a una penalización solo L2 (como Ridge, aunque en otra escala de $\alpha$). La combinación conserva la selección de variables de Lasso y reparte mejor el peso entre variables correlacionadas.
+
+Las expresiones siguen la parametrización de scikit-learn. Ridge no divide la suma de cuadrados entre $2n$, mientras que Lasso y ElasticNet sí; por eso un mismo valor de $\alpha$ no representa la misma fuerza de regularización en ambos casos y las rejillas de la Tabla 7b.1 son distintas.
+
+En los tres casos, $\alpha$ controla la fuerza de la regularización: valores grandes producen modelos más simples (más sesgo, menos varianza) y valores pequeños se acercan a OLS.
+
+**Regresión logística (L2):**
+
+Para el objetivo binario `y_bueno` se estima
+
+$$
+\hat{p}_i = \frac{1}{1+e^{-(\beta_0+\sum_{j}\beta_j x_{ij})}}
+$$
+
+minimizando la log-verosimilitud negativa con penalización L2. En scikit-learn la fuerza de la penalización se expresa como $C = 1/\lambda$: valores pequeños de $C$ implican más regularización.
+
+### Elección de la regularización
+
+El valor de $\alpha$ (y de `l1_ratio` en ElasticNet) se elige con validación cruzada temporal **dentro de entrenamiento**, mediante `cvTemporal()` con `config.CV_TEMPORAL_SPLITS` divisiones (cinco ventanas de entrenamiento crecientes). Para cada combinación de la rejilla se calcula el RMSE medio de los cinco folds y se elige la de menor RMSE medio.
+
+**Tabla 7b.1. Rejillas de hiperparámetros de los modelos lineales.**
+
+| Modelo | Hiperparámetro | Valores evaluados | Valor base |
+|---|---|---|---:|
+| Ridge | `alpha` | 0.001, 0.01, 0.1, 1, 10, 100, 1000, 10000, 100000 | 1.0 |
+| Lasso | `alpha` | 0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1 | 0.001 |
+| ElasticNet | `alpha` | 0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1 | 0.001 |
+| ElasticNet | `l1_ratio` | 0.1, 0.3, 0.5, 0.7, 0.9 | 0.5 |
+| Logística | `C` | 0.001, 0.01, 0.1, 1, 10, 100 | 1.0 |
+
+Fuente: `config.ALPHAS_RIDGE`, `config.ALPHAS_LASSO`, `config.L1_RATIOS`, `config.CS_LOGISTICA` y `config.PARAMS_BASE` en [config.py](../src/steam_exito/config.py).
+
+La rejilla original de Ridge terminaba en 1000 y la validación cruzada elegía justo ese extremo, señal de que el óptimo podía estar fuera de la rejilla. Se amplió en saltos de una década hasta $10^5$: el RMSE medio vuelve a subir desde $10^4$ (Figura 7b.1), así que el valor elegido queda en el interior. Lasso y ElasticNet usan `max_iter = 10000` para que el descenso por coordenadas converja con los valores pequeños de $\alpha$.
+
+Para la regresión logística, $C$ se elige con el mismo esquema de validación cruzada temporal, pero con el criterio `config.SCORING_LOGISTICA` (AUC medio de los folds), que es la métrica de discriminación de D-028. La rejilla `config.CS_LOGISTICA` tiene seis valores en escala logarítmica, de 0.001 a 100, e incluye el valor base $C = 1$: los valores pequeños imponen una regularización fuerte y los grandes se acercan a una logística sin penalizar. La precisión y el recall no se usan para elegir $C$ porque dependen del umbral, que se fija después en validación con F1.
+
+Una vez elegidos los hiperparámetros, cada modelo se reajusta con **todo el conjunto de entrenamiento** y se evalúa en entrenamiento y validación.
+
+### Métricas y brecha de generalización
+
+Se reportan las métricas definidas en [07-exploracion-modelos.md](07-exploracion-modelos.md): RMSE, MAE y sesgo (media de $y - \hat{y}$) para regresión; AUC, precisión, recall, umbral y prevalencia para clasificación. El umbral de la regresión logística se elige maximizando F1 en validación (D-028).
+
+Además, para cada modelo de regresión se reporta la **brecha de generalización**:
+
+$$
+\text{Brecha} = RMSE_{valid} - RMSE_{train}
+$$
+
+Una brecha positiva y grande indica sobreajuste. Debe interpretarse con cuidado: en los modelos base, el RMSE de validación es menor que el de entrenamiento (Tabla 7.2 de [07-exploracion-modelos.md](07-exploracion-modelos.md)) porque ambos conjuntos corresponden a periodos distintos, con distinta distribución del objetivo. Por eso la brecha de los modelos regularizados se compara contra la de B3 (OLS) y no contra cero.
+
+### Comparación con los modelos base
+
+Cada modelo se compara con los modelos base de S2-01 en validación:
+
+**Tabla 7b.2. Referencias de los modelos base en validación.**
+
+| Modelo base | RMSE | MAE | Sesgo |
+|---|---:|---:|---:|
+| B1 - Media de train | 0.145354 | 0.122433 | +0.050301 |
+| B2 - Cohorte previa | 0.136461 | 0.108944 | +0.003659 |
+| B3 - OLS | 0.130139 | 0.104430 | +0.027666 |
+
+Fuente: [06a_baselines.csv](../reports/metrics/06a_baselines.csv).
+
+La columna `supera_baselines` indica si el modelo obtiene un RMSE de validación menor que **B1 y B2**, las dos referencias que no usan las características individuales de los juegos (el mismo criterio que S2-04 exige al candidato). La comparación contra B3 se reporta por separado, porque mide el beneficio específico de la regularización frente a OLS.
+
+### Resultados de regresión
+
+**Tabla 7b.3. Desempeño de los modelos lineales regularizados.**
+
+| Modelo | Hiperparámetros elegidos | Conjunto | RMSE | MAE | Sesgo | Brecha | Supera B1 y B2 | Supera B3 |
+|---|---|---|---:|---:|---:|---:|---|---|
+| Ridge | $\alpha = 1000$ | Train | 0.142208 | 0.111405 | 0.000000 | | | |
+| Ridge | $\alpha = 1000$ | Valid | 0.131540 | 0.105809 | +0.030331 | −0.010668 | Sí | No |
+| Lasso | $\alpha = 0.001$ | Train | 0.142451 | 0.111621 | 0.000000 | | | |
+| Lasso | $\alpha = 0.001$ | Valid | 0.131309 | 0.105748 | +0.030055 | −0.011143 | Sí | No |
+| ElasticNet | $\alpha = 0.003$, `l1_ratio` $= 0.5$ | Train | 0.142938 | 0.112032 | 0.000000 | | | |
+| ElasticNet | $\alpha = 0.003$, `l1_ratio` $= 0.5$ | Valid | 0.132051 | 0.106484 | +0.030947 | −0.010887 | Sí | No |
+| B3 - OLS (referencia) | — | Valid | 0.130139 | 0.104430 | +0.027666 | −0.011746 | Sí | — |
+
+Fuente: [06b_lineales_validacion.csv](../reports/metrics/06b_lineales_validacion.csv) y [06a_baselines.csv](../reports/metrics/06a_baselines.csv). Brecha = RMSE de validación − RMSE de train.
+
+**Figura 7b.1. RMSE medio de la validación cruzada temporal según $\alpha$.**
+
+![RMSE de la validación cruzada temporal según alpha](../reports/figures/06b_lineales_alpha.png)
+
+Cada punto es el RMSE medio de los cinco folds de `cvTemporal` dentro de train; las barras marcan ±1 error estándar entre folds. ElasticNet se muestra con el `l1_ratio` elegido. Ridge y Lasso/ElasticNet usan escalas de $\alpha$ distintas (ver *Formulación*), por lo que las curvas no se comparan punto a punto. Fuente: [06b_lineales_cv.csv](../reports/metrics/06b_lineales_cv.csv).
+
+Lectura de los resultados:
+
+- **Los tres modelos superan a B1 y B2, pero ninguno mejora a OLS.** En validación, Lasso queda 0.90 % por encima del RMSE de B3, Ridge 1.08 % y ElasticNet 1.47 %. Con bootstrap pareado de los juegos de validación, las tres diferencias son mayores que un error estándar (Tabla 7b.6).
+- **La curva de $\alpha$ es casi plana.** En Ridge, el RMSE de la CV apenas cambia entre $\alpha = 0.001$ y $\alpha = 1000$ (de 0.143539 a 0.142495, menos que un error estándar entre folds) y crece a partir de $10^4$. En Lasso y ElasticNet el error sube con claridad desde $\alpha = 0.01$, cuando la penalización empieza a eliminar variables útiles. La regularización elegida por la CV mejora a OLS dentro de train por muy poco, y esa ventaja no se traslada al periodo de validación.
+- **El sesgo no se corrige.** Todos los modelos subestiman en validación (sesgo ≈ +0.03, un poco más que B3). La regularización encoge los coeficientes hacia la media de train, que es menor que la de validación (0.764 frente a 0.815), así que no ayuda con el cambio de nivel del objetivo en el tiempo, que es el problema principal.
+- **No hay sobreajuste que corregir.** Las brechas son negativas, como la de B3, porque validación es un periodo con menor dispersión del objetivo; la de los modelos regularizados es entre 0.0006 y 0.0011 menos negativa que la de OLS. Con 95 variables (101 con los indicadores de ausencia) y 20 098 juegos de entrenamiento, OLS tiene poca varianza y la penalización solo añade sesgo.
+
+### Variables seleccionadas por Lasso y ElasticNet
+
+La tabla de coeficientes reporta, para Lasso y ElasticNet con sus hiperparámetros elegidos, el coeficiente estandarizado de cada variable y si sobrevive (coeficiente distinto de cero). Los coeficientes están en la escala estandarizada, por lo que su magnitud indica el cambio en `y_pct_pos` asociado a una desviación estándar de la variable, manteniendo las demás constantes.
+
+Lasso conserva 68 de las 101 columnas de entrada (las 95 variables más 6 indicadores de ausencia) y ElasticNet, 63. Por grupo, sobreviven en Lasso 27 de 44 categorías, 12 de 15 géneros, 7 de 9 variables de ficha, 7 de 8 de idiomas, 5 de 8 de precio, 5 de 7 de publisher, 4 de 5 de desarrollador y 1 de 5 de fecha. Las variables de calendario (mes, día de la semana, fin de semana) prácticamente desaparecen: el mes de lanzamiento no aporta información una vez consideradas las demás.
+
+**Tabla 7b.4. Las 15 variables con mayor coeficiente en Lasso.**
+
+| Variable | Grupo | Coeficiente Lasso | Coeficiente ElasticNet |
+|---|---|---:|---:|
+| `precio_pct_cohorte` | precio | +0.036238 | +0.021951 |
+| `pub_pct_pos_previo` | publisher | +0.025333 | +0.025400 |
+| `precio_es_gratis` | precio | +0.017931 | +0.018757 |
+| `cat_steam_cloud` | categorias | +0.013676 | +0.013019 |
+| `dev_pct_pos_previo` | desarrollador | +0.012464 | +0.012175 |
+| `gen_mkt_EarlyAccess` | generos | −0.011553 | −0.011040 |
+| `gen_Casual` | generos | +0.010690 | +0.010151 |
+| `precio_log` | precio | −0.010438 | 0 |
+| `gen_n_generos` | generos | −0.009488 | −0.008609 |
+| `cat_multi_player` | categorias | −0.009337 | −0.008491 |
+| `ficha_mac` | ficha | +0.008210 | +0.007823 |
+| `ficha_aviso_adulto` | ficha | +0.007759 | +0.007550 |
+| `idi_tiene_chino` | idiomas | +0.007640 | +0.007739 |
+| `precio_rango` | precio | −0.007635 | −0.003006 |
+| `cat_n_otras` | categorias | +0.007604 | +0.006491 |
+
+Fuente: [06b_lasso_coeficientes.csv](../reports/metrics/06b_lasso_coeficientes.csv) (todas las variables, con grupo y si sobreviven en cada modelo).
+
+Las variables de precio relativo a la cohorte y el historial de reseñas del publisher y del desarrollador encabezan la lista; también pesan la gratuidad, Steam Cloud y, en sentido negativo, el acceso anticipado y el modo multijugador. `precio_log` y `precio_pct_cohorte` están correlacionadas: Lasso conserva ambas y ElasticNet anula `precio_log` y reparte el peso en `precio_pct_cohorte`, un ejemplo de lo inestable que es la selección entre variables correlacionadas.
+
+Esta tabla alimenta la interpretación de S2-08. Sus coeficientes describen asociaciones condicionales dentro del modelo y no deben leerse como efectos causales; además, cuando dos variables están correlacionadas, Lasso puede conservar una y descartar la otra de forma arbitraria.
+
+### Resultados de clasificación
+
+**Tabla 7b.5. Desempeño de la regresión logística L2 ($C = 0.1$).**
+
+| Modelo | Conjunto | AUC | Precisión | Recall | Umbral | Prevalencia |
+|---|---|---:|---:|---:|---:|---:|
+| Logística L2 | Train | 0.735925 | 0.376374 | 0.742340 | 0.228128 | 0.250075 |
+| Logística L2 | Valid | 0.711792 | 0.361800 | 0.743396 | 0.228128 | 0.245883 |
+
+Fuente: [06b_lineales_clasificacion.csv](../reports/metrics/06b_lineales_clasificacion.csv) (mismas columnas del contrato de clasificación).
+
+Referencias: la prevalencia constante obtiene un AUC de 0.5 y la cohorte previa, 0.505265 en validación ([06a_baselines_clasificacion.csv](../reports/metrics/06a_baselines_clasificacion.csv)).
+
+La CV temporal eligió $C = 0.1$ (AUC medio 0.711632), aunque la curva es plana entre $C = 0.01$ y $C = 100$; solo $C = 0.001$ empeora con claridad. En validación, la logística alcanza un AUC de 0.712, muy por encima de las dos referencias. El umbral que maximiza F1 (0.228) queda por debajo de la prevalencia, por lo que el clasificador favorece el recall: identifica 74 % de los juegos del cuartil superior con una precisión de 36 %. La brecha de AUC entre train y validación (0.024) es pequeña.
+
+El umbral de F1 se eligió con los mismos juegos de validación en los que se miden la precisión, el recall y el F1 de la fila `valid`, así que esas tres cifras son optimistas: es lo acordado en D-028, y la estimación sin ese sesgo es la de prueba (S2-07), con el umbral ya fijo. El AUC no depende del umbral y no tiene este sesgo.
+
+Como en las referencias, la prevalencia de `y_bueno` es 0.25 en cada año por construcción (cuartil superior de la cohorte), así que la cohorte previa no aporta información sobre la prevalencia; la comparación útil es contra el AUC de 0.5.
+
+### Comparación conjunta en validación
+
+**Tabla 7b.6. Comparación de los modelos en validación.**
+
+| Modelo | RMSE | MAE | Sesgo | Brecha | Supera B1 y B2 | Simplicidad | Seleccionado |
+|---|---:|---:|---:|---:|---|---:|---|
+| HGB - Gradient boosting | 0.124297 | 0.096733 | +0.013067 | +0.004172 | Sí | 4 | **Sí** |
+| RF - Bosque aleatorio | 0.126017 | 0.100089 | +0.020566 | +0.029168 | Sí | 3 | No |
+| B3 - OLS | 0.130139 | 0.104430 | +0.027666 | −0.011746 | Sí | 0 | No |
+| Lasso | 0.131309 | 0.105748 | +0.030055 | −0.011143 | Sí | 2 | No |
+| Ridge | 0.131540 | 0.105809 | +0.030331 | −0.010668 | Sí | 1 | No |
+| ElasticNet | 0.132051 | 0.106484 | +0.030947 | −0.010887 | Sí | 2 | No |
+| B2 - Cohorte previa | 0.136461 | 0.108944 | +0.003659 | — | No | — | — |
+| B1 - Media de train | 0.145354 | 0.122433 | +0.050301 | −0.015023 | No | — | — |
+
+Fuente: [06_comparacion_validacion.csv](../reports/metrics/06_comparacion_validacion.csv), que junta [06a_baselines.csv](../reports/metrics/06a_baselines.csv), [06b_lineales_validacion.csv](../reports/metrics/06b_lineales_validacion.csv) y [06c_arboles_validacion.csv](../reports/metrics/06c_arboles_validacion.csv) (S2-03, parámetros base).
+
+`s2_comparar.py` aplica la regla de selección de S2-04: entre los candidatos de `config.MODELOS_CANDIDATOS` gana el de menor RMSE en validación, salvo que otro más simple (`config.ORDEN_SIMPLICIDAD`: OLS < Ridge < Lasso = ElasticNet < bosque aleatorio < gradient boosting) quede a menos de 1 error estándar. Solo compiten los candidatos que superan a B1 y B2 (columna `supera_baselines`); si ninguno los supera, el script se detiene con un error en vez de elegir uno. El error estándar es el de la diferencia de RMSE contra el mejor modelo, con bootstrap pareado de los 4 311 juegos de validación (`config.N_BOOTSTRAP_ABLACION` = 200 remuestras, las mismas para ambos modelos).
+
+El seleccionado es **HGB**, con un RMSE 4.5 % menor que el de OLS y un sesgo menor que el de cualquier modelo lineal. Por ahora `06c` no trae predicciones de validación, así que la tabla publicada no calcula el error estándar contra HGB. Una estimación aparte, reajustando los dos modelos de árboles con los parámetros base de S2-03, da para RF una diferencia de +0.00172 con un error estándar de 0.00049, y para OLS +0.00584 con un error estándar de 0.00071. Ninguno queda a menos de 1 error estándar, por lo que la selección no cambia. Cuando S2-03 publique `06c_predicciones_valid.csv`, la tabla incluirá estas columnas. Mientras tanto, la tabla publicada se generó con `--provisional` (columna `provisional` = True) y no sirve para congelar `candidato-v1`: sin esa bandera, `s2_comparar.py` se detiene si falta `06c_arboles_validacion.csv` o si algún candidato no tiene predicciones de validación.
+
+Si dos familias quedan a menos de 1 error estándar del mejor, la regla de S2-04 ajusta las dos con `config.N_ITER_BUSQUEDA // 2` iteraciones cada una; ese reparto lo hace `s2_04_ajuste.py` a partir de la columna `dentro_1ee`.
+
+Entre los modelos lineales, las diferencias de Lasso, Ridge y ElasticNet contra OLS (+0.00117, +0.00140 y +0.00191) también superan un error estándar (0.00023, 0.00018 y 0.00031). El error estándar pareado es pequeño porque los modelos lineales hacen predicciones muy parecidas.
+
+### Conclusiones de los modelos lineales
+
+- Con esta muestra y estas variables, **la regularización no mejora la generalización**: OLS sigue siendo el mejor modelo lineal en validación, y Ridge, Lasso y ElasticNet quedan entre 0.9 % y 1.5 % por encima de su RMSE.
+- El límite de los modelos lineales es el sesgo, no la varianza: todos subestiman en validación (≈ +0.03) porque el nivel de `y_pct_pos` sube con el tiempo. Esto apoya reajustar el modelo final con train ∪ validación (D-025) y probar modelos no lineales (S2-03).
+- Lasso aporta interpretación más que precisión: conserva 68 de 101 columnas, descarta el calendario de lanzamiento y destaca el precio relativo, el historial del publisher y del desarrollador, la gratuidad y Steam Cloud. Esto alimenta S2-08.
+- La logística L2 discrimina bien el cuartil superior (AUC 0.712 en validación) y es la referencia para el clasificador de S2-09.
+- En la comparación conjunta, los árboles superan a todos los modelos lineales y HGB pasa a S2-04 como modelo por ajustar.
+
+### Reproducibilidad
+
+Los resultados de esta sección se generan desde la raíz del repositorio con:
+
+```bash
+python scripts/s2_02_lineales.py
+python scripts/s2_comparar.py                 # definitiva: exige 06c y predicciones de todos los candidatos
+python scripts/s2_comparar.py --provisional   # mientras 06c no traiga predicciones de validación
+```
+
+Archivos generados:
+
+- `reports/metrics/06b_lineales_validacion.csv`: métricas de regresión, hiperparámetros, brecha y comparación con los baselines.
+- `reports/metrics/06b_lineales_clasificacion.csv`: métricas de la logística.
+- `reports/metrics/06b_lineales_cv.csv`: bitácora de la validación cruzada temporal (todas las combinaciones, con el valor de cada fold).
+- `reports/metrics/06b_lasso_coeficientes.csv`: coeficientes de Lasso y ElasticNet.
+- `reports/metrics/06b_predicciones_valid.csv`: predicciones de validación de OLS y de los modelos regularizados (para el bootstrap de `s2_comparar.py`).
+- `reports/metrics/06_comparacion_validacion.csv`: comparación conjunta y regla de selección.
+- `reports/figures/06b_lineales_alpha.png`: Figura 7b.1.
+
+`s2_02_lineales.py` tarda alrededor de 100 segundos con la muestra real (criterio de aceptación: menos de 5 minutos). `s2_comparar.py` necesita que antes se haya corrido `s2_01_baselines.py`.
+
+La presentación de los resultados está en el notebook [06b_modelos_lineales.ipynb](../notebooks/06b_modelos_lineales.ipynb).
+
+## Ajuste de hiperparámetros
+
+_Pendiente (S2-04)._
