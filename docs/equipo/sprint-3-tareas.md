@@ -9,7 +9,7 @@ actualizado: 2026-12-01
 
 **Meta:** reporte completo el **domingo 13 de diciembre**, repositorio reproducible con la etiqueta `v1.0-entrega` y presentación ejecutiva el **martes 15 de diciembre** (15 minutos de exposición y 5 de preguntas; los cuatro exponen).
 
-> **Fechas:** la entrega del reporte y del repositorio es el domingo 13, a más tardar a las 11:59 p. m. (D-032, confirmada el 2026-12-03; el PDF de lineamientos decía martes 8). Falta confirmar la hora y el orden de la presentación del martes 15 (A-022). El Sprint 2 cierra el jueves 10, así que **las secciones se redactan conforme terminan las tareas del Sprint 2**; el Sprint 3 es ensamble, verificación y presentación.
+> **Fechas:** la entrega del reporte y del repositorio es el domingo 13, a más tardar a las 11:59 p. m. (D-032, confirmada el 2026-12-03; el PDF de lineamientos decía martes 8). La presentación es el martes 15 de diciembre, de 10:00 a 12:45, en el salón 111 de Río Hondo (A-022, confirmado el 2026-12-08). El Sprint 2 cierra el jueves 10, así que **las secciones se redactan conforme terminan las tareas del Sprint 2**; el Sprint 3 es ensamble, verificación y presentación.
 
 ## 1. Cómo se reparte el reporte
 
@@ -41,7 +41,7 @@ La estructura sigue los 15 apartados de §4.1.1 de los lineamientos. Cada secci�
 | **Sáb 12 dic** | PR y merge de todas las secciones (S3-01 a S3-07) · verificación de cifras (S3-09) · lectura cruzada (S3-18) · cierre del repositorio (S3-10, S3-11) |
 | **Dom 13 dic** | Correcciones · congelado del reporte · prueba de reproducibilidad (S3-12) · **entrega de reporte y repositorio** |
 | **Lun 14 dic** | Presentación terminada · dos ensayos cronometrados y ronda de preguntas (S3-17) |
-| **Mar 15 dic** | **Presentación** |
+| **Mar 15 dic** | **Presentación**, de 10:00 a 12:45, salón 111 de Río Hondo |
 
 Las tareas S3-01, S3-02 y S3-04 pueden empezar antes, en cuanto termine la tarea del Sprint 2 de la que dependen (ver «Inicio» en cada una).
 
