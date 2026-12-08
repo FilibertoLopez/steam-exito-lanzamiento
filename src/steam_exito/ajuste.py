@@ -139,7 +139,7 @@ def marcarSuperaBaselines(tabla, baselines=("B1_media_train", "B2_cohorte_previa
     return tabla
 
 
-def errorEstandarDiferencia(y, prediccionA, prediccionB, nBootstrap=None, semilla=None):
+def errorEstandarDiferencia(y, prediccionA, prediccionB, nBootstrap=None, semilla=None, grupos=None):
     """Estima la diferencia de RMSE entre dos modelos y su error estándar.
 
     Entradas:
@@ -148,6 +148,8 @@ def errorEstandarDiferencia(y, prediccionA, prediccionB, nBootstrap=None, semill
         nBootstrap: número de remuestras; por omisión
             config.N_BOOTSTRAP_ABLACION.
         semilla: por omisión config.SEMILLA.
+        grupos: opcional, grupo de cada observación (por ejemplo
+            grupo_dev de grupos_desarrollador.parquet), alineado con y.
 
     Salida:
         Tupla (diferencia, errorEstandar) con
@@ -159,6 +161,10 @@ def errorEstandarDiferencia(y, prediccionA, prediccionB, nBootstrap=None, semill
         Bootstrap pareado: cada remuestra toma los mismos juegos para
         ambos modelos, por lo que el error estándar refleja solo la
         variación de la diferencia (no la de cada RMSE por separado).
+        Con grupos, el bootstrap remuestrea grupos completos (todos los
+        juegos de un desarrollador entran o salen juntos), lo que toma en
+        cuenta la correlación dentro de cada desarrollador. Sin grupos, el
+        resultado no cambia respecto a la versión por juego.
     """
 
     if nBootstrap is None:
@@ -183,12 +189,33 @@ def errorEstandarDiferencia(y, prediccionA, prediccionB, nBootstrap=None, semill
     diferencia = float(np.sqrt(errorA.mean()) - np.sqrt(errorB.mean()))
 
     generador = np.random.default_rng(semilla)
-    indices = generador.integers(0, len(y), size=(nBootstrap, len(y)))
 
-    remuestras = (
-        np.sqrt(errorA[indices].mean(axis=1))
-        - np.sqrt(errorB[indices].mean(axis=1))
-    )
+    if grupos is None:
+        indices = generador.integers(0, len(y), size=(nBootstrap, len(y)))
+
+        remuestras = (
+            np.sqrt(errorA[indices].mean(axis=1))
+            - np.sqrt(errorB[indices].mean(axis=1))
+        )
+
+        return diferencia, float(remuestras.std(ddof=1))
+
+    codigos, unicos = pd.factorize(np.asarray(grupos))
+
+    if len(codigos) != len(y) or (codigos < 0).any():
+        raise ValueError("grupos debe tener un valor no nulo por observación")
+
+    nGrupos = len(unicos)
+    remuestras = np.empty(nBootstrap)
+
+    for posicion in range(nBootstrap):
+        # peso de cada juego = veces que su grupo sale en la remuestra
+        pesos = np.bincount(generador.integers(0, nGrupos, nGrupos), minlength=nGrupos)[codigos]
+        total = pesos.sum()
+        remuestras[posicion] = (
+            np.sqrt((pesos * errorA).sum() / total)
+            - np.sqrt((pesos * errorB).sum() / total)
+        )
 
     return diferencia, float(remuestras.std(ddof=1))
 

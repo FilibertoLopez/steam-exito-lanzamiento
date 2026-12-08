@@ -280,20 +280,22 @@ Convertir la comparación de modelos en un **modelo candidato** con hiperparáme
 
 `s2_04_ajuste.py` aplica la regla de selección de S2-04 a los candidatos de `config.MODELOS_CANDIDATOS` que superan a B1 y B2: gana el de menor RMSE en validación, salvo que otro más simple quede a menos de 1 error estándar de la diferencia (bootstrap pareado con las mismas `config.N_BOOTSTRAP_ABLACION` = 200 remuestras para ambos modelos). Como `06c` todavía no publica predicciones de validación, el script reajusta RF y HGB con `config.PARAMS_BASE` en train y comprueba que reproducen el RMSE de `06c_arboles_validacion.csv` (diferencia menor que $10^{-9}$) antes de usarlas. Así, a diferencia de la tabla provisional de `06_comparacion_validacion.csv`, todos los candidatos tienen su error estándar.
 
-**Tabla 7b.7.** Regla de selección en validación (4,311 juegos). $\Delta$RMSE es la diferencia contra HGB y EE su error estándar.
+**Tabla 7b.7.** Regla de selección en validación (4,311 juegos). $\Delta$RMSE es la diferencia contra HGB; EE es su error estándar con bootstrap por juego (el de la regla) y EE dev, con bootstrap por desarrollador (robustez).
 
-| Modelo | RMSE valid | Supera B1 y B2 | $\Delta$RMSE vs. HGB | EE | Dentro de 1 EE |
-|---|---:|:---:|---:|---:|:---:|
-| HGB - Gradient boosting | 0.124297 | Sí | 0 | — | **Seleccionado** |
-| RF - Bosque aleatorio | 0.126017 | Sí | +0.00172 | 0.00049 | No |
-| B3 - OLS | 0.130139 | Sí | +0.00584 | 0.00071 | No |
-| Lasso | 0.131309 | Sí | +0.00701 | 0.00071 | No |
-| Ridge | 0.131540 | Sí | +0.00724 | 0.00073 | No |
-| ElasticNet | 0.132051 | Sí | +0.00775 | 0.00073 | No |
-| B2 - Cohorte previa | 0.136461 | — | — | — | — |
-| B1 - Media de train | 0.145354 | — | — | — | — |
+| Modelo | RMSE valid | Supera B1 y B2 | $\Delta$RMSE vs. HGB | EE | EE dev | Dentro de 1 EE |
+|---|---:|:---:|---:|---:|---:|:---:|
+| HGB - Gradient boosting | 0.124297 | Sí | 0 | — | — | **Seleccionado** |
+| RF - Bosque aleatorio | 0.126017 | Sí | +0.00172 | 0.00049 | 0.00060 | No |
+| B3 - OLS | 0.130139 | Sí | +0.00584 | 0.00071 | 0.00102 | No |
+| Lasso | 0.131309 | Sí | +0.00701 | 0.00071 | 0.00105 | No |
+| Ridge | 0.131540 | Sí | +0.00724 | 0.00073 | 0.00104 | No |
+| ElasticNet | 0.132051 | Sí | +0.00775 | 0.00073 | 0.00107 | No |
+| B2 - Cohorte previa | 0.136461 | — | — | — | — | — |
+| B1 - Media de train | 0.145354 | — | — | — | — | — |
 
 Fuente: [07_seleccion.csv](../reports/metrics/07_seleccion.csv).
+
+**Robustez con bootstrap por desarrollador.** La regla usa el bootstrap por juego, pero los juegos de un mismo desarrollador no son independientes. Con `grupos_desarrollador.parquet` (S2-00; 3,633 desarrolladores en validación) el mismo contraste remuestrea desarrolladores completos (`errorEstandarDiferencia(..., grupos=...)`, columna `ee_delta_dev`). Los errores estándar suben entre 20 % y 50 %, pero ningún candidato entra en la franja de 1 EE (columna `dentro_1ee_dev`): RF queda a 2.9 EE y OLS a 5.7 EE. La selección de HGB se sostiene, igual que la conclusión de S2-02 de que ninguna regularización mejora a OLS (revisión de #79).
 
 HGB queda por delante de RF por 3.5 errores estándar y de OLS por 8, así que ningún modelo más simple entra en la franja de 1 EE y no hay empate entre familias: HGB recibe las `config.N_ITER_BUSQUEDA` = 40 iteraciones completas (con empate entre Lasso y ElasticNet, la única pareja con la misma simplicidad, cada uno recibiría 20; `ajuste.modelosPorAjustar`).
 
@@ -326,8 +328,9 @@ La mejor combinación se reajusta con todo train y se compara en validación con
 | HGB base (`PARAMS_BASE`) | 0.124297 |
 | HGB con la mejor combinación de la búsqueda | 0.124077 |
 | Mejora | 0.00022 |
-| Error estándar de la mejora | 0.00027 |
-| ¿Se acepta el ajuste? | **No** (0.00022 < 1 EE) |
+| Error estándar de la mejora (por juego, el de la regla) | 0.00027 |
+| Error estándar de la mejora (por desarrollador) | 0.00045 |
+| ¿Se acepta el ajuste? | **No** (0.00022 < 1 EE con ambos) |
 
 Fuente: [07_candidato.csv](../reports/metrics/07_candidato.csv).
 
@@ -362,11 +365,11 @@ PARAMS_CLASIFICADOR = {"modelo": "hgb", "params": {}, "umbral": 0.25498891091928
 python scripts/s2_04_ajuste.py
 ```
 
-Necesita antes `s2_01_baselines.py`, `s2_02_lineales.py` y `s2_03_arboles.py`. Tarda unos 10 minutos con la muestra real en dos núcleos (la búsqueda son 200 ajustes de HGB). Dos corridas con la misma semilla dan la misma bitácora (las 40 combinaciones y sus RMSE) y los mismos parámetros.
+Necesita antes `s2_01_baselines.py`, `s2_02_lineales.py`, `s2_03_arboles.py` y `python -m steam_exito.pipeline` (para `grupos_desarrollador.parquet`). Tarda unos 10 minutos con la muestra real en dos núcleos (la búsqueda son 200 ajustes de HGB). Dos corridas con la misma semilla dan la misma bitácora (las 40 combinaciones y sus RMSE) y los mismos parámetros.
 
 Archivos generados:
 
-- `reports/metrics/07_seleccion.csv`: regla de selección con error estándar para todos los candidatos.
+- `reports/metrics/07_seleccion.csv`: regla de selección con error estándar para todos los candidatos (por juego y por desarrollador).
 - `reports/metrics/07_bitacora_busqueda.csv`: todas las combinaciones de la búsqueda.
 - `reports/metrics/07_candidato.csv`: confirmación en validación y parámetros congelados.
 - `reports/metrics/07_curva_validacion.csv` y `reports/figures/07_curva_validacion.png`: Figura 7b.2.

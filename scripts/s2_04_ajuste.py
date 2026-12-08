@@ -15,6 +15,9 @@ Pasos:
    los candidatos. Como 06c todavía no publica predicciones de
    validación, el script reajusta RF y HGB con config.PARAMS_BASE en
    train y comprueba que reproducen el RMSE de 06c antes de usarlas.
+   Además del error estándar por juego (la regla), se reporta el de un
+   bootstrap por desarrollador (grupos_desarrollador.parquet, S2-00)
+   como prueba de robustez: columnas ee_delta_dev y ee_mejora_dev.
 3. Búsqueda aleatoria (ajuste.buscarHiperparametros) con
    config.N_ITER_BUSQUEDA combinaciones y CV temporal solo en train; si
    dos familias empatan (ajuste.modelosPorAjustar), cada una recibe
@@ -54,6 +57,7 @@ from steam_exito.ajuste import (
     compararAjuste,
     construirCandidato,
     curvaValidacion,
+    errorEstandarDiferencia,
     marcarSuperaBaselines,
     modelosPorAjustar,
     nombreCanonico,
@@ -118,6 +122,22 @@ def paramsLineales(resultados, nombreModelo):
     ]
 
     return json.loads(fila["hiperparametros"].iloc[0])
+
+
+def leerGruposDesarrollador(indice):
+    """Lee grupo_dev de data/processed/grupos_desarrollador.parquet alineado con indice."""
+
+    ruta = config.DATA_DIR / "processed" / f"{config.NOMBRE_GRUPOS_DEV}.parquet"
+
+    if not ruta.exists():
+        raise FileNotFoundError(f"No existe {ruta.name}; corre python -m steam_exito.pipeline")
+
+    grupos = pd.read_parquet(ruta).set_index("app_id")["grupo_dev"].reindex(indice)
+
+    if grupos.isna().any():
+        raise ValueError("Hay juegos de validación sin grupo de desarrollador")
+
+    return grupos
 
 
 def ajustarYPredecir(nombreModelo, params, train, valid):
@@ -225,6 +245,25 @@ def main():
     seleccion = aplicarReglaSeleccion(tabla, valid.y, predicciones)
     seleccion = seleccion.sort_values("rmse", kind="stable").reset_index(drop=True)
 
+    # robustez: el mismo contraste con bootstrap por desarrollador
+    gruposValid = leerGruposDesarrollador(valid.y.index)
+    mejor = seleccion.loc[seleccion["candidato"]].iloc[0]["modelo"]
+    seleccion["ee_delta_dev"] = np.nan
+
+    for posicion, fila in seleccion.loc[seleccion["candidato"]].iterrows():
+        if fila["modelo"] == mejor:
+            seleccion.loc[posicion, "ee_delta_dev"] = 0.0
+            continue
+        _, errorEstandar = errorEstandarDiferencia(
+            valid.y,
+            predicciones[fila["modelo"]].reindex(valid.y.index),
+            predicciones[mejor].reindex(valid.y.index),
+            grupos=gruposValid
+        )
+        seleccion.loc[posicion, "ee_delta_dev"] = errorEstandar
+
+    seleccion["dentro_1ee_dev"] = seleccion["candidato"] & seleccion["delta_rmse"].le(seleccion["ee_delta_dev"])
+
     porAjustar = modelosPorAjustar(seleccion)
     nIter = config.N_ITER_BUSQUEDA // len(porAjustar)
 
@@ -256,6 +295,9 @@ def main():
         )
 
         decision = compararAjuste(valid.y, prediccionBase, prediccionAjustada)
+        _, decision["ee_mejora_dev"] = errorEstandarDiferencia(
+            valid.y, prediccionAjustada, prediccionBase, grupos=gruposValid
+        )
         paramsFinales = mejores if decision["usar_ajuste"] else paramsBase
 
         candidatos.append({

@@ -353,3 +353,25 @@ def testModelosPorAjustarEmpateFamilias():
 
     seleccion["dentro_1ee"] = [True, False, True]
     assert modelosPorAjustar(seleccion) == ["lasso"]
+
+
+def testErrorEstandarPorGrupos():
+    """Con grupos de observaciones idénticas el EE por grupo es mayor que por juego."""
+
+    generador = np.random.default_rng(config.SEMILLA)
+    base = generador.normal(size=100)
+    y = np.repeat(base, 5)                      # 100 grupos de 5 juegos iguales
+    grupos = np.repeat(np.arange(100), 5)
+    prediccionA = y + np.repeat(generador.normal(scale=0.5, size=100), 5)
+    prediccionB = y + np.repeat(generador.normal(scale=0.3, size=100), 5)
+
+    diferencia, eeJuego = errorEstandarDiferencia(y, prediccionA, prediccionB, nBootstrap=300)
+    diferenciaG, eeGrupo = errorEstandarDiferencia(
+        y, prediccionA, prediccionB, nBootstrap=300, grupos=grupos
+    )
+
+    assert diferencia == diferenciaG
+    assert eeGrupo > 1.5 * eeJuego
+
+    with pytest.raises(ValueError):
+        errorEstandarDiferencia(y, prediccionA, prediccionB, nBootstrap=10, grupos=grupos[:-1])
