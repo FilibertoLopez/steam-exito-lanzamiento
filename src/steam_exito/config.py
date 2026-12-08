@@ -122,6 +122,12 @@ N_REPETICIONES_PERMUTACION = 10   # S2-08
 MIN_JUEGOS_SUBGRUPO = 100         # análisis de errores por subgrupo (S2-07)
 MESES_SENSIBILIDAD_HISTORIAL = 24 # S2-06: sensibilidad de la madurez del historial
 
+# Evaluación final en prueba (S2-07, Alejandra, #53)
+B1_PRUEBA_ESPERADO = {"rmse": 0.150, "sesgo": 0.067}  # decisión 0003: media de train en prueba
+TOLERANCIA_B1 = 0.002          # diferencia máxima aceptada en el chequeo de B1
+NIVEL_CONFIANZA = 0.95         # IC del contraste de H0 (S2-07)
+N_BINS_CALIBRACION = 10        # deciles de la gráfica de calibración (S2-07)
+
 # Rejillas para elegir la regularización (S2-02)
 ALPHAS_RIDGE = (0.001, 0.01, 0.1, 1, 10, 100, 1000, 10000, 100000)  # S2-02: hasta 1e5 para que el óptimo no quede en el borde
 ALPHAS_LASSO = (0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1)
