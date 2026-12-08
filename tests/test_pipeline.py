@@ -28,3 +28,32 @@ def test_pipeline_completo_sin_pendientes():
     assert r["muestra"]["app_id"].is_unique
     assert set(r["particion"].unique()) <= {"train", "valid", "test"}
     assert not [c for c in r["muestra"].columns if c in ("positive", "negative")]
+
+
+def test_grupos_desarrollador_reglas():
+    """Primer desarrollador normalizado; sin dato -> grupo propio sin_dev_<app_id>."""
+    import pandas as pd
+    import pytest
+
+    from steam_exito.pipeline import gruposDesarrollador
+
+    df = pd.DataFrame({
+        "app_id": [1, 2, 3, 4],
+        "developers": [["Valve", "Hidden Path"], [" valve "], [], None],
+    })
+    grupos = gruposDesarrollador(df, [4, 1, 2, 3, 5]).set_index("app_id")["grupo_dev"]
+
+    assert list(grupos.index) == [4, 1, 2, 3, 5]
+    assert grupos[1] == grupos[2] == "valve"
+    assert grupos[3] == "sin_dev_3" and grupos[4] == "sin_dev_4" and grupos[5] == "sin_dev_5"
+
+    with pytest.raises(ValueError):
+        gruposDesarrollador(df, [1, 1])
+    with pytest.raises(ValueError):
+        gruposDesarrollador(df.drop(columns="developers"), [1])
+
+
+def test_pipeline_devuelve_grupos():
+    r = correrPipeline(crearDfMini(), permitirPendientes=True, verificar=False)
+    assert list(r["grupos"]["app_id"]) == list(r["muestra"]["app_id"])
+    assert r["grupos"]["grupo_dev"].notna().all()

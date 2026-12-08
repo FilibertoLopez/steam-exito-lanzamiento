@@ -3,17 +3,21 @@
     cargarSlim -> verificarVersion -> [pasos de limpieza] -> [bloques de variables + objetivo]
     -> tabla unificada -> filtrarMuestra -> particionTemporal -> data/processed/
 
+Guarda en data/processed/ (no se versiona) steam_modelo.parquet, particion.parquet y
+grupos_desarrollador.parquet (app_id, grupo_dev; S2-00, para S2-06 y el bootstrap de S2-07).
+
 Uso:
     from steam_exito.pipeline import correrPipeline
     r = correrPipeline()                          # falla si algún paso aún no está implementado
     r = correrPipeline(permitirPendientes=True)   # omite los pendientes (útil durante el sprint)
-    r["muestra"], r["particion"], r["omitidos"]
+    r["muestra"], r["particion"], r["grupos"], r["omitidos"]
 """
 from collections import namedtuple
 
 import pandas as pd
 
 from steam_exito import carga, config, contrato, evaluacion, limpieza_basica, muestra
+from steam_exito.parsers import aLista
 from steam_exito import variables_desarrollador as vd
 from steam_exito import variables_ficha as vf
 from steam_exito import variables_generos as vg
@@ -64,9 +68,47 @@ def ensamblar(base: pd.DataFrame, bloques: list) -> pd.DataFrame:
     return tabla.reset_index()
 
 
+def gruposDesarrollador(df: pd.DataFrame, appIds) -> pd.DataFrame:
+    """Asigna a cada juego su grupo de desarrollador para particiones y bootstrap agrupados.
+
+    Entradas:
+        df: tabla con app_id y developers (la del pipeline, después de la limpieza).
+        appIds: app_id de los juegos de la muestra; define las filas y su orden.
+
+    Salida:
+        DataFrame con columnas app_id y grupo_dev, una fila por app_id de appIds.
+
+    Reglas:
+        grupo_dev es el primer desarrollador de parsers.aLista(developers), con strip() y
+        casefold(), para que "Valve" y " valve " caigan en el mismo grupo. Si el juego no
+        tiene desarrollador (o no aparece en df), grupo_dev = "sin_dev_<app_id>": queda solo
+        en su grupo en vez de juntar a todos los juegos sin dato. Falla si df no trae
+        developers o si appIds tiene repetidos.
+    """
+    if "developers" not in df.columns:
+        raise ValueError("gruposDesarrollador: falta columna developers")
+    appIds = pd.Index(appIds, name="app_id")
+    if not appIds.is_unique:
+        raise ValueError("gruposDesarrollador: app_id repetidos")
+
+    def primerDesarrollador(valor):
+        nombres = [n.strip().casefold() for n in aLista(valor)]
+        nombres = [n for n in nombres if n]
+        return nombres[0] if nombres else None
+
+    primero = (
+        df.drop_duplicates("app_id").set_index("app_id")["developers"]
+        .map(primerDesarrollador).reindex(appIds)
+    )
+    sinDato = "sin_dev_" + pd.Series(appIds.astype(str), index=appIds)
+    grupo = primero.where(primero.notna(), sinDato).astype(str)
+    return pd.DataFrame({"app_id": appIds.to_numpy(), "grupo_dev": grupo.to_numpy()})
+
+
 def correrPipeline(df: pd.DataFrame | None = None, permitirPendientes: bool = False,
                    guardar: bool = False, verificar: bool = True) -> dict:
-    """Ejecuta todo el pipeline y devuelve ``tabla``, ``muestra``, ``particion`` y ``omitidos``."""
+    """Ejecuta todo el pipeline y devuelve ``tabla``, ``muestra``, ``particion``, ``grupos``
+    y ``omitidos``."""
     contrato.BITACORA.clear()
     df = carga.cargarSlim() if df is None else df
     if verificar:
@@ -93,12 +135,15 @@ def correrPipeline(df: pd.DataFrame | None = None, permitirPendientes: bool = Fa
     paso = Paso("particion", evaluacion.particionTemporal, "Alejandra")
     particion = _ejecutar(paso, (seleccion,), permitirPendientes, omitidos)
 
+    grupos = gruposDesarrollador(df, seleccion["app_id"])
+
     if guardar:
-        carga.guardarProcesado(seleccion, "steam_modelo")
+        carga.guardarProcesado(seleccion, config.NOMBRE_TABLA_MODELO)
         if particion is not None:
-            carga.guardarProcesado(particion.to_frame("conjunto"), "particion")
-    return {"tabla": tabla, "muestra": seleccion, "particion": particion, "omitidos": omitidos,
-            "bitacora": contrato.resumenBitacora()}
+            carga.guardarProcesado(particion.to_frame("conjunto"), config.NOMBRE_PARTICION)
+        carga.guardarProcesado(grupos, config.NOMBRE_GRUPOS_DEV)
+    return {"tabla": tabla, "muestra": seleccion, "particion": particion, "grupos": grupos,
+            "omitidos": omitidos, "bitacora": contrato.resumenBitacora()}
 
 
 if __name__ == "__main__":  # python -m steam_exito.pipeline
