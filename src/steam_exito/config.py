@@ -147,6 +147,12 @@ ESPACIO_BUSQUEDA = {
             "min_samples_leaf": [20, 50, 100], "l2_regularization": [0.0, 0.1, 1.0, 10.0]},
 }
 
+# Curva de validación de S2-04 (07_curva_validacion.png): hiperparámetro principal y valores por modelo
+CURVA_VALIDACION = {
+    "hgb": ("max_iter", (50, 100, 200, 300, 400, 800, 1600)),   # 300 = PARAMS_BASE["hgb"]
+    "rf": ("min_samples_leaf", (1, 3, 5, 10, 20, 50)),          # 5 = PARAMS_BASE["rf"]
+}
+
 # Regla de selección de s2_comparar.py (S2-04): candidatos y orden de simplicidad (menor = más simple)
 MODELOS_CANDIDATOS = ("B3_OLS", "ridge", "lasso", "elasticnet", "rf", "hgb")
 ORDEN_SIMPLICIDAD = {"B3_OLS": 0, "ridge": 1, "lasso": 2, "elasticnet": 2, "rf": 3, "hgb": 4}
@@ -154,6 +160,10 @@ ORDEN_SIMPLICIDAD = {"B3_OLS": 0, "ridge": 1, "lasso": 2, "elasticnet": 2, "rf":
 ALIAS_MODELOS = {"RandomForest": "rf", "HistGradientBoosting": "hgb"}
 
 # --- Se llenan al congelar (NO editar a mano fuera de los PR indicados) ---
-PARAMS_CANDIDATO = {"modelo": None, "params": {}}                     # S2-04, dom 6 dic -> etiqueta candidato-v1
-PARAMS_CLASIFICADOR = {"modelo": None, "params": {}, "umbral": None}  # S2-09, lun 7 dic 12:00
+# "params" sustituye a PARAMS_BASE[modelo]; {} = parámetros base.
+# S2-04 (#50), 2026-12-07 -> etiqueta candidato-v1: HGB gana la regla de selección; la búsqueda
+# (07_bitacora_busqueda.csv) no mejora la validación por más de 1 EE, así que quedan los base (07_candidato.csv).
+PARAMS_CANDIDATO = {"modelo": "hgb", "params": {}}
+# S2-09 (#80, Alejandra): HGB con parámetros base; umbral que maximiza F1 en validación (D-028, 06d_params_clasificador.json).
+PARAMS_CLASIFICADOR = {"modelo": "hgb", "params": {}, "umbral": 0.25498891091928716}
 GRUPOS_FINALES = None   # tupla de grupos que se quedan (regla D-026); lun 7 dic 14:00
