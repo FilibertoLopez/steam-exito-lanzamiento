@@ -4,6 +4,8 @@ Responsable: Filiberto.
 Issues: S2-02 y S2-04.
 """
 
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -213,3 +215,163 @@ def testReglaDescartaCandidatoBajoBaselines():
     assert not resultado.loc["ridge", "candidato"]
     assert not resultado.loc["ridge", "seleccionado"]
     assert resultado.loc["hgb", "seleccionado"]
+
+
+# ===================== S2-04: búsqueda de hiperparámetros =====================
+
+from steam_exito.ajuste import (  # noqa: E402
+    compararAjuste,
+    construirCandidato,
+    curvaValidacion,
+    buscarHiperparametros,
+    espacioBusqueda,
+    modelosPorAjustar
+)
+from steam_exito.datos_modelo import DatosModelo, columnasPredictoras  # noqa: E402
+from tests.datos_sinteticos import tablaSintetica  # noqa: E402
+
+
+def _datosSinteticos(n=300):
+    """DatosModelo sintético con train, valid y test (no usa el parquet)."""
+
+    tabla, particion = tablaSintetica(n=n)
+    tabla = tabla.set_index("app_id").sort_values("release_date", kind="stable")
+    conjunto = particion.reindex(tabla.index)
+    fechas = pd.to_datetime(tabla["release_date"])
+
+    return DatosModelo(
+        X=tabla[columnasPredictoras(tabla)],
+        y=tabla[config.OBJETIVO_PRINCIPAL],
+        yBueno=tabla[config.OBJETIVO_CLASIFICACION],
+        conjunto=conjunto,
+        fechas=fechas,
+        anio=fechas.dt.year.rename("anio")
+    )
+
+
+def _hgbRapido(monkeypatch):
+    """Espacio de HGB pequeño para que las pruebas sean rápidas."""
+
+    monkeypatch.setitem(config.ESPACIO_BUSQUEDA, "hgb", {
+        "learning_rate": ("log", 0.05, 0.2),
+        "max_iter": [10, 20],
+        "max_leaf_nodes": [7, 15],
+        "min_samples_leaf": ("int", 5, 20)
+    })
+
+
+def testEspacioBusquedaTipos():
+    """Listas categóricas y tuplas log/int se traducen con prefijo del Pipeline."""
+
+    espacio = espacioBusqueda("hgb")
+
+    assert all(clave.startswith("modelo__") for clave in espacio)
+    assert isinstance(espacio["modelo__max_iter"], list)
+    assert hasattr(espacio["modelo__learning_rate"], "rvs")
+
+    with pytest.raises(ValueError):
+        espacioBusqueda("ridge")
+
+
+def testConstruirCandidatoDesconocido():
+    """Solo se construyen candidatos de regresión conocidos."""
+
+    assert construirCandidato("hgb", max_iter=5).named_steps["modelo"].max_iter == 5
+
+    with pytest.raises(ValueError):
+        construirCandidato("B1_media_train")
+
+
+def testBuscarSoloTrain(monkeypatch):
+    """buscarHiperparametros y curvaValidacion rechazan filas que no son de train."""
+
+    _hgbRapido(monkeypatch)
+    datos = _datosSinteticos()
+
+    with pytest.raises(ValueError, match="solo acepta filas de train"):
+        buscarHiperparametros("hgb", datos, nIter=2)
+
+    with pytest.raises(ValueError, match="solo acepta filas de train"):
+        curvaValidacion("hgb", datos, "max_iter", (5, 10))
+
+
+def testBuscarBitacoraCompletaYReproducible(monkeypatch):
+    """La bitácora tiene todas las combinaciones y la misma semilla da los mismos parámetros."""
+
+    _hgbRapido(monkeypatch)
+    train = _datosSinteticos().subconjunto("train")
+
+    mejoresA, bitacoraA = buscarHiperparametros("hgb", train, nIter=4, semilla=7)
+    mejoresB, bitacoraB = buscarHiperparametros("hgb", train, nIter=4, semilla=7)
+
+    assert len(bitacoraA) == 4
+    assert mejoresA == mejoresB
+    assert bitacoraA["params"].tolist() == bitacoraB["params"].tolist()
+    assert {f"rmse_fold_{k}" for k in range(1, config.CV_TEMPORAL_SPLITS + 1)} <= set(bitacoraA.columns)
+    assert bitacoraA.loc[bitacoraA["rango"].eq(1), "params"].iloc[0] == json.dumps(mejoresA, sort_keys=True)
+    assert isinstance(mejoresA["max_iter"], int)
+
+
+def testCurvaValidacion(monkeypatch):
+    """Una fila por valor y error de train que baja con más iteraciones."""
+
+    train = _datosSinteticos().subconjunto("train")
+
+    curva = curvaValidacion("hgb", train, "max_iter", (2, 50), params={"max_iter": 999})
+
+    assert curva["valor"].tolist() == [2, 50]
+    assert curva["rmse_train_media"].iloc[1] < curva["rmse_train_media"].iloc[0]
+
+
+def testCompararAjuste():
+    """El ajuste se usa solo si mejora por más de 1 error estándar."""
+
+    generador = np.random.default_rng(config.SEMILLA)
+    y = generador.normal(size=500)
+    base = y + generador.normal(scale=0.5, size=500)
+
+    mucho = compararAjuste(y, base, y + generador.normal(scale=0.1, size=500), nBootstrap=100)
+    nada = compararAjuste(y, base, base + 0.05, nBootstrap=100)
+
+    assert mucho["usar_ajuste"] and mucho["mejora"] > 0
+    assert not nada["usar_ajuste"]
+
+
+def testModelosPorAjustarEmpateFamilias():
+    """Lasso y ElasticNet dentro de 1 EE y con la misma simplicidad se ajustan los dos."""
+
+    seleccion = pd.DataFrame({
+        "modelo": ["lasso", "elasticnet", "hgb"],
+        "rmse": [0.130, 0.131, 0.129],
+        "candidato": True,
+        "dentro_1ee": [True, True, True],
+        "simplicidad": [2, 2, 4],
+        "seleccionado": [True, False, False]
+    })
+
+    assert modelosPorAjustar(seleccion) == ["lasso", "elasticnet"]
+
+    seleccion["dentro_1ee"] = [True, False, True]
+    assert modelosPorAjustar(seleccion) == ["lasso"]
+
+
+def testErrorEstandarPorGrupos():
+    """Con grupos de observaciones idénticas el EE por grupo es mayor que por juego."""
+
+    generador = np.random.default_rng(config.SEMILLA)
+    base = generador.normal(size=100)
+    y = np.repeat(base, 5)                      # 100 grupos de 5 juegos iguales
+    grupos = np.repeat(np.arange(100), 5)
+    prediccionA = y + np.repeat(generador.normal(scale=0.5, size=100), 5)
+    prediccionB = y + np.repeat(generador.normal(scale=0.3, size=100), 5)
+
+    diferencia, eeJuego = errorEstandarDiferencia(y, prediccionA, prediccionB, nBootstrap=300)
+    diferenciaG, eeGrupo = errorEstandarDiferencia(
+        y, prediccionA, prediccionB, nBootstrap=300, grupos=grupos
+    )
+
+    assert diferencia == diferenciaG
+    assert eeGrupo > 1.5 * eeJuego
+
+    with pytest.raises(ValueError):
+        errorEstandarDiferencia(y, prediccionA, prediccionB, nBootstrap=10, grupos=grupos[:-1])
