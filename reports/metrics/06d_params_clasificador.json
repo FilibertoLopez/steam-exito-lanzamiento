@@ -5,5 +5,5 @@
   "auc_valid": 0.7345713655595084,
   "ee_auc_valid": 0.008317571335499787,
   "ajuste_aceptado": false,
-  "logistica_evaluada": false
+  "logistica_evaluada": true
 }
