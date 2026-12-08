@@ -135,9 +135,6 @@ def main():
     print(f"train: {len(train.X)} · valid: {len(valid.X)} · predictores: {train.X.shape[1]}")
 
     constructores = constructoresDisponibles()
-    if "logistica" not in constructores:
-        print("AVISO: modelos_lineales.construirLogistica no está en main (PR #79); "
-              "la logística queda fuera de esta corrida.")
 
     # 1. Baselines
     filas, probValid = evaluarBaselines(datos, train, valid)

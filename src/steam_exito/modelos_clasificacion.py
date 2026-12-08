@@ -10,8 +10,7 @@ Reglas del módulo:
       error estándar y la búsqueda de hiperparámetros validan que los
       datos que reciben no contengan filas de "test".
     - La regresión logística se importa de modelos_lineales.py (S2-02,
-      PR #79). Mientras ese módulo no esté en main, la logística queda
-      fuera de la comparación y se avisa en el script.
+      PR #79); no se duplica aquí.
 """
 
 import numpy as np
@@ -30,12 +29,8 @@ from sklearn.pipeline import Pipeline
 from steam_exito import config
 from steam_exito.datos_modelo import cvTemporal
 from steam_exito.metricas import metricasClasificacion, umbralF1
-
-try:
-    # S2-02 (Filiberto): logística L2 con imputación y escalado en el Pipeline
-    from steam_exito.modelos_lineales import construirLogistica
-except ImportError:   # modelos_lineales.py aún no está en main
-    construirLogistica = None
+# S2-02 (Filiberto): logística L2 con imputación y escalado en el Pipeline
+from steam_exito.modelos_lineales import construirLogistica
 
 
 # Orden de simplicidad para la regla de 1 error estándar: de más simple a
@@ -99,12 +94,11 @@ def construirGradientBoostingClasif(**params):
 
 
 def constructoresDisponibles():
-    """Devuelve los constructores de clasificadores disponibles.
+    """Devuelve los constructores de los tres clasificadores de S2-09.
 
     Salida:
-        Diccionario {nombre: constructor} en el orden de
-        ORDEN_SIMPLICIDAD. "logistica" solo aparece si
-        modelos_lineales.construirLogistica existe (PR #79 fusionado).
+        Diccionario {nombre: constructor} con logistica, rf y hgb, en el
+        orden de ORDEN_SIMPLICIDAD (de más simple a más complejo).
     """
 
     todos = {
@@ -113,11 +107,7 @@ def constructoresDisponibles():
         "hgb": construirGradientBoostingClasif,
     }
 
-    return {
-        nombre: todos[nombre]
-        for nombre in ORDEN_SIMPLICIDAD
-        if todos[nombre] is not None
-    }
+    return {nombre: todos[nombre] for nombre in ORDEN_SIMPLICIDAD}
 
 
 def construirClasificador(nombreModelo, **params):
@@ -131,7 +121,7 @@ def construirClasificador(nombreModelo, **params):
         Pipeline sin ajustar.
 
     Reglas:
-        Falla con ValueError si el modelo no existe o no está disponible.
+        Falla con ValueError si el modelo no existe.
         Es la función que usará S2-07 con config.PARAMS_CLASIFICADOR.
     """
 
@@ -388,7 +378,7 @@ def espacioBusquedaClasif(nombreModelo):
 
     if nombreModelo in config.ESPACIO_BUSQUEDA:
         espacio = config.ESPACIO_BUSQUEDA[nombreModelo]
-    elif nombreModelo == "logistica" and hasattr(config, "CS_LOGISTICA"):
+    elif nombreModelo == "logistica":
         espacio = {"C": list(config.CS_LOGISTICA)}
     else:
         raise ValueError(f"Sin espacio de búsqueda para: {nombreModelo}")

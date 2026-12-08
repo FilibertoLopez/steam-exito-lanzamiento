@@ -35,12 +35,10 @@ Las métricas son fijas (D-028): AUC, precisión y recall, con el umbral de deci
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Prevalencia constante | 0.500 | — | 0.246 | 1.000 | 0.395 | 0.250 | — |
 | Prevalencia cohorte previa | 0.505 | — | 0.246 | 1.000 | 0.395 | 0.247 | — |
-| Logística L2 ¹ | 0.712 | 0.008 | 0.368 | 0.726 | 0.488 | 0.236 | 0.024 |
+| Logística L2 | 0.712 | 0.008 | 0.368 | 0.726 | 0.488 | 0.236 | 0.024 |
 | Random Forest | 0.716 | 0.009 | 0.383 | 0.681 | 0.490 | 0.278 | 0.273 |
 | **HGB (base, elegido)** | **0.735** | 0.008 | 0.398 | 0.685 | 0.503 | 0.255 | 0.155 |
 | HGB ajustado | 0.731 | 0.008 | 0.424 | 0.607 | 0.499 | 0.300 | 0.171 |
-
-¹ La logística se evaluó con la rama del PR #79 (S2-02), que aún no está en `main`; su fila entra al CSV cuando ese PR se fusione y se vuelva a correr el script. No cambia la elección.
 
 **Figura 7d.1** (`reports/figures/06d_curvas_roc.png`): curvas ROC en validación. **Figura 7d.2** (`reports/figures/06d_curvas_pr.png`): curvas precisión–recall, con el punto del umbral F1 de cada modelo y la prevalencia como referencia.
 

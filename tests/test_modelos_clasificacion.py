@@ -82,17 +82,16 @@ def testConstruirClasificadorDesconocido():
         mc.construirClasificador("svm")
 
 
-def testOrdenDeConstructores():
-    nombres = list(mc.constructoresDisponibles())
-    assert nombres == [n for n in mc.ORDEN_SIMPLICIDAD if n in nombres]
-    assert {"rf", "hgb"} <= set(nombres)
+def testExigeLosTresClasificadores():
+    """Los tres clasificadores de S2-09 están siempre disponibles, en orden de simplicidad."""
+    assert list(mc.constructoresDisponibles()) == ["logistica", "rf", "hgb"]
+    assert list(mc.ORDEN_SIMPLICIDAD) == ["logistica", "rf", "hgb"]
 
 
-def testLogisticaSiEstaDisponible(trainValid):
-    if mc.construirLogistica is None:
-        pytest.skip("modelos_lineales.construirLogistica aún no está en main (PR #79)")
+def testLogistica(trainValid):
     modelo = mc.construirClasificador("logistica")
     assert "escalado" in modelo.named_steps and "imputacion" in modelo.named_steps
+    assert modelo.named_steps["modelo"].random_state == config.SEMILLA
     train, valid = trainValid
     filas, p = mc.evaluarClasificador("logistica", modelo, train, valid)
     assert ((p >= 0) & (p <= 1)).all()
