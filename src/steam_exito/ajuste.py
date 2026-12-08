@@ -21,12 +21,24 @@ El error estándar es el de la diferencia de RMSE contra el mejor
 modelo, estimado con bootstrap pareado de los juegos de validación
 (el mismo remuestreo para ambos modelos, como en D-026). Ninguna
 función lee ni escribe archivos ni usa el conjunto de prueba.
+
+S2-04 agrega la búsqueda de hiperparámetros del modelo seleccionado
+(buscarHiperparametros, con RandomizedSearchCV y validación cruzada
+temporal solo sobre train), la confirmación del ajuste en validación
+(compararAjuste) y la curva de validación (curvaValidacion).
 """
+
+import json
 
 import numpy as np
 import pandas as pd
+from scipy.stats import loguniform, randint
+from sklearn.model_selection import RandomizedSearchCV, validation_curve
 
 from steam_exito import config
+from steam_exito import modelos_lineales
+from steam_exito.datos_modelo import cvTemporal
+from steam_exito.modelos_arboles import construirGradientBoosting, construirRandomForest
 
 
 COLUMNAS_REGRESION = ("modelo", "conjunto", "rmse", "mae", "sesgo")
@@ -127,7 +139,7 @@ def marcarSuperaBaselines(tabla, baselines=("B1_media_train", "B2_cohorte_previa
     return tabla
 
 
-def errorEstandarDiferencia(y, prediccionA, prediccionB, nBootstrap=None, semilla=None):
+def errorEstandarDiferencia(y, prediccionA, prediccionB, nBootstrap=None, semilla=None, grupos=None):
     """Estima la diferencia de RMSE entre dos modelos y su error estándar.
 
     Entradas:
@@ -136,6 +148,8 @@ def errorEstandarDiferencia(y, prediccionA, prediccionB, nBootstrap=None, semill
         nBootstrap: número de remuestras; por omisión
             config.N_BOOTSTRAP_ABLACION.
         semilla: por omisión config.SEMILLA.
+        grupos: opcional, grupo de cada observación (por ejemplo
+            grupo_dev de grupos_desarrollador.parquet), alineado con y.
 
     Salida:
         Tupla (diferencia, errorEstandar) con
@@ -147,6 +161,10 @@ def errorEstandarDiferencia(y, prediccionA, prediccionB, nBootstrap=None, semill
         Bootstrap pareado: cada remuestra toma los mismos juegos para
         ambos modelos, por lo que el error estándar refleja solo la
         variación de la diferencia (no la de cada RMSE por separado).
+        Con grupos, el bootstrap remuestrea grupos completos (todos los
+        juegos de un desarrollador entran o salen juntos), lo que toma en
+        cuenta la correlación dentro de cada desarrollador. Sin grupos, el
+        resultado no cambia respecto a la versión por juego.
     """
 
     if nBootstrap is None:
@@ -171,12 +189,33 @@ def errorEstandarDiferencia(y, prediccionA, prediccionB, nBootstrap=None, semill
     diferencia = float(np.sqrt(errorA.mean()) - np.sqrt(errorB.mean()))
 
     generador = np.random.default_rng(semilla)
-    indices = generador.integers(0, len(y), size=(nBootstrap, len(y)))
 
-    remuestras = (
-        np.sqrt(errorA[indices].mean(axis=1))
-        - np.sqrt(errorB[indices].mean(axis=1))
-    )
+    if grupos is None:
+        indices = generador.integers(0, len(y), size=(nBootstrap, len(y)))
+
+        remuestras = (
+            np.sqrt(errorA[indices].mean(axis=1))
+            - np.sqrt(errorB[indices].mean(axis=1))
+        )
+
+        return diferencia, float(remuestras.std(ddof=1))
+
+    codigos, unicos = pd.factorize(np.asarray(grupos))
+
+    if len(codigos) != len(y) or (codigos < 0).any():
+        raise ValueError("grupos debe tener un valor no nulo por observación")
+
+    nGrupos = len(unicos)
+    remuestras = np.empty(nBootstrap)
+
+    for posicion in range(nBootstrap):
+        # peso de cada juego = veces que su grupo sale en la remuestra
+        pesos = np.bincount(generador.integers(0, nGrupos, nGrupos), minlength=nGrupos)[codigos]
+        total = pesos.sum()
+        remuestras[posicion] = (
+            np.sqrt((pesos * errorA).sum() / total)
+            - np.sqrt((pesos * errorB).sum() / total)
+        )
 
     return diferencia, float(remuestras.std(ddof=1))
 
@@ -276,3 +315,310 @@ def aplicarReglaSeleccion(tabla, y, predicciones, nBootstrap=None, semilla=None)
     tabla["seleccionado"] = tabla["modelo"].eq(ganador)
 
     return tabla
+
+
+# ===================== S2-04: ajuste de hiperparámetros =====================
+
+CONSTRUCTORES_CANDIDATO = {
+    "rf": construirRandomForest,
+    "hgb": construirGradientBoosting
+}
+
+PASO_MODELO = "modelo"   # nombre del paso final en los Pipeline de S2-02 y S2-03
+SCORING_REGRESION = "neg_root_mean_squared_error"
+
+
+def construirCandidato(nombreModelo, **params):
+    """Construye un candidato de regresión a partir de su nombre canónico.
+
+    Entradas:
+        nombreModelo: "rf", "hgb", "ridge", "lasso" o "elasticnet".
+        **params: parámetros que sustituyen a config.PARAMS_BASE.
+
+    Salida:
+        Pipeline sin ajustar (constructores de modelos_arboles y
+        modelos_lineales), con config.SEMILLA.
+
+    Reglas:
+        Falla con ValueError si el modelo no es un candidato de regresión.
+    """
+
+    if nombreModelo in CONSTRUCTORES_CANDIDATO:
+        return CONSTRUCTORES_CANDIDATO[nombreModelo](**params)
+
+    if nombreModelo in ("ridge", "lasso", "elasticnet"):
+        return modelos_lineales.construirModelo(nombreModelo, **params)
+
+    raise ValueError(f"Modelo candidato desconocido: {nombreModelo}")
+
+
+def espacioBusqueda(nombreModelo):
+    """Traduce config.ESPACIO_BUSQUEDA a distribuciones de RandomizedSearchCV.
+
+    Entradas:
+        nombreModelo: clave de config.ESPACIO_BUSQUEDA ("rf" o "hgb").
+
+    Salida:
+        Diccionario "modelo__<parámetro>" -> lista o distribución de scipy.
+
+    Reglas:
+        Una lista es categórica; ("log", a, b) es log-uniforme en [a, b];
+        ("int", a, b) es entero uniforme en [a, b] (ambos incluidos).
+        Falla si el modelo no tiene espacio (los lineales se ajustan con
+        la rejilla completa de S2-02) o si el tipo es desconocido.
+    """
+
+    if nombreModelo not in config.ESPACIO_BUSQUEDA:
+        raise ValueError(f"{nombreModelo} no tiene espacio de búsqueda en config")
+
+    espacio = {}
+
+    for parametro, valores in config.ESPACIO_BUSQUEDA[nombreModelo].items():
+
+        if isinstance(valores, tuple):
+            tipo, minimo, maximo = valores
+            if tipo == "log":
+                distribucion = loguniform(minimo, maximo)
+            elif tipo == "int":
+                distribucion = randint(minimo, maximo + 1)
+            else:
+                raise ValueError(f"Tipo de espacio desconocido: {tipo}")
+        else:
+            distribucion = list(valores)
+
+        espacio[f"{PASO_MODELO}__{parametro}"] = distribucion
+
+    return espacio
+
+
+def _aNativo(valor):
+    """Convierte escalares de numpy a tipos de Python (para JSON)."""
+
+    if isinstance(valor, np.integer):
+        return int(valor)
+    if isinstance(valor, np.floating):
+        return float(valor)
+    if isinstance(valor, np.bool_):
+        return bool(valor)
+    return valor
+
+
+def _sinPrefijo(params):
+    """Quita el prefijo "modelo__" y convierte los valores a tipos nativos."""
+
+    return {
+        clave.removeprefix(f"{PASO_MODELO}__"): _aNativo(valor)
+        for clave, valor in params.items()
+    }
+
+
+def _verificarSoloTrain(datos, funcion):
+    """Falla si datos trae filas que no son de train."""
+
+    if not datos.conjunto.eq("train").all():
+        raise ValueError(f"{funcion} solo acepta filas de train (D-024)")
+
+
+def buscarHiperparametros(nombreModelo, datos, nIter=None, semilla=None):
+    """Búsqueda aleatoria de hiperparámetros con validación temporal en train.
+
+    Entradas:
+        nombreModelo: clave de config.ESPACIO_BUSQUEDA.
+        datos: DatosModelo SOLO con filas de train (datos.subconjunto("train")).
+        nIter: combinaciones a probar; por omisión config.N_ITER_BUSQUEDA.
+        semilla: por omisión config.SEMILLA.
+
+    Salida:
+        Tupla (mejoresParams, bitacora):
+        - mejoresParams: diccionario sin prefijo, listo para
+          construirCandidato(nombreModelo, **mejoresParams).
+        - bitacora: una fila por combinación probada (todas, no solo la
+          ganadora) con iteracion, modelo, params (JSON), una columna por
+          hiperparámetro, rmse_media, rmse_de (desviación entre folds),
+          rmse_fold_1 ... rmse_fold_k, rmse_train_media, tiempo_ajuste_seg
+          (suma de los folds) y rango.
+
+    Reglas:
+        RandomizedSearchCV con cv=cvTemporal(datos.fechas) (folds hacia
+        adelante dentro de train), scoring RMSE y random_state=semilla,
+        sin reajuste final (refit=False). Falla si datos trae filas de
+        validación o de prueba. Ante empates de RMSE medio gana la
+        primera combinación probada.
+    """
+
+    _verificarSoloTrain(datos, "buscarHiperparametros")
+
+    if nIter is None:
+        nIter = config.N_ITER_BUSQUEDA
+
+    if semilla is None:
+        semilla = config.SEMILLA
+
+    folds = cvTemporal(datos.fechas)
+
+    busqueda = RandomizedSearchCV(
+        construirCandidato(nombreModelo),
+        espacioBusqueda(nombreModelo),
+        n_iter=nIter,
+        scoring=SCORING_REGRESION,
+        cv=folds,
+        random_state=semilla,
+        refit=False,
+        return_train_score=True,
+        error_score="raise",
+        n_jobs=1
+    )
+
+    busqueda.fit(datos.X, datos.y)
+
+    resultados = busqueda.cv_results_
+    nFolds = len(folds)
+
+    filas = []
+
+    for posicion, params in enumerate(resultados["params"]):
+
+        params = _sinPrefijo(params)
+
+        fila = {
+            "iteracion": posicion + 1,
+            "modelo": nombreModelo,
+            "params": json.dumps(params, sort_keys=True),
+            **{f"param_{clave}": valor for clave, valor in params.items()},
+            "rmse_media": -float(resultados["mean_test_score"][posicion]),
+            "rmse_de": float(resultados["std_test_score"][posicion])
+        }
+
+        for fold in range(nFolds):
+            fila[f"rmse_fold_{fold + 1}"] = -float(resultados[f"split{fold}_test_score"][posicion])
+
+        fila["rmse_train_media"] = -float(resultados["mean_train_score"][posicion])
+        fila["tiempo_ajuste_seg"] = float(resultados["mean_fit_time"][posicion]) * nFolds
+
+        filas.append(fila)
+
+    bitacora = pd.DataFrame(filas)
+    bitacora["rango"] = bitacora["rmse_media"].rank(method="first").astype(int)
+
+    mejor = int(np.argmin(bitacora["rmse_media"].to_numpy()))
+    mejoresParams = json.loads(bitacora["params"].iloc[mejor])
+
+    return mejoresParams, bitacora
+
+
+def compararAjuste(y, prediccionBase, prediccionAjustada, nBootstrap=None, semilla=None):
+    """Decide si el ajuste mejora al modelo base en validación.
+
+    Entradas:
+        y: objetivo de validación.
+        prediccionBase: predicciones con config.PARAMS_BASE.
+        prediccionAjustada: predicciones con los parámetros de la búsqueda.
+        nBootstrap, semilla: ver errorEstandarDiferencia().
+
+    Salida:
+        Diccionario con rmse_base, rmse_ajustado, mejora (= rmse_base -
+        rmse_ajustado), ee_mejora y usar_ajuste.
+
+    Reglas:
+        Se usa el ajuste solo si la mejora es mayor que 1 error estándar
+        de la diferencia (bootstrap pareado); si no, se quedan los
+        parámetros base, para no sobreajustar a la validación cruzada.
+    """
+
+    diferencia, errorEstandar = errorEstandarDiferencia(
+        y, prediccionAjustada, prediccionBase, nBootstrap=nBootstrap, semilla=semilla
+    )
+
+    y = np.asarray(y, dtype=float)
+    rmseBase = float(np.sqrt(np.mean((y - np.asarray(prediccionBase, dtype=float)) ** 2)))
+    rmseAjustado = float(np.sqrt(np.mean((y - np.asarray(prediccionAjustada, dtype=float)) ** 2)))
+
+    mejora = -diferencia
+
+    return {
+        "rmse_base": rmseBase,
+        "rmse_ajustado": rmseAjustado,
+        "mejora": mejora,
+        "ee_mejora": errorEstandar,
+        "usar_ajuste": bool(mejora > errorEstandar)
+    }
+
+
+def curvaValidacion(nombreModelo, datos, parametro, valores, params=None):
+    """Curva de validación de un hiperparámetro con CV temporal en train.
+
+    Entradas:
+        nombreModelo: candidato de construirCandidato().
+        datos: DatosModelo SOLO con filas de train.
+        parametro: hiperparámetro que se varía (sin prefijo).
+        valores: valores del hiperparámetro.
+        params: resto de hiperparámetros fijos (por omisión los base).
+
+    Salida:
+        DataFrame con parametro, valor, rmse_train_media, rmse_train_de,
+        rmse_cv_media y rmse_cv_de (media y desviación entre los folds
+        de cvTemporal).
+
+    Reglas:
+        Falla si datos trae filas de validación o de prueba. La distancia
+        entre rmse_cv y rmse_train mide la varianza; el nivel de rmse_train,
+        el sesgo.
+    """
+
+    _verificarSoloTrain(datos, "curvaValidacion")
+
+    params = {clave: valor for clave, valor in (params or {}).items() if clave != parametro}
+
+    puntajesTrain, puntajesCv = validation_curve(
+        construirCandidato(nombreModelo, **params),
+        datos.X,
+        datos.y,
+        param_name=f"{PASO_MODELO}__{parametro}",
+        param_range=list(valores),
+        cv=cvTemporal(datos.fechas),
+        scoring=SCORING_REGRESION,
+        n_jobs=1
+    )
+
+    return pd.DataFrame({
+        "parametro": parametro,
+        "valor": list(valores),
+        "rmse_train_media": -puntajesTrain.mean(axis=1),
+        "rmse_train_de": puntajesTrain.std(axis=1),
+        "rmse_cv_media": -puntajesCv.mean(axis=1),
+        "rmse_cv_de": puntajesCv.std(axis=1)
+    })
+
+
+def modelosPorAjustar(seleccion):
+    """Modelos que pasan a la búsqueda de S2-04 según la regla de selección.
+
+    Entradas:
+        seleccion: salida de aplicarReglaSeleccion().
+
+    Salida:
+        Lista de modelos: el seleccionado y, si otro candidato elegible
+        (dentro de 1 error estándar del mejor) empata con él en
+        config.ORDEN_SIMPLICIDAD, también ese.
+
+    Reglas:
+        Es la regla "si dos familias empatan, se ajustan las dos con
+        config.N_ITER_BUSQUEDA // 2 iteraciones cada una": el empate solo
+        puede darse entre modelos con la misma simplicidad (Lasso y
+        ElasticNet), porque si no gana el más simple.
+    """
+
+    ganador = seleccion.loc[seleccion["seleccionado"]]
+
+    if len(ganador) != 1:
+        raise ValueError("La selección debe tener exactamente un modelo seleccionado")
+
+    simplicidad = ganador["simplicidad"].iloc[0]
+
+    empatados = seleccion.loc[
+        seleccion["candidato"]
+        & seleccion["dentro_1ee"]
+        & seleccion["simplicidad"].eq(simplicidad)
+    ].sort_values("rmse", kind="stable")
+
+    return list(empatados["modelo"])

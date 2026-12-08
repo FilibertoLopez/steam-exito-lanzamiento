@@ -272,4 +272,107 @@ La presentación de los resultados está en el notebook [06b_modelos_lineales.ip
 
 ## Ajuste de hiperparámetros
 
-_Pendiente (S2-04)._
+### Objetivo
+
+Convertir la comparación de modelos en un **modelo candidato** con hiperparámetros congelados (`config.PARAMS_CANDIDATO`, etiqueta `candidato-v1`), que usan la ablación (S2-05, S2-06), la evaluación final en prueba (S2-07) y la interpretación (S2-08). Todo se decide con train y validación; la prueba no se abre (D-024).
+
+### Elección del modelo que se ajusta
+
+`s2_04_ajuste.py` aplica la regla de selección de S2-04 a los candidatos de `config.MODELOS_CANDIDATOS` que superan a B1 y B2: gana el de menor RMSE en validación, salvo que otro más simple quede a menos de 1 error estándar de la diferencia (bootstrap pareado con las mismas `config.N_BOOTSTRAP_ABLACION` = 200 remuestras para ambos modelos). Como `06c` todavía no publica predicciones de validación, el script reajusta RF y HGB con `config.PARAMS_BASE` en train y comprueba que reproducen el RMSE de `06c_arboles_validacion.csv` (diferencia menor que $10^{-9}$) antes de usarlas. Así, a diferencia de la tabla provisional de `06_comparacion_validacion.csv`, todos los candidatos tienen su error estándar.
+
+**Tabla 7b.7.** Regla de selección en validación (4,311 juegos). $\Delta$RMSE es la diferencia contra HGB; EE es su error estándar con bootstrap por juego (el de la regla) y EE dev, con bootstrap por desarrollador (robustez).
+
+| Modelo | RMSE valid | Supera B1 y B2 | $\Delta$RMSE vs. HGB | EE | EE dev | Dentro de 1 EE |
+|---|---:|:---:|---:|---:|---:|:---:|
+| HGB - Gradient boosting | 0.124297 | Sí | 0 | — | — | **Seleccionado** |
+| RF - Bosque aleatorio | 0.126017 | Sí | +0.00172 | 0.00049 | 0.00060 | No |
+| B3 - OLS | 0.130139 | Sí | +0.00584 | 0.00071 | 0.00102 | No |
+| Lasso | 0.131309 | Sí | +0.00701 | 0.00071 | 0.00105 | No |
+| Ridge | 0.131540 | Sí | +0.00724 | 0.00073 | 0.00104 | No |
+| ElasticNet | 0.132051 | Sí | +0.00775 | 0.00073 | 0.00107 | No |
+| B2 - Cohorte previa | 0.136461 | — | — | — | — | — |
+| B1 - Media de train | 0.145354 | — | — | — | — | — |
+
+Fuente: [07_seleccion.csv](../reports/metrics/07_seleccion.csv).
+
+**Robustez con bootstrap por desarrollador.** La regla usa el bootstrap por juego, pero los juegos de un mismo desarrollador no son independientes. Con `grupos_desarrollador.parquet` (S2-00; 3,633 desarrolladores en validación) el mismo contraste remuestrea desarrolladores completos (`errorEstandarDiferencia(..., grupos=...)`, columna `ee_delta_dev`). Los errores estándar suben entre 20 % y 50 %, pero ningún candidato entra en la franja de 1 EE (columna `dentro_1ee_dev`): RF queda a 2.9 EE y OLS a 5.7 EE. La selección de HGB se sostiene, igual que la conclusión de S2-02 de que ninguna regularización mejora a OLS (revisión de #79).
+
+HGB queda por delante de RF por 3.5 errores estándar y de OLS por 8, así que ningún modelo más simple entra en la franja de 1 EE y no hay empate entre familias: HGB recibe las `config.N_ITER_BUSQUEDA` = 40 iteraciones completas (con empate entre Lasso y ElasticNet, la única pareja con la misma simplicidad, cada uno recibiría 20; `ajuste.modelosPorAjustar`).
+
+### Búsqueda aleatoria
+
+`ajuste.buscarHiperparametros` usa `RandomizedSearchCV` (búsqueda aleatoria, porque el espacio de cinco hiperparámetros es demasiado grande para una rejilla) con el espacio `config.ESPACIO_BUSQUEDA["hgb"]`: `learning_rate` log-uniforme entre 0.02 y 0.2, `max_iter` en {200, 400, 800}, `max_leaf_nodes` en {15, 31, 63}, `min_samples_leaf` en {20, 50, 100} y `l2_regularization` en {0, 0.1, 1, 10}. Cada combinación se evalúa con los cinco folds de `cvTemporal` **solo dentro de train** (la función falla si recibe filas de validación o de prueba), con `scoring="neg_root_mean_squared_error"` y `random_state = config.SEMILLA`. La bitácora guarda las 40 combinaciones, con el RMSE de cada fold, su media y desviación, el RMSE de train y el tiempo de ajuste.
+
+**Tabla 7b.8.** Las cinco mejores combinaciones de la búsqueda (RMSE medio de la CV temporal en train).
+
+| Rango | `learning_rate` | `max_iter` | `max_leaf_nodes` | `min_samples_leaf` | `l2_regularization` | RMSE CV | DE entre folds |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0.0258 | 200 | 63 | 100 | 1.0 | 0.14038 | 0.00796 |
+| 2 | 0.0660 | 200 | 15 | 50 | 10.0 | 0.14058 | 0.00824 |
+| 3 | 0.0396 | 200 | 15 | 20 | 0.0 | 0.14064 | 0.00729 |
+| 4 | 0.0207 | 400 | 63 | 100 | 0.0 | 0.14073 | 0.00858 |
+| 5 | 0.0255 | 400 | 31 | 100 | 0.0 | 0.14090 | 0.00854 |
+
+Fuente: [07_bitacora_busqueda.csv](../reports/metrics/07_bitacora_busqueda.csv) (40 filas).
+
+La superficie es plana: las 40 combinaciones van de 0.1404 a 0.1550 y las mejores cinco caben en 0.0005, una fracción pequeña de la desviación entre folds (≈ 0.008). Las mejores comparten un aprendizaje más lento que la base (`learning_rate` de 0.02 a 0.07, contra 0.05) con 200 o 400 iteraciones y, en tres de las cinco, hojas de al menos 100 juegos (`min_samples_leaf` = 100). El RMSE de la CV temporal (≈ 0.14) es mayor que el de validación (0.124) porque los primeros folds entrenan con pocos años antiguos y predicen años con otra distribución; sirve para ordenar combinaciones, no como estimación del error.
+
+### Confirmación en validación
+
+La mejor combinación se reajusta con todo train y se compara en validación contra HGB con `config.PARAMS_BASE["hgb"]` (`learning_rate` = 0.05, `max_iter` = 300, `max_leaf_nodes` = 31, `min_samples_leaf` = 50, `l2_regularization` = 1). Para no sobreajustar a la validación cruzada, el ajuste solo se acepta si mejora el RMSE de validación por más de 1 error estándar de la diferencia (`ajuste.compararAjuste`).
+
+**Tabla 7b.9.** Confirmación del ajuste de HGB en validación.
+
+| | RMSE valid |
+|---|---:|
+| HGB base (`PARAMS_BASE`) | 0.124297 |
+| HGB con la mejor combinación de la búsqueda | 0.124077 |
+| Mejora | 0.00022 |
+| Error estándar de la mejora (por juego, el de la regla) | 0.00027 |
+| Error estándar de la mejora (por desarrollador) | 0.00045 |
+| ¿Se acepta el ajuste? | **No** (0.00022 < 1 EE con ambos) |
+
+Fuente: [07_candidato.csv](../reports/metrics/07_candidato.csv).
+
+La búsqueda no mejora al modelo base de forma distinguible del ruido de muestreo de validación, así que **se congelan los parámetros base**. Es el mismo resultado que obtuvo S2-09 con el clasificador (el ajuste no mejoró el AUC de HGB; ver `docs/07d-clasificacion.md`, #80). El candidato supera con holgura a B1 (0.145) y B2 (0.136) en validación, que es el criterio de aceptación de S2-04.
+
+### Curva de validación
+
+**Figura 7b.2.** RMSE medio de los cinco folds de `cvTemporal` según `max_iter`, con los demás hiperparámetros fijos en los congelados (barras: ±1 desviación estándar entre folds; línea punteada: valor congelado, 300).
+
+![Curva de validación de HGB](../reports/figures/07_curva_validacion.png)
+
+Fuente: [07_curva_validacion.csv](../reports/metrics/07_curva_validacion.csv).
+
+`max_iter` (número de árboles del boosting) es el hiperparámetro que controla la complejidad (`config.CURVA_VALIDACION`). La curva muestra el compromiso sesgo–varianza:
+
+- **Sesgo.** Con 50 árboles el RMSE de train (0.139) casi iguala al de la CV (0.142): el modelo es demasiado simple y no aprovecha lo que hay en los datos.
+- **Varianza.** Con más árboles el RMSE de train baja sin parar (0.113 con 300, 0.069 con 1,600), pero el de la CV deja de bajar hacia los 100 árboles (0.1407) y luego sube (0.147 con 1,600): a partir de ahí el modelo memoriza train.
+- **Valor congelado.** Con 300 árboles la CV da 0.1417, apenas 0.001 por encima del mínimo, una diferencia muy menor que la desviación entre folds (≈ 0.009). Los folds de la CV entrenan con menos datos que el modelo final (que usa todo train), y con más datos el óptimo se desplaza hacia más iteraciones; por eso en validación el modelo base no pierde contra las combinaciones con menos árboles.
+
+### Modelo congelado
+
+```python
+PARAMS_CANDIDATO = {"modelo": "hgb", "params": {}}   # {} = PARAMS_BASE["hgb"]
+PARAMS_CLASIFICADOR = {"modelo": "hgb", "params": {}, "umbral": 0.25498891091928716}   # S2-09 (#80)
+```
+
+`params` sustituye a `config.PARAMS_BASE[modelo]`; un diccionario vacío significa los parámetros base. `PARAMS_CLASIFICADOR` es la propuesta de S2-09 (HGB base, umbral que maximiza F1 en validación, D-028). A partir de la etiqueta `candidato-v1` nadie cambia parámetros; según D-025, el modelo final se reajusta con train ∪ validación antes de evaluarse una sola vez en prueba (S2-07).
+
+### Reproducibilidad del ajuste
+
+```bash
+python scripts/s2_04_ajuste.py
+```
+
+Necesita antes `s2_01_baselines.py`, `s2_02_lineales.py`, `s2_03_arboles.py` y `python -m steam_exito.pipeline` (para `grupos_desarrollador.parquet`). Tarda unos 10 minutos con la muestra real en dos núcleos (la búsqueda son 200 ajustes de HGB). Dos corridas con la misma semilla dan la misma bitácora (las 40 combinaciones y sus RMSE) y los mismos parámetros.
+
+Archivos generados:
+
+- `reports/metrics/07_seleccion.csv`: regla de selección con error estándar para todos los candidatos (por juego y por desarrollador).
+- `reports/metrics/07_bitacora_busqueda.csv`: todas las combinaciones de la búsqueda.
+- `reports/metrics/07_candidato.csv`: confirmación en validación y parámetros congelados.
+- `reports/metrics/07_curva_validacion.csv` y `reports/figures/07_curva_validacion.png`: Figura 7b.2.
+- `reports/metrics/07_predicciones_valid.csv`: predicciones de validación de HGB base y ajustado.
+
+La presentación está en el notebook [07_ajuste_hiperparametros.ipynb](../notebooks/07_ajuste_hiperparametros.ipynb).
