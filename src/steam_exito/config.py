@@ -172,4 +172,6 @@ ALIAS_MODELOS = {"RandomForest": "rf", "HistGradientBoosting": "hgb"}
 PARAMS_CANDIDATO = {"modelo": "hgb", "params": {}}
 # S2-09 (#80, Alejandra): HGB con parámetros base; umbral que maximiza F1 en validación (D-028, 06d_params_clasificador.json).
 PARAMS_CLASIFICADOR = {"modelo": "hgb", "params": {}, "umbral": 0.25498891091928716}
-GRUPOS_FINALES = None   # tupla de grupos que se quedan (regla D-026); lun 7 dic 14:00
+# D-026 (#86), 2026-12-09: ablación de S2-05 (#89) y S2-06 (#90), bootstrap por desarrollador;
+# se van fecha y ficha (ΔRMSE <= 1 EE). Detalle en reports/metrics/07_grupos_finales.csv.
+GRUPOS_FINALES = ('precio', 'generos', 'categorias', 'idiomas', 'desarrollador', 'publisher')
