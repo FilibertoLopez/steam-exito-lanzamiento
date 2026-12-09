@@ -5,7 +5,7 @@ presentacion: reports/presentacion/presentacion.pptx
 fecha: 2026-12-15
 duracion: 15 min de exposición + 5 min de preguntas
 estado: plantilla (bloques 1, 2 y 7 en borrador; 3 a 6 como marcadores)
-actualizado: 2026-12-08
+actualizado: 2026-12-09
 ---
 
 # Guion de la presentación final
@@ -84,13 +84,13 @@ Transición: «Filiberto cierra con lo que esto significa para quien invierte».
 
 ### 11. Recomendaciones · Filiberto · 1:00
 
-Tres recomendaciones al evaluar un proyecto. Aclarar que son asociaciones, no causas.
+Tres recomendaciones al evaluar un proyecto, con la ablación de S2-05 y S2-06 en validación (#89 y #90):
 
-- Historial del estudio: la señal más fuerte (Spearman 0.475), aunque solo el 33 % de los juegos tiene historial.
-- Cuidado de la ficha: logros (+0.044), Mac (+0.052) y Linux (+0.053) frente a la media del año.
-- Precio medio: de 5 a 20 USD, +0.012 a +0.016; de 40 USD o más, −0.027.
+- **Producto:** categorías de Steam, precio, idiomas y géneros son los grupos que más aportan; sin cualquiera de ellos, el RMSE sube entre 0.0014 y 0.0023 (`05_decision_grupos.csv`).
+- **Historial del estudio:** con historial el RMSE es 0.113, contra 0.131 sin él; 1,663 de 4,311 juegos de validación (39 %) lo tienen (`05_cold_start.csv`).
+- **Fecha y ficha técnica:** mes, día, plataformas, logros, sitio y soporte salieron del modelo por la regla D-026 (`GRUPOS_FINALES`, #86). Quedaron en el límite de la regla (ΔRMSE ≈ 1 EE).
 
-[PENDIENTE S2-06 y S2-08] Las cifras son evidencia preliminar del EDA con toda la muestra (`docs/01-planteamiento.md`, Tabla 4.2). Reemplazarlas por la importancia por permutación en prueba y la ablación del historial.
+Aclarar que la ablación mide cuánta información aporta cada grupo, no en qué dirección: si conviene un precio u otro lo explica Luis en el bloque 6 con S2-08.
 
 ### 12. Siguientes pasos · Filiberto · 0:30
 
@@ -99,7 +99,9 @@ Es una primera versión útil para filtrar proyectos (D-031). Mejora con wishlis
 ## Pendientes de la plantilla
 
 - [ ] Cifras de prueba en las diapositivas 2 y 11 (S2-07).
-- [ ] Factores principales y recomendaciones definitivas (S2-08, S2-06).
+- [x] Recomendaciones de la diapositiva 11 con la ablación de S2-05 y S2-06 (2026-12-09).
+- [ ] Factores principales y dirección de los efectos en el resumen ejecutivo (S2-08).
+- [ ] Revisar las cifras de la diapositiva 11 si cambian al fusionar #89 y #90.
 - [ ] Fechas de los siguientes pasos de la diapositiva 12.
 - [ ] Ensamblar los bloques 3 a 6 el domingo 13 y revisar que las cifras coincidan con el reporte.
 - [ ] Ensayo cronometrado: total ≤ 15 min (S3-17).
