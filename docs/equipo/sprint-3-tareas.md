@@ -580,7 +580,7 @@ La sección de resultados de cada análisis la escribe quien lo produjo. El cier
 **Qué se te pide (requisitos):**
 - Dos ensayos completos con cronómetro (≤ 15 min); transiciones entre expositores ensayadas.
 - Ronda de preguntas cruzadas: cada quien contesta sobre el bloque de otro.
-- Versión final del `.pptx` y copia en PDF subida antes de las 12:00 del martes 15.
+- El reporte escrito, el repositorio de código y el archivo `.pptx` de la presentación deben entregarse a más tardar el domingo 13 de diciembre a las 11:59 p. m. (D-032).
 
 **Entregables:**
 - Ensayo realizado y `preguntas.md` consolidado
