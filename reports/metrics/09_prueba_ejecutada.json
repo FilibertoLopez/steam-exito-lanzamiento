@@ -1,0 +1,144 @@
+{
+  "tarea": "S2-07",
+  "estado": "completada",
+  "fecha_inicio_utc": "2026-12-10T04:54:48+00:00",
+  "commit": "6ffe2fe6e2242c6bbc5e42f1cb2c0fc4b1de380a",
+  "etiqueta_candidato": "candidato-v1",
+  "semilla": 42,
+  "version_datos": {
+    "fuente": "Kaggle: hubertsidorowicz/steam-games-dataset-daily-updates (steam_games.csv)",
+    "fecha_descarga": "2026-11-24",
+    "fecha_max_lanzamiento": "2026-11-24",
+    "filas": 151023,
+    "columnas": 33,
+    "sha256_parquet_original": "eb64467236ae174808e76ff94e8f9304bcc0ad7faec756c2bc9099cb49431992",
+    "huella_app_id": "337e875fa555995e2668a38019fe3c5bb4567418c2e92dd09c166d0a9c9d0cd3"
+  },
+  "params_candidato": {
+    "modelo": "hgb",
+    "params": {}
+  },
+  "grupos_finales": [
+    "precio",
+    "generos",
+    "categorias",
+    "idiomas",
+    "desarrollador",
+    "publisher"
+  ],
+  "columnas_excluir_finales": [],
+  "params_clasificador": {
+    "modelo": "hgb",
+    "params": {},
+    "umbral": 0.25498891091928716
+  },
+  "n_bootstrap": 1000,
+  "remuestreo_solicitado": "desarrollador",
+  "fecha_fin_utc": "2026-12-10T04:54:51+00:00",
+  "n_prueba": 4299,
+  "n_columnas_modelo_final": 81,
+  "remuestreo_bootstrap": "desarrollador",
+  "chequeo_B1": {
+    "coincide": true,
+    "rmse_observado": 0.15042091743803765,
+    "rmse_esperado": 0.15,
+    "sesgo_observado": 0.06706592594591679,
+    "sesgo_esperado": 0.067
+  },
+  "contraste_h0": [
+    {
+      "comparacion": "modelo_final - B2_cohorte_previa",
+      "remuestreo": "desarrollador",
+      "metrica": "rmse",
+      "modelo": 0.1243715249988792,
+      "referencia": 0.13569713978547315,
+      "delta": -0.011325614786593954,
+      "ee": 0.0011285313180579544,
+      "ic_inf": -0.013572078914673269,
+      "ic_sup": -0.00928471356090245,
+      "rechaza_h0": true,
+      "n_grupos": 3788,
+      "n_bootstrap": 1000
+    },
+    {
+      "comparacion": "modelo_final - B2_cohorte_previa",
+      "remuestreo": "desarrollador",
+      "metrica": "mae",
+      "modelo": 0.09700193459155187,
+      "referencia": 0.10801410953740904,
+      "delta": -0.01101217494585717,
+      "ee": 0.0009692891189066689,
+      "ic_inf": -0.012927612438345126,
+      "ic_sup": -0.009148040629767309,
+      "rechaza_h0": true,
+      "n_grupos": 3788,
+      "n_bootstrap": 1000
+    }
+  ],
+  "resultados_regresion": [
+    {
+      "modelo": "modelo_final",
+      "conjunto": "test",
+      "rmse": 0.1243715249988792,
+      "mae": 0.09700193459155187,
+      "sesgo": 0.02440189560905703
+    },
+    {
+      "modelo": "B1_media_train",
+      "conjunto": "test",
+      "rmse": 0.15042091743803765,
+      "mae": 0.12735741811144236,
+      "sesgo": 0.06706592594591679
+    },
+    {
+      "modelo": "B1_media_train_valid",
+      "conjunto": "test",
+      "rmse": 0.1466756741473691,
+      "mae": 0.12309353121725722,
+      "sesgo": 0.05818195086680626
+    },
+    {
+      "modelo": "B2_cohorte_previa",
+      "conjunto": "test",
+      "rmse": 0.13569713978547315,
+      "mae": 0.10801410953740904,
+      "sesgo": 0.01698758449261826
+    },
+    {
+      "modelo": "B3_OLS",
+      "conjunto": "test",
+      "rmse": 0.12932315317538007,
+      "mae": 0.10222052111206045,
+      "sesgo": 0.0301865810633657
+    }
+  ],
+  "resultados_clasificacion": [
+    {
+      "modelo": "clasificador_final",
+      "conjunto": "test",
+      "auc": 0.7378275988796359,
+      "precision": 0.42581011938601476,
+      "recall": 0.6802906448683016,
+      "umbral": 0.25498891091928716,
+      "prevalencia": 0.25610607117934403
+    },
+    {
+      "modelo": "prevalencia_constante",
+      "conjunto": "test",
+      "auc": 0.5,
+      "precision": 0.25610607117934403,
+      "recall": 1.0,
+      "umbral": 0.25007463429196936,
+      "prevalencia": 0.25610607117934403
+    },
+    {
+      "modelo": "prevalencia_cohorte_previa",
+      "conjunto": "test",
+      "auc": 0.5112655559588503,
+      "precision": 0.2720970537261698,
+      "recall": 0.2851952770208901,
+      "umbral": 0.24717514124293785,
+      "prevalencia": 0.25610607117934403
+    }
+  ]
+}
