@@ -7,9 +7,9 @@ actualizado: 2026-12-01
 
 # Sprint 3: reporte, repositorio y presentación
 
-**Meta:** reporte completo el **domingo 13 de diciembre**, repositorio reproducible con la etiqueta `v1.0-entrega` y presentación ejecutiva el **martes 15 de diciembre** (15 minutos de exposición y 5 de preguntas; los cuatro exponen).
+**Meta:** reporte completo, repositorio reproducible con la etiqueta `v1.0-entrega` y archivo `.pptx` de la presentación entregados el **domingo 13 de diciembre** a más tardar a las 11:59 p. m., y presentación ejecutiva el **martes 15 de diciembre** (15 minutos de exposición y 5 de preguntas; los cuatro exponen).
 
-> **Fechas:** la entrega del reporte y del repositorio es el domingo 13, a más tardar a las 11:59 p. m. (D-032, confirmada el 2026-12-03; el PDF de lineamientos decía martes 8). Falta confirmar la hora y el orden de la presentación del martes 15 (A-022). El Sprint 2 cierra el jueves 10, así que **las secciones se redactan conforme terminan las tareas del Sprint 2**; el Sprint 3 es ensamble, verificación y presentación.
+> **Fechas:** la entrega del reporte, del repositorio y del archivo `.pptx` de la presentación es el domingo 13, a más tardar a las 11:59 p. m. (D-032, confirmada el 2026-12-03; el PDF de lineamientos decía martes 8). Los ensayos son el lunes 14, con la versión entregada. La presentación es el martes 15 de diciembre, de 10:00 a 12:45, en el salón 111 de Río Hondo (A-022, confirmado el 2026-12-08). El Sprint 2 cierra el jueves 10, así que **las secciones se redactan conforme terminan las tareas del Sprint 2**; el Sprint 3 es ensamble, verificación y presentación.
 
 ## 1. Cómo se reparte el reporte
 
@@ -39,9 +39,9 @@ La estructura sigue los 15 apartados de §4.1.1 de los lineamientos. Cada secci�
 | **Jue 10 dic** | Cierre del Sprint 2 · plantilla de la presentación (S3-13) · arranca S3-03 con los resultados de S2-08 |
 | **Vie 11 dic** | Arranca el Sprint 3 · formato y esqueleto del reporte (S3-08, cierra A-013) · S3-05, S3-07, S3-10 y S3-11 · diapositivas por bloque |
 | **Sáb 12 dic** | PR y merge de todas las secciones (S3-01 a S3-07) · verificación de cifras (S3-09) · lectura cruzada (S3-18) · cierre del repositorio (S3-10, S3-11) |
-| **Dom 13 dic** | Correcciones · congelado del reporte · prueba de reproducibilidad (S3-12) · **entrega de reporte y repositorio** |
-| **Lun 14 dic** | Presentación terminada · dos ensayos cronometrados y ronda de preguntas (S3-17) |
-| **Mar 15 dic** | **Presentación** |
+| **Dom 13 dic** | Al inicio del día, bloques de la presentación (S3-14 a S3-16) · integración del `.pptx` (S3-13) · correcciones · congelado del reporte · prueba de reproducibilidad (S3-12) · **entrega de reporte, repositorio y `.pptx`, a más tardar a las 11:59 p. m.** |
+| **Lun 14 dic** | Dos ensayos cronometrados con la presentación entregada y ronda de preguntas (S3-17) |
+| **Mar 15 dic** | **Presentación**, de 10:00 a 12:45, salón 111 de Río Hondo |
 
 Las tareas S3-01, S3-02 y S3-04 pueden empezar antes, en cuanto termine la tarea del Sprint 2 de la que dependen (ver «Inicio» en cada una).
 
@@ -457,7 +457,7 @@ La sección de resultados de cada análisis la escribe quien lo produjo. El cier
 
 **Responsable:** Filiberto · **Revisa:** Alejandra · **Rama:** `filiberto/s3-13-presentacion`
 
-**Inicio:** Jue 10 dic · **Fecha límite:** Sáb 12 dic (plantilla) · Lun 14 dic (versión final) · **Depende de:** S2-07
+**Inicio:** Jue 10 dic · **Fecha límite:** Sáb 12 dic (plantilla) · Dom 13 dic, a más tardar a las 11:59 p. m. (versión final, entrega) · **Depende de:** S2-07
 
 **Archivos de los que eres dueño/a:** reports/presentacion/presentacion.pptx (Git LFS), reports/presentacion/guion.md · **Acuerdos:** Lineamientos §4.3
 
@@ -466,7 +466,8 @@ La sección de resultados de cada análisis la escribe quien lo produjo. El cier
 **Qué se te pide (requisitos):**
 - Plantilla y estilo visual únicos; guion cronometrado: 1 contexto (2 min), 2 objetivos (1), 3 datos y metodología (3), 4 modelos (3), 5 evaluación y resultados (3), 6 hallazgos (1.5) y 7 conclusiones y recomendaciones de negocio (1.5).
 - Hacer los bloques 1, 2 y 7 (Filiberto expone ≈ 4.5 min); 7 con recomendaciones accionables para un inversionista.
-- Ensamblar los bloques de los demás el domingo 13 y cuidar coherencia de cifras con el reporte.
+- Ensamblar los bloques de los demás el domingo 13 (los reciben al inicio del día) y cuidar coherencia de cifras con el reporte.
+- Entregar `presentacion.pptx` a más tardar el domingo 13 a las 11:59 p. m., junto con el reporte y el repositorio.
 
 **Entregables:**
 - `presentacion.pptx` y `guion.md`
@@ -486,13 +487,14 @@ La sección de resultados de cada análisis la escribe quien lo produjo. El cier
 
 **Responsable:** Luis · **Revisa:** Filiberto · **Rama:** `luis/s3-14-slides-datos`
 
-**Inicio:** Vie 11 dic · **Fecha límite:** Dom 13 dic · **Depende de:** S3-13
+**Inicio:** Vie 11 dic · **Fecha límite:** Dom 13 dic, **al inicio del día** (para dedicar la mayor parte del domingo a integrar el `.pptx`) · **Depende de:** S3-13
 
 **Archivos de los que eres dueño/a:** reports/presentacion/presentacion.pptx · **Acuerdos:** Lineamientos §4.3
 
 **Por qué esta tarea y por qué tú:** Luis expone datos y metodología (≈ 3 min) y hallazgos e interpretación (≈ 1.5 min).
 
 **Qué se te pide (requisitos):**
+- Entregar el bloque **al inicio del domingo 13**: Filiberto lo integra en `presentacion.pptx` ese mismo día y la presentación se entrega a más tardar a las 11:59 p. m.
 - Bloque 3 (2–3 diapositivas): embudo de filas (151,023 → 28,708), bloques de variables y línea de tiempo de la partición.
 - Bloque 6 (1–2 diapositivas): factores más importantes y estado de H1–H6.
 - Cinco preguntas probables con su respuesta en `reports/presentacion/preguntas.md`.
@@ -515,13 +517,14 @@ La sección de resultados de cada análisis la escribe quien lo produjo. El cier
 
 **Responsable:** Diana · **Revisa:** Luis · **Rama:** `diana/s3-15-slides-modelos`
 
-**Inicio:** Vie 11 dic · **Fecha límite:** Dom 13 dic · **Depende de:** S3-13
+**Inicio:** Vie 11 dic · **Fecha límite:** Dom 13 dic, **al inicio del día** (para dedicar la mayor parte del domingo a integrar el `.pptx`) · **Depende de:** S3-13
 
 **Archivos de los que eres dueño/a:** reports/presentacion/presentacion.pptx · **Acuerdos:** Lineamientos §4.3
 
 **Por qué esta tarea y por qué tú:** Diana expone modelos y ablación (≈ 3 min): baselines, familias de modelos, ajuste y qué aporta cada grupo de variables.
 
 **Qué se te pide (requisitos):**
+- Entregar el bloque **al inicio del domingo 13**: Filiberto lo integra en `presentacion.pptx` ese mismo día y la presentación se entrega a más tardar a las 11:59 p. m.
 - 2–3 diapositivas: tabla comparativa de modelos y figura de ablación por grupo.
 - Cinco preguntas probables en `preguntas.md` (¿por qué estos modelos?, ¿qué pasa sin historial?, ¿y sin Pre*?).
 
@@ -543,13 +546,14 @@ La sección de resultados de cada análisis la escribe quien lo produjo. El cier
 
 **Responsable:** Alejandra · **Revisa:** Diana · **Rama:** `alejandra/s3-16-slides-resultados`
 
-**Inicio:** Vie 11 dic · **Fecha límite:** Dom 13 dic · **Depende de:** S3-13
+**Inicio:** Vie 11 dic · **Fecha límite:** Dom 13 dic, **al inicio del día** (para dedicar la mayor parte del domingo a integrar el `.pptx`) · **Depende de:** S3-13
 
 **Archivos de los que eres dueño/a:** reports/presentacion/presentacion.pptx · **Acuerdos:** Lineamientos §4.3
 
 **Por qué esta tarea y por qué tú:** Alejandra expone evaluación y resultados (≈ 3 min): resultado en prueba frente a los baselines y errores por subgrupo.
 
 **Qué se te pide (requisitos):**
+- Entregar el bloque **al inicio del domingo 13**: Filiberto lo integra en `presentacion.pptx` ese mismo día y la presentación se entrega a más tardar a las 11:59 p. m.
 - 2–3 diapositivas: tabla final con IC y calibración o errores por subgrupo.
 - Cinco preguntas probables (¿qué tan bueno es el modelo?, ¿cómo evitaron fuga?, ¿es causal?).
 
@@ -578,9 +582,9 @@ La sección de resultados de cada análisis la escribe quien lo produjo. El cier
 **Por qué esta tarea y por qué tú:** Todos deben poder responder sobre cualquier componente del proyecto (§2 y §4.3.2).
 
 **Qué se te pide (requisitos):**
-- Dos ensayos completos con cronómetro (≤ 15 min); transiciones entre expositores ensayadas.
+- Dos ensayos completos con cronómetro (≤ 15 min), con la versión del `.pptx` ya entregada; transiciones entre expositores ensayadas.
 - Ronda de preguntas cruzadas: cada quien contesta sobre el bloque de otro.
-- Versión final del `.pptx` y copia en PDF subida antes de las 12:00 del martes 15.
+- El reporte escrito, el repositorio de código y el archivo `.pptx` de la presentación deben entregarse a más tardar el domingo 13 de diciembre a las 11:59 p. m. (D-032).
 
 **Entregables:**
 - Ensayo realizado y `preguntas.md` consolidado
