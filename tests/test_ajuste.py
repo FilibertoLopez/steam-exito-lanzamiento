@@ -415,6 +415,45 @@ def testGruposFinalesDiscrepancia():
         gruposFinales(decision)
 
 
+def testGruposFinalesEmpateSeVa():
+    """Empate exacto (ΔRMSE == 1 EE): el grupo se va, porque la regla D-026 es <=."""
+
+    decision = _decisionGrupos()
+    esFicha = decision["grupo"].eq("ficha")
+    decision.loc[esFicha, ["delta_rmse", "ee_delta", "decision"]] = [0.0005, 0.0005, "se va"]
+
+    assert "ficha" not in gruposFinales(decision)
+
+    decision.loc[esFicha, "decision"] = "se queda"
+
+    with pytest.raises(ValueError, match="no coincide"):
+        gruposFinales(decision)
+
+
+def _conValor(columna, grupo, valor):
+    """Cambia una celda de la decisión sintética (para los casos no finitos)."""
+
+    def cambio(d):
+        d = d.astype({columna: object})
+        d.loc[d["grupo"].eq(grupo), columna] = valor
+        return d
+
+    return cambio
+
+
+@pytest.mark.parametrize("cambio", [
+    _conValor("delta_rmse", "fecha", np.nan),
+    _conValor("ee_delta", "ficha", np.nan),
+    _conValor("delta_rmse", "precio", np.inf),
+    _conValor("ee_delta", "generos", "sin dato")
+])
+def testGruposFinalesRechazaNoFinitos(cambio):
+    """NaN, infinito o texto en delta_rmse o ee_delta fallan, aunque la decisión diga "se va"."""
+
+    with pytest.raises(ValueError, match="no son números finitos"):
+        gruposFinales(cambio(_decisionGrupos()))
+
+
 @pytest.mark.parametrize("cambio, mensaje", [
     (lambda d: d.assign(decision=d["decision"].where(d["grupo"].ne("ficha"), "no concluyente")), "no válidas"),
     (lambda d: d.loc[d["grupo"].ne("precio")], "Faltan grupos"),

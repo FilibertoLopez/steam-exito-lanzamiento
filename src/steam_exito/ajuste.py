@@ -652,8 +652,12 @@ def gruposFinales(decision):
         - alguna decisión no es "se queda" o "se va" (por ejemplo
           "no concluyente": la regla es binaria y ese caso lo decide el
           equipo antes de fijar GRUPOS_FINALES);
+        - delta_rmse o ee_delta no son números finitos (NaN, infinito o
+          texto): sin este control un NaN contaría como "se va" en silencio;
         - la decisión escrita no coincide con la regla recalculada;
         - no queda ningún grupo.
+
+        Empate: delta_rmse == ee_delta cuenta como "se va" (la regla es <=).
     """
 
     faltantes = set(COLUMNAS_DECISION_GRUPOS) - set(decision.columns)
@@ -686,7 +690,13 @@ def gruposFinales(decision):
         )
 
     tabla = tabla.set_index("grupo")
-    seQuedaRegla = tabla["delta_rmse"].astype(float) > tabla["ee_delta"].astype(float)
+    numeros = tabla[["delta_rmse", "ee_delta"]].apply(pd.to_numeric, errors="coerce")
+    noFinitos = sorted(numeros.index[~np.isfinite(numeros.to_numpy(dtype=float)).all(axis=1)])
+
+    if noFinitos:
+        raise ValueError(f"delta_rmse o ee_delta no son números finitos en: {noFinitos}")
+
+    seQuedaRegla = numeros["delta_rmse"] > numeros["ee_delta"]
     seQuedaEscrita = tabla["decision"].map(DECISIONES_VALIDAS)
 
     discrepancias = sorted(seQuedaRegla.index[seQuedaRegla != seQuedaEscrita])
