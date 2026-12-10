@@ -622,3 +622,91 @@ def modelosPorAjustar(seleccion):
     ].sort_values("rmse", kind="stable")
 
     return list(empatados["modelo"])
+
+
+# ===================== D-026: grupos finales (S2-05 y S2-06) =====================
+
+COLUMNAS_DECISION_GRUPOS = ("grupo", "delta_rmse", "ee_delta", "decision")
+DECISIONES_VALIDAS = {"se queda": True, "se va": False}
+
+
+def gruposFinales(decision):
+    """Convierte la decisión de la ablación en config.GRUPOS_FINALES (regla D-026).
+
+    Entradas:
+        decision: DataFrame de 05_decision_grupos.csv (S2-05 y S2-06) con
+            una fila por grupo de config.GRUPOS_VARIABLES y las columnas
+            grupo, delta_rmse (RMSE sin el grupo - RMSE completo, en
+            validación), ee_delta (error estándar de esa diferencia, bootstrap
+            pareado por desarrollador) y decision ("se queda" o "se va").
+
+    Salida:
+        Tupla con los grupos que se quedan, en el orden de
+        config.GRUPOS_VARIABLES.
+
+    Reglas:
+        D-026: un grupo se elimina si delta_rmse <= ee_delta. La función
+        recalcula la regla y falla si:
+        - faltan columnas, falta algún grupo de config.GRUPOS_VARIABLES,
+          hay grupos desconocidos o repetidos;
+        - alguna decisión no es "se queda" o "se va" (por ejemplo
+          "no concluyente": la regla es binaria y ese caso lo decide el
+          equipo antes de fijar GRUPOS_FINALES);
+        - delta_rmse o ee_delta no son números finitos (NaN, infinito o
+          texto): sin este control un NaN contaría como "se va" en silencio;
+        - la decisión escrita no coincide con la regla recalculada;
+        - no queda ningún grupo.
+
+        Empate: delta_rmse == ee_delta cuenta como "se va" (la regla es <=).
+    """
+
+    faltantes = set(COLUMNAS_DECISION_GRUPOS) - set(decision.columns)
+
+    if faltantes:
+        raise ValueError(f"Faltan columnas en la decisión de grupos: {sorted(faltantes)}")
+
+    tabla = decision.assign(
+        grupo=decision["grupo"].astype(str).str.strip(),
+        decision=decision["decision"].astype(str).str.strip().str.lower()
+    )
+
+    if tabla["grupo"].duplicated().any():
+        raise ValueError("Hay grupos repetidos en la decisión")
+
+    esperados = set(config.GRUPOS_VARIABLES)
+    presentes = set(tabla["grupo"])
+
+    if presentes - esperados:
+        raise ValueError(f"Grupos desconocidos: {sorted(presentes - esperados)}")
+
+    if esperados - presentes:
+        raise ValueError(f"Faltan grupos en la decisión: {sorted(esperados - presentes)}")
+
+    invalidas = sorted(set(tabla["decision"]) - set(DECISIONES_VALIDAS))
+
+    if invalidas:
+        raise ValueError(
+            f"Decisiones no válidas: {invalidas}; D-026 solo admite 'se queda' o 'se va'"
+        )
+
+    tabla = tabla.set_index("grupo")
+    numeros = tabla[["delta_rmse", "ee_delta"]].apply(pd.to_numeric, errors="coerce")
+    noFinitos = sorted(numeros.index[~np.isfinite(numeros.to_numpy(dtype=float)).all(axis=1)])
+
+    if noFinitos:
+        raise ValueError(f"delta_rmse o ee_delta no son números finitos en: {noFinitos}")
+
+    seQuedaRegla = numeros["delta_rmse"] > numeros["ee_delta"]
+    seQuedaEscrita = tabla["decision"].map(DECISIONES_VALIDAS)
+
+    discrepancias = sorted(seQuedaRegla.index[seQuedaRegla != seQuedaEscrita])
+
+    if discrepancias:
+        raise ValueError(f"La decisión no coincide con la regla D-026 en: {discrepancias}")
+
+    finales = tuple(grupo for grupo in config.GRUPOS_VARIABLES if seQuedaRegla[grupo])
+
+    if not finales:
+        raise ValueError("Ningún grupo se queda; revisar la ablación con el equipo")
+
+    return finales
