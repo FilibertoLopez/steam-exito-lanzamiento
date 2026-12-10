@@ -53,4 +53,51 @@ En la Tabla 6.2, el ΔRMSE al retirar Pre* es 0.013494 (2021; n=405), 0.013275 (
 | desarrollador | 0.000373 | 0.000356 | se queda |
 | publisher | 0.000689 | 0.000420 | se queda |
 
-Fuente: `reports/metrics/05_decision_grupos.csv`. Categorías presenta el mayor deterioro individual. Fecha y ficha se recomiendan retirar; los seis grupos restantes se conservan. Fecha, ficha y desarrollador están cerca del umbral, por lo que la recomendación es una aplicación de la regla operativa y no una prueba de significancia. Queda pendiente S2-06 y la integración de `GRUPOS_FINALES` por Filiberto. No se utilizó prueba.
+Fuente: `reports/metrics/05_decision_grupos.csv`. Categorías presenta el mayor deterioro individual. Fecha y ficha se recomiendan retirar; los seis grupos restantes se conservan. Fecha, ficha y desarrollador están cerca del umbral, por lo que la recomendación es una aplicación de la regla operativa y no una prueba de significancia. La recomendación se complementa con S2-06; queda pendiente la integración de `GRUPOS_FINALES` por Filiberto. No se utilizó prueba.
+
+
+## Resultados de S2-06
+
+**Tabla 6.4.** Ablación del historial en validación.
+
+| Escenario | RMSE | MAE | Sesgo | ΔRMSE | EE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Completo | 0.124297 | 0.096733 | 0.013067 | 0 | 0 |
+| Sin desarrollador | 0.124670 | 0.097401 | 0.012976 | 0.000373 | 0.000356 |
+| Sin publisher | 0.124986 | 0.097163 | 0.013261 | 0.000689 | 0.000420 |
+| Sin ambos | 0.126942 | 0.100000 | 0.017007 | 0.002645 | 0.000661 |
+
+Fuente: `reports/metrics/05_ablacion_historial.csv`. **Figura 6.2.** ΔRMSE al retirar el historial (±1 EE), `reports/figures/05_ablacion_historial.png`. Retirar ambos bloques eleva el RMSE 2.13 %, más que retirar cada bloque por separado. El resultado es compatible con redundancia parcial entre ambos historiales y respalda su utilidad predictiva.
+
+**Tabla 6.5.** RMSE global fuera de fold (train ∪ validación; 24,409 juegos).
+
+| Escenario | CV aleatoria | CV agrupada | Brecha |
+| --- | ---: | ---: | ---: |
+| Completo | 0.133191 | 0.134927 | 0.001736 |
+| Sin ambos | 0.136875 | 0.138568 | 0.001693 |
+
+Fuente: `reports/metrics/05_agrupada_vs_aleatoria.csv`. Se utilizan cinco folds. Las brechas similares muestran que no puede atribuirse todo el deterioro a memorización del historial. La utilidad predictiva del historial se mantiene al agrupar por desarrollador. Esta CV mezcla épocas y no reconstruye el historial dentro de cada fold, por lo que no sustituye la validación temporal ni elimina el riesgo de fuga.
+
+**Tabla 6.6.** RMSE por disponibilidad de historial del desarrollador en validación.
+
+| Escenario | Sin historial (n=2,648) | Con historial (n=1,663) |
+| --- | ---: | ---: |
+| Completo | 0.130634 | 0.113478 |
+| Sin desarrollador | 0.130361 | 0.115029 |
+| Sin publisher | 0.131046 | 0.114679 |
+| Sin ambos | 0.130192 | 0.121588 |
+
+Fuente: `reports/metrics/05_cold_start.csv`. El 61.42 % de validación carece de historial calificado del desarrollador. Para los juegos con historial, eliminar ambos bloques aumenta el RMSE 7.15 %; para los juegos sin historial el cambio es pequeño y favorable. El sesgo del modelo completo es mayor sin historial (0.020277 frente a 0.001587). Las diferencias de composición de ambos segmentos impiden interpretar la brecha como efecto causal.
+
+**Tabla 6.7.** Sensibilidad a la madurez del historial del desarrollador (D-011).
+
+| Meses mínimos | RMSE | MAE | Sesgo | ΔRMSE | EE |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 12 | 0.124297 | 0.096733 | 0.013067 | 0 | 0 |
+| 24 | 0.124582 | 0.097149 | 0.013861 | 0.000285 | 0.000264 |
+
+Fuente: `reports/metrics/05_sensibilidad_madurez.csv`. Se reconstruye únicamente el bloque del desarrollador con la limpieza oficial, manteniendo fijo publisher. El incremento relativo de RMSE es 0.23 %. La sensibilidad es pequeña, pero las reseñas acumuladas hasta 2026 pueden contener información posterior al lanzamiento aun con una madurez mayor. Se requieren datos históricos fechados para descartar esa fuga.
+
+### Recomendación de grupos tras S2-06
+
+La Tabla 6.3 conserva las mismas decisiones tras actualizar los resultados de desarrollador y publisher en `reports/metrics/05_decision_grupos.csv`. Se recomienda mantener precio, géneros, categorías, idiomas, desarrollador y publisher, y retirar fecha y ficha. La decisión del desarrollador apenas supera un EE; D-026 es una regla de parsimonia, no una prueba formal de significancia. La evidencia respalda la utilidad del historial (H1), pero no establece que sea el grupo más fuerte. Se deja la configuración final a Filiberto (PR #86). No se utilizó el conjunto de prueba.

@@ -1,7 +1,9 @@
 """Ablaciones de regresión y validación agrupada (S2-05/S2-06, Diana)."""
+from dataclasses import replace
 
 import numpy as np
 import pandas as pd
+from sklearn.model_selection import KFold
 
 from steam_exito import config
 from steam_exito.ajuste import errorEstandarDiferencia
@@ -27,6 +29,13 @@ def escenariosPre(columnas):
         escenarios[f'sin_{grupo}'] = [c for c in columnas if c.startswith(prefijos)]
         escenarios[f'solo_{grupo}'] = [c for c in columnas if not c.startswith(prefijos)]
     return escenarios
+
+
+def escenariosHistorial(columnas):
+    """Excluye bloques completos, incluidos indicadores de ausencia de historial."""
+    return {'completo': [], 'sin_dev': [c for c in columnas if c.startswith('dev_')],
+            'sin_pub': [c for c in columnas if c.startswith('pub_')],
+            'sin_dev_ni_pub': [c for c in columnas if c.startswith(('dev_', 'pub_'))]}
 
 
 def prediccionesAblacion(datos, fabricaModelo, escenarios):
@@ -86,3 +95,76 @@ def decisionGrupos(tabla):
         filas.append(dict(grupo=grupo, delta_rmse=delta, ee_delta=ee, decision=decision))
     return pd.DataFrame(filas)
 
+
+def particionAgrupada(grupos, nFolds=5, semilla=config.SEMILLA):
+    """Asigna cada desarrollador completo a un fold, equilibrando cantidad de juegos."""
+    if isinstance(grupos, pd.DataFrame):
+        grupos = grupos.set_index('app_id')['grupo_dev'] if 'app_id' in grupos else grupos['grupo_dev']
+    if not grupos.index.is_unique or grupos.isna().any():
+        raise ValueError('Grupos incompletos o app_id duplicados')
+    conteos = grupos.value_counts()
+    if not 2 <= nFolds <= len(conteos):
+        raise ValueError('Cantidad de folds incompatible con los grupos')
+    rng = np.random.default_rng(semilla)
+    conteos = conteos.iloc[rng.permutation(len(conteos))].sort_values(ascending=False, kind='stable')
+    cargas = np.zeros(nFolds, dtype=int)
+    asignacion = {}
+    for grupo, cantidad in conteos.items():
+        fold = int(np.argmin(cargas))
+        asignacion[grupo] = fold
+        cargas[fold] += cantidad
+    return grupos.map(asignacion).rename('fold')
+
+
+def evaluarAgrupada(datos, fabricaModelo, grupos, nFolds=5, semilla=config.SEMILLA):
+    """Compara CV aleatoria y agrupada en train+valid, con/sin historial.
+
+    Devuelve métricas OOF globales y RMSE por fold; la CV mezcla épocas.
+    """
+    verificarDatos(datos)
+    grupos = grupos.reindex(datos.X.index)
+    folds = particionAgrupada(grupos, nFolds, semilla)
+    aleatoria = list(KFold(n_splits=nFolds, shuffle=True, random_state=semilla).split(datos.X))
+    agrupada = [(np.flatnonzero(folds.ne(f)), np.flatnonzero(folds.eq(f))) for f in range(nFolds)]
+    if folds.groupby(grupos).nunique().ne(1).any() or folds.isna().any():
+        raise ValueError('La partición agrupada no respeta los grupos')
+    filas = []
+    for tipo, particiones in [('aleatoria', aleatoria), ('agrupada', agrupada)]:
+        for escenario in ('completo', 'sin_dev_ni_pub'):
+            excluir = escenariosHistorial(datos.X.columns)[escenario]
+            X = datos.X.drop(columns=excluir)
+            oof = np.empty(len(X))
+            for fold, (it, iv) in enumerate(particiones):
+                modelo = fabricaModelo()
+                modelo.fit(X.iloc[it], datos.y.iloc[it])
+                oof[iv] = modelo.predict(X.iloc[iv])
+                filas.append(dict(cv=tipo, escenario=escenario, fold=str(fold), n=len(iv),
+                                  **metricasRegresion(datos.y.iloc[iv], oof[iv])))
+            filas.append(dict(cv=tipo, escenario=escenario, fold='global', n=len(X),
+                              **metricasRegresion(datos.y, oof)))
+    return pd.DataFrame(filas)
+
+
+def evaluarColdStart(datos, predicciones):
+    """Desglosa validación por presencia de historial calificado de desarrollador."""
+    valid = datos.subconjunto('valid')
+    filas = []
+    for nombre, mascara in [('sin_historial', valid.X.dev_sin_historial.astype(bool)),
+                            ('con_historial', ~valid.X.dev_sin_historial.astype(bool))]:
+        if mascara.any():
+            for escenario in predicciones:
+                filas.append(dict(historial=nombre, escenario=escenario, n=int(mascara.sum()),
+                                  **metricasRegresion(valid.y[mascara], predicciones.loc[mascara, escenario])))
+    return pd.DataFrame(filas)
+
+
+def sustituirHistorial(datos, bloque):
+    """Reemplaza únicamente las columnas dev_ con un bloque recalculado y alineado."""
+    verificarDatos(datos)
+    columnas = [c for c in datos.X if c.startswith('dev_')]
+    if not datos.X.index.isin(bloque.index).all() or not set(columnas).issubset(bloque.columns):
+        raise ValueError('El historial reconstruido no cubre la muestra o sus columnas')
+    X = datos.X.copy()
+    for c in columnas:
+        X[c] = bloque[c].reindex(X.index)
+    return replace(datos, X=X)
