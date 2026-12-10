@@ -175,3 +175,27 @@ PARAMS_CLASIFICADOR = {"modelo": "hgb", "params": {}, "umbral": 0.25498891091928
 # D-026 (#86), 2026-12-09: ablación de S2-05 (#89) y S2-06 (#90), bootstrap por desarrollador;
 # se van fecha y ficha (ΔRMSE <= 1 EE). Detalle en reports/metrics/07_grupos_finales.csv.
 GRUPOS_FINALES = ('precio', 'generos', 'categorias', 'idiomas', 'desarrollador', 'publisher')
+
+# S2-08 (#54, Luis), 2026-12-10: parámetros de la interpretación (permutación,
+# dependencia parcial y contraste de H1 a H6). Los lee scripts/s2_08_interpretacion.py.
+INTERPRETACION = {
+    "precio_anclas_usd": {"precio_gratis": 0, "precio_bajo": 5,
+                          "precio_medio_1": 10, "precio_medio_2": 20, "precio_alto": 40},
+    "idiomas_anclas": {"idiomas_bajo": 1, "idiomas_medio": 6, "idiomas_alto": 11},
+    "historial_cuantiles": (0.25, 0.75),
+    "pdp_cuantiles": (0.05, 0.95),
+    "pdp_puntos": 25,
+    "min_soporte_ancla": 10,
+    "precio_vecindad_usd": 1.0,
+    "contrastes_binarios": {
+        "casual": "gen_Casual", "mmo": "gen_Massively_Multiplayer",
+        "early_access": "gen_mkt_EarlyAccess", "logros": "cat_steam_achievements",
+        "cloud": "cat_steam_cloud", "control": "cat_full_controller_support",
+    },
+    "columnas_plataforma": ("ficha_mac", "ficha_linux", "ficha_n_plataformas"),
+    "pred_atol": 1e-9,
+    "pred_rtol": 1e-9,
+    "top_figura": 20,
+    "simulacro_n": 600,
+}
+
