@@ -57,7 +57,7 @@ Importancia no implica causalidad. Precio, categorías e idiomas son Pre*: repre
 
 ### Verificación y reproducibilidad
 
-La interpretación real se ejecutó el 10 de diciembre de 2026, después del commit `90357bf` que registró el protocolo. Se utilizó la configuración temporal en memoria con el diccionario documentado arriba, mientras se integra su versión oficial en `config.py`. El script verificó 4,299 juegos y 81 predictores; recuperó el RMSE original de 0.124371525, con diferencia máxima absoluta de 0 en las predicciones del regresor y 1.11 × 10⁻¹⁶ en las probabilidades del clasificador. No se reentrenaron los modelos reales. Fuente: `08_verificacion_modelo.json` (resumen mostrado también en el notebook 08).
+La interpretación real se ejecutó el 10 de diciembre de 2026, después del commit `90357bf` que registró el protocolo. La corrida cargó en memoria el diccionario documentado arriba, porque `config.INTERPRETACION` aún no estaba en `main`. Ese diccionario se integró después a `config.py` con el PR #92, y los parámetros efectivos registrados en `08_verificacion_modelo.json` son idénticos a los de `config.INTERPRETACION` en `main`, así que no fue necesario repetir la corrida. El script verificó 4,299 juegos y 81 predictores; recuperó el RMSE original de 0.124371525, con diferencia máxima absoluta de 0 en las predicciones del regresor y 1.11 × 10⁻¹⁶ en las probabilidades del clasificador. No se reentrenaron los modelos reales. Fuente: `08_verificacion_modelo.json` (resumen mostrado también en el notebook 08).
 
 ### Importancia predictiva en prueba
 
@@ -104,17 +104,17 @@ Aunque precio tiene la menor importancia agrupada, `precio_log` y `precio_pct_co
 
 **Figura 8b.3.** Dependencia parcial de precio logarítmico, número de idiomas, número de géneros e historial del desarrollador. Fuente: `08_dependencia_parcial.csv`; valores operativos en `08_anclas.csv`.
 
-Las curvas muestran una tendencia descendente para el precio logarítmico y el número de géneros, una relación no monótona para el número de idiomas y una tendencia ascendente para el historial calificado del desarrollador. La curva de idiomas contiene puntos observados muy separados en la cola; los segmentos entre ellos son un recurso gráfico, no evidencia de predicciones evaluadas en todos los valores intermedios. El valor cero en un conteo puede reflejar ausencia de información y no necesariamente ausencia de géneros o idiomas. No se extrapolan conclusiones de la PDP a intervenciones reales.
+Las curvas muestran una tendencia descendente para el precio logarítmico (con las demás columnas de precio fijas) y el número de géneros, una relación no monótona para el número de idiomas y una tendencia ascendente para el historial calificado del desarrollador. La curva de idiomas contiene puntos observados muy separados en la cola; los segmentos entre ellos son un recurso gráfico, no evidencia de predicciones evaluadas en todos los valores intermedios. El valor cero en un conteo puede reflejar ausencia de información y no necesariamente ausencia de géneros o idiomas. No se extrapolan conclusiones de la PDP a intervenciones reales.
 
 **Tabla 8b.3. Predicciones y contrastes operativos en validación.**
 
 | Ancla o contraste | Predicción media o diferencia 1 − 0 | Soporte |
 |---|---:|---:|
-| Precio 0 USD | 0.825383 | 305 |
-| Precio 5 USD | 0.804919 | 419 |
-| Precio 10 USD | 0.796510 | 451 |
-| Precio 20 USD | 0.796333 | 561 |
-| Precio 40 USD | 0.788197 | 121 |
+| `precio_log` en 0 USD | 0.825383 | 305 |
+| `precio_log` en 5 USD | 0.804919 | 419 |
+| `precio_log` en 10 USD | 0.796510 | 451 |
+| `precio_log` en 20 USD | 0.796333 | 561 |
+| `precio_log` en 40 USD | 0.788197 | 121 |
 | 1 idioma | 0.807904 | 1,232 |
 | 6 idiomas | 0.798843 | 226 |
 | 11 idiomas | 0.806513 | 210 |
@@ -127,7 +127,7 @@ Las curvas muestran una tendencia descendente para el precio logarítmico y el n
 | Steam Cloud | +0.019336 | 2,134 |
 | Full controller support | +0.014359 | 1,606 |
 
-Fuente: `08_anclas.csv`. Soporte según el protocolo: vecindad de precio, frecuencia exacta de idiomas, tamaño del subconjunto con historial o menor frecuencia de los dos niveles binarios. No es el tamaño de muestra de cada predicción promedio. Todos los anclajes cumplen el criterio de soporte.
+Fuente: `08_anclas.csv`. Soporte según el protocolo: vecindad de precio, frecuencia exacta de idiomas, tamaño del subconjunto con historial o menor frecuencia de los dos niveles binarios. No es el tamaño de muestra de cada predicción promedio. Todos los anclajes cumplen el criterio de soporte. Las filas de precio fijan solo `precio_log` en el log1p del precio indicado y dejan con su valor original las demás columnas del bloque (`precio_es_gratis`, `precio_pct_cohorte`, `precio_rango` y `precio_sin_dato`). Por eso la fila de 0 USD no describe juegos gratuitos, sino juegos de validación con `precio_log = 0` y su indicador de gratuidad y precio relativo originales; lo mismo vale para los demás anclajes. El soporte cuenta juegos reales cerca de cada precio, pero la predicción se promedia sobre todos los juegos de validación con precio conocido.
 
 ### Contraste de las hipótesis de trabajo
 
@@ -137,14 +137,14 @@ Fuente: `08_anclas.csv`. Soporte según el protocolo: vecindad de precio, frecue
 |---|---|---|---|
 | H1 | No respaldada | Desarrollador: ΔRMSE 0.001886 (quinto bloque); categorías y otros bloques lo superan con IC separados. La PDP de historial aumenta 0.031910 entre Q25 y Q75. | Spearman de desarrollador 0.475 y publisher 0.451 con pct_pos. |
 | H2 | No concluyente | Géneros de juego: ΔRMSE 0.003217, IC [0.002957, 0.003477]; marketing: −0.000081, IC [−0.000186, 0.000024]. Los contrastes de Casual, MMO y Early Access sí siguen el patrón previsto. | Casual +0.010; MMO −0.108; Early Access −0.068 respecto a la cohorte. |
-| H3 | No concluyente | ΔRMSE de precio positivo; las predicciones en 10 y 20 USD quedan por debajo de 0 y 5 USD, pero por encima de 40 USD: no se cumple ninguna de las dos reglas extremas predefinidas. | Mejor recepción para 5–20 USD. |
+| H3 | No concluyente | ΔRMSE de precio positivo; con solo `precio_log` modificado, las predicciones en 10 y 20 USD quedan por debajo de 0 y 5 USD, pero por encima de 40 USD: no se cumple ninguna de las dos reglas extremas predefinidas. | Mejor recepción para 5–20 USD. |
 | H4 | No respaldada | Idiomas: ΔRMSE 0.003223; cambios 1→6 de −0.009061 y 6→11 de +0.007670; cambio neto −0.001391. | Asociación débil y positiva (Spearman 0.011 respecto a la cohorte). |
 | H5 | Respaldada | Categorías: ΔRMSE 0.006688; los tres contrastes binarios son positivos (+0.007874, +0.019336, +0.014359). | Funciones de Steam por encima de su cohorte; logros +0.044. |
 | H6 | No concluyente | No se puede calcular importancia directa de las plataformas porque ficha quedó fuera del regresor. Ablación de ficha: ΔRMSE 0.000538, EE 0.000542. | Windows en 100 % de la muestra; Mac +0.052 y Linux +0.053 respecto a la cohorte. |
 
 Fuentes: `08_contraste_hipotesis.csv`, `08_importancia_grupos.csv`, `08_importancia_subgrupos.csv`, `08_anclas.csv`, `07_grupos_finales.csv` y `01-planteamiento.md` (tabla 4.2; evidencia del EDA).
 
-El historial es útil, pero H1 exigía que desarrollador ocupara el primer lugar, condición que no se cumple. En H2, la señal positiva de géneros de juego no basta para respaldar la hipótesis compuesta que exige también señal positiva de marketing. En H3, la curva no reproduce la forma esperada de mejores predicciones para precios medios: el estado sigue siendo no concluyente por la regla previa, no por falta de soporte ni porque se haya demostrado esa forma. En H4, el incremento neto de 1 a 11 idiomas es negativo, por lo que no se respalda la relación creciente con rendimientos decrecientes. Esto no descarta que otras variables de idiomas sean predictivas, como `idi_n_audio`. H5 es la única hipótesis respaldada por el criterio fijado: las funciones de Steam consideradas se asocian con mayores predicciones. H6 no se puede evaluar directamente; la ausencia de plataformas en el modelo no equivale a importancia nula. El balance es una hipótesis respaldada, dos no respaldadas y tres no concluyentes. No se modificaron las reglas después de conocer las salidas.
+El historial es útil, pero H1 exigía que desarrollador ocupara el primer lugar, condición que no se cumple. En H2, la señal positiva de géneros de juego no basta para respaldar la hipótesis compuesta que exige también señal positiva de marketing. En H3, la curva no reproduce la forma esperada de mejores predicciones para precios medios: el estado sigue siendo no concluyente por la regla previa, no por falta de soporte ni porque se haya demostrado esa forma. Además, la curva solo mueve `precio_log`: como bloque, precio tiene un ΔRMSE de 0.000663, mientras que `precio_log` y `precio_pct_cohorte` por separado tienen 0.004661 y 0.003367 (Tablas 8b.1 y 8b.2). Esa diferencia indica que el regresor usa la relación entre las columnas de precio, de modo que la forma de la curva no equivale al efecto de cambiar el precio de un juego. H3 debe leerse como una conclusión sobre `precio_log` con el resto del bloque fijo. En H4, el incremento neto de 1 a 11 idiomas es negativo, por lo que no se respalda la relación creciente con rendimientos decrecientes. Esto no descarta que otras variables de idiomas sean predictivas, como `idi_n_audio`. H5 es la única hipótesis respaldada por el criterio fijado: las funciones de Steam consideradas se asocian con mayores predicciones. H6 no se puede evaluar directamente; la ausencia de plataformas en el modelo no equivale a importancia nula. El balance es una hipótesis respaldada, dos no respaldadas y tres no concluyentes. No se modificaron las reglas después de conocer las salidas.
 
 ### Lasso como segunda fuente de importancia
 
@@ -171,4 +171,4 @@ Los coeficientes de precio, historial, Steam Cloud y géneros ofrecen evidencia 
 
 La interpretación sugiere estudiar primero las decisiones de producto reflejadas en categorías y géneros, junto con el historial del publisher y del desarrollador cuando esté disponible. No justifica afirmar que agregar una función de Steam, cambiar el precio o traducir el juego provoque una mejora de recepción. La importancia mide dependencia predictiva del regresor congelado en la muestra de prueba; las PDP son descripciones del modelo en validación y pueden crear combinaciones de atributos incompatibles. Precio, idiomas y categorías son Pre*: sus valores proceden de la fotografía de la tienda, y podrían haber cambiado como consecuencia del éxito. El historial utiliza reseñas acumuladas de juegos previos, no instantáneas históricas a la fecha del lanzamiento. La regla de madurez no elimina ese riesgo. Los resultados se limitan a la muestra de juegos con al menos 50 reseñas y no describen ventas ni el éxito comercial de todo el catálogo.
 
-El notebook 08 visualiza las tablas y figuras guardadas, sin volver a abrir prueba. Las cifras del reporte están redondeadas; los CSV conservan la precisión original. Se requiere comprobar la igualdad de `config.INTERPRETACION` oficial con los parámetros efectivos registrados en el JSON antes de integrar el PR. La advertencia de deprecación de `set_index(verify_integrity=True)` en pandas 3 no interrumpió la ejecución ni alteró los resultados.
+El notebook 08 visualiza las tablas y figuras guardadas, sin volver a abrir prueba. Las cifras del reporte están redondeadas; los CSV conservan la precisión original. Los parámetros efectivos registrados en el JSON coinciden con `config.INTERPRETACION` en `main` (PR #92). La advertencia de deprecación de `set_index(verify_integrity=True)` en pandas 3 no interrumpió la ejecución ni alteró los resultados.
