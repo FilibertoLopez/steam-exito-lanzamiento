@@ -257,10 +257,15 @@ def prepararDatos(
 
 
 def cvTemporal(fechas, nSplits=None):
-    """Genera folds de validación temporal hacia adelante.
+    """Genera folds de validación temporal hacia adelante sin partir días.
 
     Recibe las fechas del conjunto de entrenamiento y devuelve
     pares de índices posicionales de entrenamiento y validación.
+
+    Los cortes salen de TimeSeriesSplit sobre las posiciones ordenadas
+    por fecha y después se mueven al final del día (D-020, issue #85):
+    todos los juegos de una misma fecha quedan del mismo lado del corte,
+    así que cada fold entrena solo con días anteriores a su validación.
     """
 
     if nSplits is None:
@@ -274,19 +279,54 @@ def cvTemporal(fechas, nSplits=None):
     if fechas.isna().any():
         raise ValueError("Existen fechas inválidas")
 
+    # comparar por día, aunque la fecha traiga hora
+    dias = fechas.dt.normalize().to_numpy()
+
     # obtener las posiciones ordenadas cronológicamente
     orden = np.argsort(
-        fechas.to_numpy(),
+        dias,
         kind="stable"
     )
+    diasOrdenados = dias[orden]
+    nJuegos = len(orden)
 
     separador = TimeSeriesSplit(n_splits=nSplits)
 
-    # recuperar las posiciones respecto a los datos originales
-    folds = [
-        (orden[indiceTrain], orden[indiceValid])
-        for indiceTrain, indiceValid
+    # inicio de la validación de cada fold en las posiciones ordenadas
+    cortes = [
+        len(indiceTrain)
+        for indiceTrain, _
         in separador.split(orden)
     ]
+
+    # mover cada corte al inicio del día siguiente: searchsorted con
+    # side="right" da la primera posición posterior al día del corte
+    cortesAjustados = [
+        int(np.searchsorted(
+            diasOrdenados,
+            diasOrdenados[corte - 1],
+            side="right"
+        ))
+        for corte in cortes
+    ]
+
+    limites = cortesAjustados + [nJuegos]
+
+    folds = []
+
+    for numeroFold, (inicio, fin) in enumerate(
+        zip(limites[:-1], limites[1:]),
+        start=1
+    ):
+
+        # un día con demasiados juegos puede tragarse un fold completo
+        if fin <= inicio:
+            raise ValueError(
+                f"El fold {numeroFold} quedó sin validación al no partir "
+                "días; reducir nSplits o revisar las fechas repetidas"
+            )
+
+        # recuperar las posiciones respecto a los datos originales
+        folds.append((orden[:inicio], orden[inicio:fin]))
 
     return folds

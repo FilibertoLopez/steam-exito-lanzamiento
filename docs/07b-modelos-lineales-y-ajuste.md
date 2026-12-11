@@ -85,7 +85,7 @@ minimizando la log-verosimilitud negativa con penalización L2. En scikit-learn 
 
 ### Elección de la regularización
 
-El valor de $\alpha$ (y de `l1_ratio` en ElasticNet) se elige con validación cruzada temporal **dentro de entrenamiento**, mediante `cvTemporal()` con `config.CV_TEMPORAL_SPLITS` divisiones (cinco ventanas de entrenamiento crecientes). Para cada combinación de la rejilla se calcula el RMSE medio de los cinco folds y se elige la de menor RMSE medio.
+El valor de $\alpha$ (y de `l1_ratio` en ElasticNet) se elige con validación cruzada temporal **dentro de entrenamiento**, mediante `cvTemporal()` con `config.CV_TEMPORAL_SPLITS` divisiones (cinco ventanas de entrenamiento crecientes). Los cortes de `cvTemporal()` caen al final de un día, así que los juegos lanzados la misma fecha quedan del mismo lado (D-020, #85). Para cada combinación de la rejilla se calcula el RMSE medio de los cinco folds y se elige la de menor RMSE medio.
 
 **Tabla 7b.1. Rejillas de hiperparámetros de los modelos lineales.**
 
@@ -358,6 +358,30 @@ PARAMS_CLASIFICADOR = {"modelo": "hgb", "params": {}, "umbral": 0.25498891091928
 ```
 
 `params` sustituye a `config.PARAMS_BASE[modelo]`; un diccionario vacío significa los parámetros base. `PARAMS_CLASIFICADOR` es la propuesta de S2-09 (HGB base, umbral que maximiza F1 en validación, D-028). A partir de la etiqueta `candidato-v1` nadie cambia parámetros; según D-025, el modelo final se reajusta con train ∪ validación antes de evaluarse una sola vez en prueba (S2-07).
+
+### Sensibilidad a la CV temporal sin días partidos (#85)
+
+La versión de `cvTemporal` con la que se congeló `candidato-v1` cortaba los folds por posición (`TimeSeriesSplit`), y en la muestra real cuatro de los cinco cortes partían un día: 43 juegos lanzados la misma fecha quedaban unos en el train del fold y otros en su validación (2015-02-23, 2017-12-08, 2019-03-28 y 2020-08-03). La versión corregida mueve cada corte al final del día; los folds cambian en 13 juegos como máximo y ya no comparten ninguna fecha.
+
+Para medir el efecto, `s2_04_ajuste.py` se corrió dos veces en la misma máquina, con la `cvTemporal` anterior y con la corregida, sin cambiar nada más (misma semilla, mismo espacio de búsqueda y 40 combinaciones). Las dos corridas se comparan entre sí y no contra los archivos de `reports/metrics/`: en esa máquina el reajuste de RF y HGB base difiere de `06c` en 0.000024 y 0.000003 de RMSE por la versión de scikit-learn (1.10.0; D-037), una diferencia ajena a la CV.
+
+**Tabla 7b.10.** S2-04 con la `cvTemporal` anterior y con la corregida (misma máquina).
+
+| | CV anterior | CV corregida |
+|---|---:|---:|
+| Modelo seleccionado | HGB | HGB |
+| Mejor combinación de la búsqueda | la de la Tabla 7b.8 | la misma |
+| RMSE de CV de la mejor combinación | 0.140385 | 0.140321 |
+| RMSE valid, HGB base | 0.124293 | 0.124293 |
+| RMSE valid, HGB con la búsqueda | 0.124077 | 0.124077 |
+| Mejora / error estándar | 0.000216 / 0.000268 | 0.000216 / 0.000268 |
+| ¿Se usa el ajuste? | No | No |
+| RMSE de CV del candidato (`max_iter` = 300) | 0.141673 | 0.141835 |
+| Mínimo de la curva de `max_iter` | 100 (0.140713) | 100 (0.140676) |
+
+La decisión no cambia: el candidato sigue siendo HGB con `PARAMS_BASE` y `candidato-v1` no se toca. Las cinco mejores combinaciones son las mismas en ambas corridas (solo se reordenan del tercer al quinto lugar, con diferencias menores a 0.0003), el RMSE de CV del candidato sube 0.00016 (alrededor de 1/60 de la desviación entre folds, ≈ 0.0096) y la curva de `max_iter` conserva su forma, con diferencias menores a 0.0005 en cada punto. El RMSE de validación no cambia porque no depende de la CV.
+
+Los archivos de `reports/metrics/07_*.csv` y la Figura 7b.2 siguen siendo los de la corrida congelada. La elección de la regularización de S2-02 (`06b_lineales_cv.csv`) y el ajuste reducido del clasificador de S2-09 también usan `cvTemporal`; no se volvieron a correr, y dado el tamaño del efecto en S2-04 no se espera que cambien sus decisiones.
 
 ### Reproducibilidad del ajuste
 
