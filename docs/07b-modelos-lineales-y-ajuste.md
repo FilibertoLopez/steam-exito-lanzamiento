@@ -119,7 +119,7 @@ La bitácora completa de las 40 combinaciones está en `07_bitacora_busqueda.csv
 
 La mejora de la búsqueda (0.2 milésimas de RMSE) no se distingue del ruido de muestreo de validación, así que **se conservan los parámetros base**. Es el mismo resultado que en el clasificador (§10.4): HGB con su configuración base ya está cerca del óptimo para estos datos.
 
-![Figura 10.1. Curva de validación de HGB según el número de árboles (fuente: `07_curva_validacion.csv`)](../reports/figures/07_curva_validacion.png)
+**Figura 10.1.** Curva de validación de HGB según el número de árboles (fuente: `07_curva_validacion.csv`; `reports/figures/07_curva_validacion.png`).
 
 En la Figura 10.1, los demás hiperparámetros están en sus valores congelados. Los puntos son el RMSE medio de los cinco folds de la validación cruzada temporal, las barras marcan ±1 desviación estándar entre folds y la línea punteada, el valor congelado (300).
 
@@ -210,7 +210,7 @@ minimizando la log-verosimilitud negativa con penalización L2. En scikit-learn 
 
 El valor de $\alpha$ (y de `l1_ratio` en ElasticNet) se elige con validación cruzada temporal **dentro de entrenamiento**, mediante `cvTemporal()` con `config.CV_TEMPORAL_SPLITS` divisiones (cinco ventanas de entrenamiento crecientes). Los cortes de `cvTemporal()` caen al final de un día, así que los juegos lanzados la misma fecha quedan del mismo lado (D-020, #85). Para cada combinación de la rejilla se calcula el RMSE medio de los cinco folds y se elige la de menor RMSE medio.
 
-**Tabla 7b.1. Rejillas de hiperparámetros de los modelos lineales.**
+**Tabla 7b.1.** Rejillas de hiperparámetros de los modelos lineales (fuente: `config.ALPHAS_RIDGE`, `config.ALPHAS_LASSO`, `config.L1_RATIOS`, `config.CS_LOGISTICA` y `config.PARAMS_BASE` en `src/steam_exito/config.py`).
 
 | Modelo | Hiperparámetro | Valores evaluados | Valor base |
 |---|---|---|---:|
@@ -219,8 +219,6 @@ El valor de $\alpha$ (y de `l1_ratio` en ElasticNet) se elige con validación cr
 | ElasticNet | `alpha` | 0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1 | 0.001 |
 | ElasticNet | `l1_ratio` | 0.1, 0.3, 0.5, 0.7, 0.9 | 0.5 |
 | Logística | `C` | 0.001, 0.01, 0.1, 1, 10, 100 | 1.0 |
-
-Fuente: `config.ALPHAS_RIDGE`, `config.ALPHAS_LASSO`, `config.L1_RATIOS`, `config.CS_LOGISTICA` y `config.PARAMS_BASE` en [config.py](../src/steam_exito/config.py).
 
 La rejilla original de Ridge terminaba en 1000 y la validación cruzada elegía justo ese extremo, señal de que el óptimo podía estar fuera de la rejilla. Se amplió en saltos de una década hasta $10^5$: el RMSE medio vuelve a subir desde $10^4$ (Figura 7b.1), así que el valor elegido queda en el interior. Lasso y ElasticNet usan `max_iter = 10000` para que el descenso por coordenadas converja con los valores pequeños de $\alpha$.
 
@@ -244,7 +242,7 @@ Una brecha positiva y grande indica sobreajuste. Debe interpretarse con cuidado:
 
 Cada modelo se compara con los modelos base de S2-01 en validación:
 
-**Tabla 7b.2. Referencias de los modelos base en validación.**
+**Tabla 7b.2.** Referencias de los modelos base en validación (fuente: `06a_baselines.csv`).
 
 | Modelo base | RMSE | MAE | Sesgo |
 |---|---:|---:|---:|
@@ -252,13 +250,11 @@ Cada modelo se compara con los modelos base de S2-01 en validación:
 | B2 - Cohorte previa | 0.136461 | 0.108944 | +0.003659 |
 | B3 - OLS | 0.130139 | 0.104430 | +0.027666 |
 
-Fuente: [06a_baselines.csv](../reports/metrics/06a_baselines.csv).
-
 La columna `supera_baselines` indica si el modelo obtiene un RMSE de validación menor que **B1 y B2**, las dos referencias que no usan las características individuales de los juegos (el mismo criterio que S2-04 exige al candidato). La comparación contra B3 se reporta por separado, porque mide el beneficio específico de la regularización frente a OLS.
 
 ### Resultados de regresión
 
-**Tabla 7b.3. Desempeño de los modelos lineales regularizados.**
+**Tabla 7b.3.** Desempeño de los modelos lineales regularizados (fuente: `06b_lineales_validacion.csv` y `06a_baselines.csv`).
 
 | Modelo | Hiperparámetros elegidos | Conjunto | RMSE | MAE | Sesgo | Brecha | Supera B1 y B2 | Supera B3 |
 |---|---|---|---:|---:|---:|---:|---|---|
@@ -270,13 +266,11 @@ La columna `supera_baselines` indica si el modelo obtiene un RMSE de validación
 | ElasticNet | $\alpha = 0.003$, `l1_ratio` $= 0.5$ | Valid | 0.132051 | 0.106484 | +0.030947 | −0.010887 | Sí | No |
 | B3 - OLS (referencia) | — | Valid | 0.130139 | 0.104430 | +0.027666 | −0.011746 | Sí | — |
 
-Fuente: [06b_lineales_validacion.csv](../reports/metrics/06b_lineales_validacion.csv) y [06a_baselines.csv](../reports/metrics/06a_baselines.csv). Brecha = RMSE de validación − RMSE de train.
+Brecha = RMSE de validación − RMSE de train.
 
-**Figura 7b.1. RMSE medio de la validación cruzada temporal según $\alpha$.**
+**Figura 7b.1.** RMSE medio de la validación cruzada temporal según $\alpha$ (fuente: `06b_lineales_cv.csv`; `reports/figures/06b_lineales_alpha.png`).
 
-![RMSE de la validación cruzada temporal según alpha](../reports/figures/06b_lineales_alpha.png)
-
-Cada punto es el RMSE medio de los cinco folds de `cvTemporal` dentro de train; las barras marcan ±1 error estándar entre folds. ElasticNet se muestra con el `l1_ratio` elegido. Ridge y Lasso/ElasticNet usan escalas de $\alpha$ distintas (ver *Formulación*), por lo que las curvas no se comparan punto a punto. Fuente: [06b_lineales_cv.csv](../reports/metrics/06b_lineales_cv.csv).
+Cada punto es el RMSE medio de los cinco folds de `cvTemporal` dentro de train; las barras marcan ±1 error estándar entre folds. ElasticNet se muestra con el `l1_ratio` elegido. Ridge y Lasso/ElasticNet usan escalas de $\alpha$ distintas (ver *Formulación*), por lo que las curvas no se comparan punto a punto.
 
 Lectura de los resultados:
 
@@ -291,7 +285,7 @@ La tabla de coeficientes reporta, para Lasso y ElasticNet con sus hiperparámetr
 
 Lasso conserva 68 de las 101 columnas de entrada (las 95 variables más 6 indicadores de ausencia) y ElasticNet, 63. Por grupo, sobreviven en Lasso 27 de 44 categorías, 12 de 15 géneros, 7 de 9 variables de ficha, 7 de 8 de idiomas, 5 de 8 de precio, 5 de 7 de publisher, 4 de 5 de desarrollador y 1 de 5 de fecha. Las variables de calendario (mes, día de la semana, fin de semana) prácticamente desaparecen: el mes de lanzamiento no aporta información una vez consideradas las demás.
 
-**Tabla 7b.4. Las 15 variables con mayor coeficiente en Lasso.**
+**Tabla 7b.4.** Las 15 variables con mayor coeficiente en Lasso (fuente: `06b_lasso_coeficientes.csv`).
 
 | Variable | Grupo | Coeficiente Lasso | Coeficiente ElasticNet |
 |---|---|---:|---:|
@@ -311,7 +305,7 @@ Lasso conserva 68 de las 101 columnas de entrada (las 95 variables más 6 indica
 | `precio_rango` | precio | −0.007635 | −0.003006 |
 | `cat_n_otras` | categorias | +0.007604 | +0.006491 |
 
-Fuente: [06b_lasso_coeficientes.csv](../reports/metrics/06b_lasso_coeficientes.csv) (todas las variables, con grupo y si sobreviven en cada modelo).
+El archivo de la fuente tiene todas las variables, con su grupo y si sobreviven en cada modelo.
 
 Las variables de precio relativo a la cohorte y el historial de reseñas del publisher y del desarrollador encabezan la lista; también pesan la gratuidad, Steam Cloud y, en sentido negativo, el acceso anticipado y el modo multijugador. `precio_log` y `precio_pct_cohorte` están correlacionadas: Lasso conserva ambas y ElasticNet anula `precio_log` y reparte el peso en `precio_pct_cohorte`, un ejemplo de lo inestable que es la selección entre variables correlacionadas.
 
@@ -319,16 +313,14 @@ Esta tabla alimenta la interpretación de S2-08. Sus coeficientes describen asoc
 
 ### Resultados de clasificación
 
-**Tabla 7b.5. Desempeño de la regresión logística L2 ($C = 0.1$).**
+**Tabla 7b.5.** Desempeño de la regresión logística L2 ($C = 0.1$) (fuente: `06b_lineales_clasificacion.csv`).
 
 | Modelo | Conjunto | AUC | Precisión | Recall | Umbral | Prevalencia |
 |---|---|---:|---:|---:|---:|---:|
 | Logística L2 | Train | 0.735925 | 0.376374 | 0.742340 | 0.228128 | 0.250075 |
 | Logística L2 | Valid | 0.711792 | 0.361800 | 0.743396 | 0.228128 | 0.245883 |
 
-Fuente: [06b_lineales_clasificacion.csv](../reports/metrics/06b_lineales_clasificacion.csv) (mismas columnas del contrato de clasificación).
-
-Referencias: la prevalencia constante obtiene un AUC de 0.5 y la cohorte previa, 0.505265 en validación ([06a_baselines_clasificacion.csv](../reports/metrics/06a_baselines_clasificacion.csv)).
+Referencias: la prevalencia constante obtiene un AUC de 0.5 y la cohorte previa, 0.505265 en validación (`06a_baselines_clasificacion.csv`).
 
 La CV temporal eligió $C = 0.1$ (AUC medio 0.711632), aunque la curva es plana entre $C = 0.01$ y $C = 100$; solo $C = 0.001$ empeora con claridad. En validación, la logística alcanza un AUC de 0.712, muy por encima de las dos referencias. El umbral que maximiza F1 (0.228) queda por debajo de la prevalencia, por lo que el clasificador favorece el recall: identifica 74 % de los juegos del cuartil superior con una precisión de 36 %. La brecha de AUC entre train y validación (0.024) es pequeña.
 
@@ -338,7 +330,7 @@ Como en las referencias, la prevalencia de `y_bueno` es 0.25 en cada año por co
 
 ### Comparación conjunta en validación
 
-**Tabla 7b.6. Comparación de los modelos en validación.**
+**Tabla 7b.6.** Comparación de los modelos en validación (fuente: `06_comparacion_validacion.csv`).
 
 | Modelo | RMSE | MAE | Sesgo | Brecha | Supera B1 y B2 | Simplicidad | Seleccionado |
 |---|---:|---:|---:|---:|---|---:|---|
@@ -351,7 +343,7 @@ Como en las referencias, la prevalencia de `y_bueno` es 0.25 en cada año por co
 | B2 - Cohorte previa | 0.136461 | 0.108944 | +0.003659 | — | No | — | — |
 | B1 - Media de train | 0.145354 | 0.122433 | +0.050301 | −0.015023 | No | — | — |
 
-Fuente: [06_comparacion_validacion.csv](../reports/metrics/06_comparacion_validacion.csv), que junta [06a_baselines.csv](../reports/metrics/06a_baselines.csv), [06b_lineales_validacion.csv](../reports/metrics/06b_lineales_validacion.csv) y [06c_arboles_validacion.csv](../reports/metrics/06c_arboles_validacion.csv) (S2-03, parámetros base).
+`06_comparacion_validacion.csv` junta `06a_baselines.csv`, `06b_lineales_validacion.csv` y `06c_arboles_validacion.csv` (S2-03, parámetros base).
 
 `s2_comparar.py` aplica la regla de selección de S2-04: entre los candidatos de `config.MODELOS_CANDIDATOS` gana el de menor RMSE en validación, salvo que otro más simple (`config.ORDEN_SIMPLICIDAD`: OLS < Ridge < Lasso = ElasticNet < bosque aleatorio < gradient boosting) quede a menos de 1 error estándar. Solo compiten los candidatos que superan a B1 y B2 (columna `supera_baselines`); si ninguno los supera, el script se detiene con un error en vez de elegir uno. El error estándar es el de la diferencia de RMSE contra el mejor modelo, con bootstrap pareado de los 4 311 juegos de validación (`config.N_BOOTSTRAP_ABLACION` = 200 remuestras, las mismas para ambos modelos).
 
@@ -403,7 +395,7 @@ Convertir la comparación de modelos en un **modelo candidato** con hiperparáme
 
 `s2_04_ajuste.py` aplica la regla de selección de S2-04 a los candidatos de `config.MODELOS_CANDIDATOS` que superan a B1 y B2: gana el de menor RMSE en validación, salvo que otro más simple quede a menos de 1 error estándar de la diferencia (bootstrap pareado con las mismas `config.N_BOOTSTRAP_ABLACION` = 200 remuestras para ambos modelos). Como `06c` todavía no publica predicciones de validación, el script reajusta RF y HGB con `config.PARAMS_BASE` en train y comprueba que reproducen el RMSE de `06c_arboles_validacion.csv` (diferencia menor que $10^{-9}$) antes de usarlas. Así, a diferencia de la tabla provisional de `06_comparacion_validacion.csv`, todos los candidatos tienen su error estándar.
 
-**Tabla 7b.7.** Regla de selección en validación (4,311 juegos). $\Delta$RMSE es la diferencia contra HGB; EE es su error estándar con bootstrap por juego (el de la regla) y EE dev, con bootstrap por desarrollador (robustez).
+**Tabla 7b.7.** Regla de selección en validación (4,311 juegos; fuente: `07_seleccion.csv`). $\Delta$RMSE es la diferencia contra HGB; EE es su error estándar con bootstrap por juego (el de la regla) y EE dev, con bootstrap por desarrollador (robustez).
 
 | Modelo | RMSE valid | Supera B1 y B2 | $\Delta$RMSE vs. HGB | EE | EE dev | Dentro de 1 EE |
 |---|---:|:---:|---:|---:|---:|:---:|
@@ -416,8 +408,6 @@ Convertir la comparación de modelos en un **modelo candidato** con hiperparáme
 | B2 - Cohorte previa | 0.136461 | — | — | — | — | — |
 | B1 - Media de train | 0.145354 | — | — | — | — | — |
 
-Fuente: [07_seleccion.csv](../reports/metrics/07_seleccion.csv).
-
 **Robustez con bootstrap por desarrollador.** La regla usa el bootstrap por juego, pero los juegos de un mismo desarrollador no son independientes. Con `grupos_desarrollador.parquet` (S2-00; 3,633 desarrolladores en validación) el mismo contraste remuestrea desarrolladores completos (`errorEstandarDiferencia(..., grupos=...)`, columna `ee_delta_dev`). Los errores estándar suben entre 20 % y 50 %, pero ningún candidato entra en la franja de 1 EE (columna `dentro_1ee_dev`): RF queda a 2.9 EE y OLS a 5.7 EE. La selección de HGB se sostiene, igual que la conclusión de S2-02 de que ninguna regularización mejora a OLS (revisión de #79).
 
 HGB queda por delante de RF por 3.5 errores estándar y de OLS por 8, así que ningún modelo más simple entra en la franja de 1 EE y no hay empate entre familias: HGB recibe las `config.N_ITER_BUSQUEDA` = 40 iteraciones completas (con empate entre Lasso y ElasticNet, la única pareja con la misma simplicidad, cada uno recibiría 20; `ajuste.modelosPorAjustar`).
@@ -426,7 +416,7 @@ HGB queda por delante de RF por 3.5 errores estándar y de OLS por 8, así que n
 
 `ajuste.buscarHiperparametros` usa `RandomizedSearchCV` (búsqueda aleatoria, porque el espacio de cinco hiperparámetros es demasiado grande para una rejilla) con el espacio `config.ESPACIO_BUSQUEDA["hgb"]`: `learning_rate` log-uniforme entre 0.02 y 0.2, `max_iter` en {200, 400, 800}, `max_leaf_nodes` en {15, 31, 63}, `min_samples_leaf` en {20, 50, 100} y `l2_regularization` en {0, 0.1, 1, 10}. Cada combinación se evalúa con los cinco folds de `cvTemporal` **solo dentro de train** (la función falla si recibe filas de validación o de prueba), con `scoring="neg_root_mean_squared_error"` y `random_state = config.SEMILLA`. La bitácora guarda las 40 combinaciones, con el RMSE de cada fold, su media y desviación, el RMSE de train y el tiempo de ajuste.
 
-**Tabla 7b.8.** Las cinco mejores combinaciones de la búsqueda (RMSE medio de la CV temporal en train).
+**Tabla 7b.8.** Las cinco mejores combinaciones de la búsqueda (RMSE medio de la CV temporal en train; fuente: `07_bitacora_busqueda.csv`, 40 filas).
 
 | Rango | `learning_rate` | `max_iter` | `max_leaf_nodes` | `min_samples_leaf` | `l2_regularization` | RMSE CV | DE entre folds |
 |---:|---:|---:|---:|---:|---:|---:|---:|
@@ -436,15 +426,13 @@ HGB queda por delante de RF por 3.5 errores estándar y de OLS por 8, así que n
 | 4 | 0.0207 | 400 | 63 | 100 | 0.0 | 0.14073 | 0.00858 |
 | 5 | 0.0255 | 400 | 31 | 100 | 0.0 | 0.14090 | 0.00854 |
 
-Fuente: [07_bitacora_busqueda.csv](../reports/metrics/07_bitacora_busqueda.csv) (40 filas).
-
 La superficie es plana: las 40 combinaciones van de 0.1404 a 0.1550 y las mejores cinco caben en 0.0005, una fracción pequeña de la desviación entre folds (≈ 0.008). Las mejores comparten un aprendizaje más lento que la base (`learning_rate` de 0.02 a 0.07, contra 0.05) con 200 o 400 iteraciones y, en tres de las cinco, hojas de al menos 100 juegos (`min_samples_leaf` = 100). El RMSE de la CV temporal (≈ 0.14) es mayor que el de validación (0.124) porque los primeros folds entrenan con pocos años antiguos y predicen años con otra distribución; sirve para ordenar combinaciones, no como estimación del error.
 
 ### Confirmación en validación
 
 La mejor combinación se reajusta con todo train y se compara en validación contra HGB con `config.PARAMS_BASE["hgb"]` (`learning_rate` = 0.05, `max_iter` = 300, `max_leaf_nodes` = 31, `min_samples_leaf` = 50, `l2_regularization` = 1). Para no sobreajustar a la validación cruzada, el ajuste solo se acepta si mejora el RMSE de validación por más de 1 error estándar de la diferencia (`ajuste.compararAjuste`).
 
-**Tabla 7b.9.** Confirmación del ajuste de HGB en validación.
+**Tabla 7b.9.** Confirmación del ajuste de HGB en validación (fuente: `07_candidato.csv`).
 
 | | RMSE valid |
 |---|---:|
@@ -455,17 +443,11 @@ La mejor combinación se reajusta con todo train y se compara en validación con
 | Error estándar de la mejora (por desarrollador) | 0.00045 |
 | ¿Se acepta el ajuste? | **No** (0.00022 < 1 EE con ambos) |
 
-Fuente: [07_candidato.csv](../reports/metrics/07_candidato.csv).
-
 La búsqueda no mejora al modelo base de forma distinguible del ruido de muestreo de validación, así que **se congelan los parámetros base**. Es el mismo resultado que obtuvo S2-09 con el clasificador (el ajuste no mejoró el AUC de HGB; ver `docs/07d-clasificacion.md`, #80). El candidato supera con holgura a B1 (0.145) y B2 (0.136) en validación, que es el criterio de aceptación de S2-04.
 
 ### Curva de validación
 
-**Figura 7b.2.** RMSE medio de los cinco folds de `cvTemporal` según `max_iter`, con los demás hiperparámetros fijos en los congelados (barras: ±1 desviación estándar entre folds; línea punteada: valor congelado, 300).
-
-![Curva de validación de HGB](../reports/figures/07_curva_validacion.png)
-
-Fuente: [07_curva_validacion.csv](../reports/metrics/07_curva_validacion.csv).
+La curva de validación según `max_iter` es la Figura 10.1 (§10.2); no se repite aquí.
 
 `max_iter` (número de árboles del boosting) es el hiperparámetro que controla la complejidad (`config.CURVA_VALIDACION`). La curva muestra el compromiso sesgo–varianza:
 
@@ -488,7 +470,7 @@ La versión de `cvTemporal` con la que se congeló `candidato-v1` cortaba los fo
 
 Para medir el efecto, `s2_04_ajuste.py` se corrió dos veces en la misma máquina, con la `cvTemporal` anterior y con la corregida, sin cambiar nada más (misma semilla, mismo espacio de búsqueda y 40 combinaciones). Las dos corridas se comparan entre sí y no contra los archivos de `reports/metrics/`: en esa máquina el reajuste de RF y HGB base difiere de `06c` en 0.000024 y 0.000003 de RMSE por la versión de scikit-learn (1.10.0; D-037), una diferencia ajena a la CV.
 
-**Tabla 7b.10.** S2-04 con la `cvTemporal` anterior y con la corregida (misma máquina).
+**Tabla 7b.10.** S2-04 con la `cvTemporal` anterior y con la corregida (fuente: dos corridas de `s2_04_ajuste.py` en la misma máquina, sin archivo en `reports/metrics/`).
 
 | | CV anterior | CV corregida |
 |---|---:|---:|
@@ -504,7 +486,7 @@ Para medir el efecto, `s2_04_ajuste.py` se corrió dos veces en la misma máquin
 
 La decisión no cambia: el candidato sigue siendo HGB con `PARAMS_BASE` y `candidato-v1` no se toca. Las cinco mejores combinaciones son las mismas en ambas corridas (solo se reordenan del tercer al quinto lugar, con diferencias menores a 0.0003), el RMSE de CV del candidato sube 0.00016 (alrededor de 1/60 de la desviación entre folds, ≈ 0.0096) y la curva de `max_iter` conserva su forma, con diferencias menores a 0.0005 en cada punto. El RMSE de validación no cambia porque no depende de la CV.
 
-Los archivos de `reports/metrics/07_*.csv` y la Figura 7b.2 siguen siendo los de la corrida congelada. La elección de la regularización de S2-02 (`06b_lineales_cv.csv`) y el ajuste reducido del clasificador de S2-09 también usan `cvTemporal`; no se volvieron a correr, y dado el tamaño del efecto en S2-04 no se espera que cambien sus decisiones.
+Los archivos de `reports/metrics/07_*.csv` y la Figura 10.1 siguen siendo los de la corrida congelada. La elección de la regularización de S2-02 (`06b_lineales_cv.csv`) y el ajuste reducido del clasificador de S2-09 también usan `cvTemporal`; no se volvieron a correr, y dado el tamaño del efecto en S2-04 no se espera que cambien sus decisiones.
 
 ### Reproducibilidad del ajuste
 
@@ -519,7 +501,7 @@ Archivos generados:
 - `reports/metrics/07_seleccion.csv`: regla de selección con error estándar para todos los candidatos (por juego y por desarrollador).
 - `reports/metrics/07_bitacora_busqueda.csv`: todas las combinaciones de la búsqueda.
 - `reports/metrics/07_candidato.csv`: confirmación en validación y parámetros congelados.
-- `reports/metrics/07_curva_validacion.csv` y `reports/figures/07_curva_validacion.png`: Figura 7b.2.
+- `reports/metrics/07_curva_validacion.csv` y `reports/figures/07_curva_validacion.png`: Figura 10.1 (§10.2).
 - `reports/metrics/07_predicciones_valid.csv`: predicciones de validación de HGB base y ajustado.
 
 La presentación está en el notebook [07_ajuste_hiperparametros.ipynb](../notebooks/07_ajuste_hiperparametros.ipynb).
