@@ -1,9 +1,10 @@
 ---
 titulo: Evaluación e interpretación
-estado: resultados de la corrida única (S2-07)
+estado: versión final de §10.4 (S3-05, issue #60)
 notebook: notebooks/09_evaluacion_final.ipynb
 script: scripts/s2_07_evaluacion_final.py
-responsable: Alejandra (S2-07, issue #53)
+responsable: Alejandra (S2-07, issue #53; S3-05, issue #60)
+revisa: Diana
 ---
 
 # Evaluación e interpretación
@@ -12,7 +13,7 @@ responsable: Alejandra (S2-07, issue #53)
 
 ## Protocolo de la evaluación final
 
-La partición de prueba (4,299 juegos lanzados del 2023-08-03 al 2024-12-31; decisión 0003) se abrió **una sola vez** con el modelo ya congelado (D-024). El script `scripts/s2_07_evaluacion_final.py` no corre si falla alguna condición de la lista de verificación previa: deben existir la etiqueta `candidato-v1` y, en `config.py`, `PARAMS_CANDIDATO`, `GRUPOS_FINALES` y `PARAMS_CLASIFICADOR`; el árbol de git debe estar limpio, y no debe existir `reports/metrics/09_prueba_ejecutada.json`. Esa marca se escribe **antes** de cargar la prueba y guarda la fecha, el *hash* del commit, la semilla (`config.SEMILLA`) y los parámetros congelados. Así, la corrida no puede repetirse aunque falle a medias.
+La partición de prueba (4,299 juegos lanzados del 2023-08-03 al 2024-12-31; decisión 0003) es temporal: todos sus juegos salieron después de los de entrenamiento y validación, como recomiendan para datos ordenados en el tiempo @bergmeir2012. Se abrió **una sola vez** con el modelo ya congelado (D-024). El script `scripts/s2_07_evaluacion_final.py` no corre si falla alguna condición de la lista de verificación previa: deben existir la etiqueta `candidato-v1` y, en `config.py`, `PARAMS_CANDIDATO`, `GRUPOS_FINALES` y `PARAMS_CLASIFICADOR`; el árbol de git debe estar limpio, y no debe existir `reports/metrics/09_prueba_ejecutada.json`. Esa marca se escribe **antes** de cargar la prueba y guarda la fecha, el *hash* del commit, la semilla (`config.SEMILLA`) y los parámetros congelados. Así, la corrida no puede repetirse aunque falle a medias, y ninguna decisión de modelado pudo usar información de la prueba, que es la forma de fuga más difícil de detectar [@kaufman2012].
 
 1. **Modelo final (D-025).** El candidato es un `HistGradientBoostingRegressor` (`hgb`) con los parámetros base (`params = {}`, S2-04). Usa los grupos de variables de `GRUPOS_FINALES` = precio, géneros, categorías, idiomas, desarrollador y publisher, es decir, 81 de las 95 predictoras. Salen los grupos `fecha` y `ficha` por la regla de ablación D-026 (S2-05, S2-06, #86). El modelo se reajustó con train ∪ validación (24,409 juegos) y predijo la prueba una vez.
 2. **Baselines.**
@@ -21,7 +22,7 @@ La partición de prueba (4,299 juegos lanzados del 2023-08-03 al 2024-12-31; dec
    - **B3** es una regresión lineal (OLS) con todas las variables, reajustada con train ∪ validación.
 3. **Clasificador (`y_bueno`).** Un `HistGradientBoostingClassifier` (`hgb`, parámetros base; S2-09) se reajustó con train ∪ validación. Usa el **umbral fijo elegido en validación**, 0.2550 (D-025, D-028), que no se vuelve a elegir. Los baselines son la prevalencia constante (AUC 0.5) y la prevalencia de la cohorte previa.
    - **`GRUPOS_FINALES` solo se aplica a la regresión.** El clasificador conserva las 95 predictoras de S2-09. Así el umbral elegido en validación corresponde al mismo modelo que se evalúa, y la regla D-026 está definida sobre el RMSE de `y_pct_pos`, no sobre el AUC. Los acuerdos no lo especifican, así que se deja explícito aquí (observación de Diana en la revisión de #83).
-4. **Contraste de H0 (§4.6 de docs/01).** Δ = RMSE(modelo) − RMSE(B2), y lo mismo con el MAE. El IC al 95 % se calcula por *bootstrap* de percentiles con `N_BOOTSTRAP` = 1,000 remuestras **por desarrollador** (3,788 grupos en prueba): se remuestrean desarrolladores con reemplazo, entran todos sus juegos y se usan las mismas remuestras para ambos modelos. **La regla se fijó de antemano: se rechaza H0 si el IC de ΔRMSE no incluye 0.**
+4. **Contraste de H0 (§4.6 de docs/01).** Δ = RMSE(modelo) − RMSE(B2), y lo mismo con el MAE. El IC al 95 % se calcula por *bootstrap* de percentiles [@efron1993] con `N_BOOTSTRAP` = 1,000 remuestras **por desarrollador** (3,788 grupos en prueba): se remuestrean desarrolladores con reemplazo, entran todos sus juegos y se usan las mismas remuestras para ambos modelos. Remuestrear grupos completos respeta la dependencia entre los juegos de un mismo desarrollador [@cameron2008]. **La regla se fijó de antemano: se rechaza H0 si el IC de ΔRMSE no incluye 0.**
 
 ## Desempeño en prueba
 
@@ -39,15 +40,26 @@ La partición de prueba (4,299 juegos lanzados del 2023-08-03 al 2024-12-31; dec
 
 El modelo final tiene el menor RMSE y el menor MAE. Su RMSE es 17.3 % menor que el de B1, 8.3 % menor que el de B2 y 3.8 % menor que el de OLS. En validación, el mismo candidato tenía un RMSE de 0.1243 (S2-04), así que el desempeño se sostiene fuera de muestra y no hay señales de sobreajuste a validación.
 
-**Tabla 8.2.** Clasificación de `y_bueno` en prueba con el umbral de validación (fuente: `09_resultados_prueba_clasificacion.csv`).
+**Tabla 8.2.** Clasificación de `y_bueno` con el umbral elegido en validación, en validación y en prueba (fuente: `06d_clasificacion_validacion.csv` y `09_resultados_prueba_clasificacion.csv`).
 
-| Modelo | AUC | Precisión | Recall | Umbral | Prevalencia |
-| --- | --- | --- | --- | --- | --- |
-| Clasificador final (HGB) | **0.738** | 0.426 | 0.680 | 0.2550 | 0.256 |
-| Prevalencia constante | 0.500 | 0.256 | 1.000 | 0.2501 | 0.256 |
-| Prevalencia de la cohorte previa | 0.511 | 0.272 | 0.285 | 0.2472 | 0.256 |
+| Modelo | Conjunto | AUC | Precisión | Recall | Umbral | Prevalencia |
+| --- | --- | --- | --- | --- | --- | --- |
+| Clasificador final (HGB) | Validación | 0.735 | 0.398 | 0.685 | 0.2550 | 0.246 |
+| Clasificador final (HGB) | **Prueba** | **0.738** | 0.426 | 0.680 | 0.2550 | 0.256 |
+| Prevalencia constante | Prueba | 0.500 | 0.256 | 1.000 | 0.2501 | 0.256 |
+| Prevalencia de la cohorte previa | Prueba | 0.511 | 0.272 | 0.285 | 0.2472 | 0.256 |
 
-En validación, el mismo clasificador tenía AUC 0.735, precisión 0.398 y recall 0.685 (`06d_clasificacion_validacion.csv`). En prueba, el AUC y el recall se mantienen y la precisión sube un poco. Con el umbral 0.255, de cada 100 juegos que el modelo señala como «buenos», unos 43 lo son, frente a 26 si se escogieran al azar. El modelo recupera dos de cada tres juegos buenos.
+En validación, el clasificador se entrenó solo con train; en prueba, con train ∪ validación (D-025). El AUC y el recall se mantienen de un conjunto a otro, y la precisión sube un poco (de 0.398 a 0.426) porque la prevalencia de prueba también es algo mayor. Con el umbral 0.255, de cada 100 juegos que el modelo señala como «buenos», unos 43 lo son, frente a 26 si se escogieran al azar. El modelo recupera dos de cada tres juegos buenos. Los dos baselines quedan en un AUC cercano a 0.5: conocer la cohorte del año anterior no ayuda a ordenar los juegos.
+
+![](../reports/figures/06d_curvas_roc.png){width=70%}
+
+**Figura 8.3.** Curvas ROC de los clasificadores candidatos en validación (S2-09). La línea punteada es un clasificador al azar (AUC 0.5). Fuente: `reports/figures/06d_curvas_roc.png`.
+
+![](../reports/figures/06d_curvas_pr.png){width=70%}
+
+**Figura 8.4.** Curvas precisión–recall en validación, con el punto del umbral F1 de cada modelo y la prevalencia como referencia (S2-09). Fuente: `reports/figures/06d_curvas_pr.png`.
+
+En las dos figuras, las variantes de HGB (base y ajustada) quedan por encima o empatadas con los demás modelos en casi todo el rango. La logística queda claramente abajo, sobre todo con tasas de falsos positivos entre 0.1 y 0.5 en la curva ROC y en casi toda la curva precisión–recall. La distancia entre HGB y el Random Forest es pequeña, en línea con el error estándar de 0.008 del AUC (S2-09). Con una clase positiva de un 25 %, la curva precisión–recall es más informativa que la ROC [@saito2015], porque muestra directamente cuántos falsos positivos cuesta cada juego bueno recuperado; la ROC resume la capacidad de ordenar los juegos, que es lo que mide el AUC [@fawcett2006]. Las curvas son de validación: en prueba solo se calcularon las métricas de la Tabla 8.2, con el modelo y el umbral congelados.
 
 **Tabla 8.3.** Contraste de H0 contra B2 (fuente: `09_contraste_h0.csv`; bootstrap por desarrollador, 1,000 remuestras, 3,788 grupos).
 
@@ -60,7 +72,7 @@ En validación, el mismo clasificador tenía AUC 0.735, precisión 0.398 y recal
 
 ## Importancia de variables
 
-Ver la sección de S2-08 (Luis, `docs/08b`), que usa el modelo y las predicciones congeladas de esta corrida (`09_predicciones_prueba.csv` y `models/09_modelo_final.joblib`).
+La interpretación completa está en §11 (S2-08), que usa el mismo modelo congelado (`models/09_modelo_final.joblib`) y verifica que sus predicciones coincidan con `09_predicciones_prueba.csv`. Aquí solo se resume lo necesario para leer el análisis de errores. Al permutar cada bloque de variables en prueba, el RMSE sube en los seis bloques del modelo, y en todos el IC excluye el cero (Tabla 8b.1, `08_importancia_grupos.csv`). Por orden, los bloques son categorías (+0.0067), géneros (+0.0053), publisher (+0.0036), idiomas (+0.0032), desarrollador (+0.0019) y precio (+0.0007). Ningún bloque por sí solo explica la ventaja del modelo: cada uno aporta menos de 0.007 de RMSE, mientras que la mejora total frente a B2 es de 0.011.
 
 ## Análisis de errores
 
@@ -118,11 +130,17 @@ El modelo mejora a B2 en todos los rangos de precio. La mejora es mayor en los e
 | Con historial | 1,594 | 0.1147 | 0.1339 | −0.0192 | +0.013 |
 | Sin historial | 2,705 | 0.1297 | 0.1367 | −0.0070 | +0.031 |
 
-**Relación con H1.** Como se esperaba, la mejora sobre B2 es casi tres veces mayor cuando el desarrollador tiene historial calificado (−0.019 frente a −0.007), y el sesgo es menor. Esto concuerda con que el historial del desarrollador es el factor más informativo (H1). Sin embargo, el 63 % de los juegos de prueba no tiene historial, y en ellos el modelo apenas mejora a la cohorte: es el caso de *cold start* (ver también S2-06).
+**Relación con H1.** La mejora sobre B2 es casi tres veces mayor cuando el desarrollador tiene historial calificado (−0.019 frente a −0.007), y el sesgo es menor. El historial sí es útil cuando existe, pero eso no basta para respaldar H1, que pedía que fuera el factor con más peso. En la importancia por permutación, el bloque del desarrollador queda en quinto lugar (Tabla 8b.1), y por la regla fijada antes de la corrida H1 queda **no respaldada** (§11, `08_contraste_hipotesis.csv`). Además, el 63 % de los juegos de prueba no tiene historial, y en ellos el modelo apenas mejora a la cohorte: es el caso de *cold start* (ver también S2-06).
 
-**Figura 8.1.** RMSE por subgrupo, modelo final frente a B2 (`reports/figures/09_errores_subgrupos.png`).
+![](../reports/figures/09_errores_subgrupos.png){width=85%}
 
-**Figura 8.2.** Calibración por deciles de la predicción (`09_calibracion.csv`, `reports/figures/09_calibracion.png`). En los 10 deciles, la proporción observada supera a la predicha. La brecha es mayor en el decil más bajo (0.720 observado frente a 0.671 predicho, +0.049) y menor en el más alto (0.924 frente a 0.913, +0.012). El modelo **no comprime** las predicciones hacia la media: el rango de las medias predichas (0.67–0.91) es incluso un poco más amplio que el observado (0.72–0.92). El problema principal es un **desplazamiento hacia abajo**, que coincide con el sesgo de +0.024 de la Tabla 8.1. El orden de los deciles sí se respeta: las predicciones más altas corresponden a proporciones observadas más altas.
+**Figura 8.1.** RMSE por subgrupo, modelo final frente a B2 (`reports/figures/09_errores_subgrupos.png`). Resume las Tablas 8.4 a 8.7: el modelo queda por debajo de B2 en todos los subgrupos con al menos 100 juegos, salvo Early Access.
+
+![](../reports/figures/09_calibracion.png){width=70%}
+
+**Figura 8.2.** Calibración por deciles de la predicción (`09_calibracion.csv`, `reports/figures/09_calibracion.png`).
+
+En los 10 deciles, la proporción observada supera a la predicha. La brecha es mayor en el decil más bajo (0.720 observado frente a 0.671 predicho, +0.049) y menor en el más alto (0.924 frente a 0.913, +0.012). El modelo **no comprime** las predicciones hacia la media: el rango de las medias predichas (0.67–0.91) es incluso un poco más amplio que el observado (0.72–0.92). El problema principal es un **desplazamiento hacia abajo**, que coincide con el sesgo de +0.024 de la Tabla 8.1. El orden de los deciles sí se respeta: las predicciones más altas corresponden a proporciones observadas más altas.
 
 ## Limitaciones
 
