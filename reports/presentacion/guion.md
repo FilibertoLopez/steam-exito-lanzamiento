@@ -25,8 +25,15 @@ Presentación ejecutiva para posibles inversionistas (lineamientos §4.3). Expon
 | 6 Hallazgos e interpretación | 10 (1–2 diapositivas) | Luis | 1:15 | 13:30 | S3-14 |
 | 7 Conclusiones y recomendaciones | 11–12 | Filiberto | 1:30 | 15:00 | S3-13 |
 
-> [!note] Ajuste de tiempos
-> El plan da 2 min al contexto, 1 a objetivos y 1.5 a hallazgos (15.5 min en total). Para quedar en 15 min, la portada y el resumen salen del tiempo del bloque 1 y el bloque 6 queda en 1:15. Confirmar en el ensayo (S3-17).
+**Ajuste de tiempos.** El plan da 2 min al contexto, 1 a objetivos y 1.5 a hallazgos, y así suma 15.5 min. Para quedar en 15, la portada y el resumen salen del tiempo del bloque 1 y el bloque 6 queda en 1:15. El ensayo del lunes 14 (S3-17) comprueba la duración total.
+
+## Cómo entregar los bloques 3 a 6
+
+- **Cuándo:** el domingo 13 a primera hora, para integrarlos ese mismo día (`sprint-3-tareas.md`, S3-14 a S3-16).
+- **Dónde:** cada quien en su propio archivo, `reports/presentacion/bloques/bloque-3-6-luis.pptx`, `bloque-4-diana.pptx` y `bloque-5-alejandra.pptx`, en su rama y con su PR. El `.pptx` va por Git LFS y no se puede fusionar, así que nadie edita `presentacion.pptx`; Filiberto copia las diapositivas al ensamblar.
+- **Cómo:** partir de una copia de `presentacion.pptx` y reemplazar la diapositiva marcador de su bloque. Conservar el kicker (`BLOQUE n · TEMA · NOMBRE · MIN`), un título con el mensaje completo de la diapositiva, sin punto final, y la nota y la fuente al pie con el archivo de `reports/metrics/`. Texto de al menos 14 puntos.
+- **Cifras:** las mismas del reporte. La diapositiva 2 ya cita RMSE 0.124 contra 0.136 en prueba, y la 11 usa los contrastes de `08_anclas.csv`.
+- **Preguntas probables:** cinco por bloque en `reports/presentacion/preguntas.md` (S3-14 a S3-16).
 
 ## Guion por diapositiva
 
@@ -109,5 +116,5 @@ Abrir la ronda de preguntas.
 - [x] Cifras de prueba en la diapositiva 2 (S2-07, 2026-12-12).
 - [x] Recomendaciones de la diapositiva 11 con la interpretación de S2-08 (2026-12-12).
 - [x] Horizontes de los siguientes pasos en la diapositiva 12 (2026-12-12).
-- [ ] Ensamblar los bloques 3 a 6 el domingo 13 y revisar que las cifras coincidan con el reporte.
-- [ ] Ensayo cronometrado: total ≤ 15 min (S3-17).
+- [ ] Ensamblar los bloques 3 a 6 el domingo 13 y revisar que las cifras coincidan con el reporte (Filiberto).
+- [ ] Ensayo cronometrado: total ≤ 15 min (S3-17, lunes 14).
