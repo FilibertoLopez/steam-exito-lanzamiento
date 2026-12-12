@@ -1,0 +1,4 @@
+# Herramientas para armar el reporte (S3-08): pandoc y Typst como paquetes de pip,
+# sin instalar LaTeX. Uso: pip install -r requirements-reporte.txt
+pypandoc_binary>=1.15
+typst>=0.13

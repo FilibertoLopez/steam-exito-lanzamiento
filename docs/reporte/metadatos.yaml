@@ -1,0 +1,26 @@
+# Portada y formato del reporte final (S3-08, A-013).
+# Lo lee pandoc con --metadata-file desde scripts/armar_reporte.py.
+title: "¿Qué factores previos al lanzamiento aumentan las posibilidades de éxito de un juego en Steam?"
+subtitle: "Proyecto final · Aprendizaje de Máquina · [PENDIENTE: nombre del programa], ITAM"
+author:
+  - name: "Filiberto López [PENDIENTE: nombre completo]"
+  - name: "Diana [PENDIENTE: nombre completo]"
+  - name: "Alejandra [PENDIENTE: nombre completo]"
+  - name: "Luis Rabasa [PENDIENTE: nombre completo]"
+date: "13 de diciembre de 2026"
+lang: es-MX
+# Citas: APA 7 con el archivo de estilo references/apa.csl.
+# En el texto se cita con [@clave] o @clave (claves de references/referencias.bib).
+# nocite '@*' imprime TODO referencias.bib en §14, aunque no se cite en el texto.
+# Quitarlo cuando todos usen [@clave] y solo deban salir las obras citadas.
+nocite: |
+  @*
+link-citations: true
+reference-section-title: ""
+toc-title: "Índice"
+# Formato del PDF (Typst)
+papersize: us-letter
+margin:
+  x: 2.5cm
+  y: 2.5cm
+fontsize: 11pt
