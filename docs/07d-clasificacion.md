@@ -40,7 +40,7 @@ Las métricas son fijas (D-028): AUC, precisión y recall, con el umbral de deci
 | **HGB (base, elegido)** | **0.735** | 0.008 | 0.398 | 0.685 | 0.503 | 0.255 | 0.155 |
 | HGB ajustado | 0.731 | 0.008 | 0.424 | 0.607 | 0.499 | 0.300 | 0.171 |
 
-**Figura 7d.1** (`reports/figures/06d_curvas_roc.png`): curvas ROC en validación. **Figura 7d.2** (`reports/figures/06d_curvas_pr.png`): curvas precisión–recall, con el punto del umbral F1 de cada modelo y la prevalencia como referencia.
+Las curvas ROC y precisión–recall en validación (`reports/figures/06d_curvas_roc.png` y `06d_curvas_pr.png`) se presentan y comentan en §10.4 (Figuras 8.3 y 8.4).
 
 ## Interpretación
 

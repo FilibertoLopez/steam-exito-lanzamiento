@@ -20,7 +20,7 @@ acuerdos: [A-003, A-008, D-002, D-003, D-004, D-005, D-010, D-011, D-012, D-013,
 
 ## 7.1 Visión general del proceso
 
-El objetivo del proyecto es identificar qué factores, conocidos antes del lanzamiento, se asocian con una mayor proporción de reseñas positivas en un juego nuevo de Steam. Para responderlo, los datos originales (una fotografía de la tienda con 151,023 juegos y 33 columnas, versión congelada del 24 de noviembre de 2026) pasan por cuatro etapas que ejecuta de forma secuencial el módulo `pipeline.py`:
+El objetivo del proyecto es identificar qué factores, conocidos antes del lanzamiento, se asocian con una mayor proporción de reseñas positivas en un juego nuevo de Steam. Para responderlo, los datos originales (una fotografía de la tienda con 151,023 juegos y 33 columnas, versión congelada del 24 de noviembre de 2026) [@sidorowiczSteam] pasan por cuatro etapas que ejecuta de forma secuencial el módulo `pipeline.py`:
 
 1. **Limpieza** (§7.2): pasos que reciben una tabla y devuelven otra, y que pueden quitar filas, corregir tipos y marcar valores sin dato.
 2. **Construcción de bloques de variables** (§7.5): cada bloque recibe la tabla limpia y devuelve columnas numéricas o booleanas con un prefijo propio, una fila por juego.
@@ -82,7 +82,7 @@ La proporción es `NaN` (no cero) cuando un juego no tiene reseñas, de modo que
 Como alternativas, el módulo construye cuatro variantes (todas con el prefijo `y_`, el único bloque autorizado para usar `positive` y `negative`):
 
 - **`y_n_resenas`**: número total de reseñas, que sirve para definir la muestra.
-- **`y_wilson_inf`**: límite inferior del intervalo de confianza de Wilson al 95 % (Wilson, 1927), que penaliza las proporciones calculadas con pocas reseñas:
+- **`y_wilson_inf`**: límite inferior del intervalo de confianza de Wilson al 95 % [@wilson1927], que penaliza las proporciones calculadas con pocas reseñas:
 
 $$\text{LI} = \frac{\hat p + \frac{z^2}{2n} - z\sqrt{\frac{\hat p(1-\hat p)}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}$$
 
@@ -169,7 +169,7 @@ Ocho columnas de la fuente (precio, categorías, idiomas, idiomas con audio, nú
 
 ## 7.6 Control de fuga de información
 
-La fuga ocurre cuando el modelo usa información que no estaría disponible al predecir (Kaufman et al., 2012). Se aplicaron cinco reglas, verificadas con pruebas automáticas:
+La fuga ocurre cuando el modelo usa información que no estaría disponible al predecir [@kaufman2012]. Se aplicaron cinco reglas, verificadas con pruebas automáticas:
 
 1. **Solo información previa al lanzamiento.** Las 11 columnas posteriores (reseñas, propietarios estimados, jugadores simultáneos, tiempos de juego, puntuaciones de crítica y de usuarios) se excluyen como predictoras. La auditoría de fuga muestra por qué: `user_score` correlaciona 0.997 con la proporción, pero existe en el 0.2 % de los juegos; `metacritic_score` correlaciona 0.58 con apenas el 13.8 % de cobertura.
 2. **Ni el año ni la antigüedad son variables** (D-013). Se usan para filtrar, formar cohortes y particionar.
@@ -181,7 +181,7 @@ La fuga ocurre cuando el modelo usa información que no estaría disponible al p
 
 ## 7.7 Partición temporal
 
-La proporción media de reseñas positivas sube año con año (0.712 en 2014; 0.834 en 2024). Una partición aleatoria mezclaría épocas y sobreestimaría el desempeño, porque el modelo vería juegos «del futuro» al entrenar; con series que cambian en el tiempo, evaluar sobre el bloque más reciente, fuera de la muestra de entrenamiento, es la opción más segura (Bergmeir y Benítez, 2012). Se adoptó una partición temporal 70/15/15 por fecha de lanzamiento (decisión 0003), aplicada sobre la muestra de §7.4.
+La proporción media de reseñas positivas sube año con año (0.712 en 2014; 0.834 en 2024). Una partición aleatoria mezclaría épocas y sobreestimaría el desempeño, porque el modelo vería juegos «del futuro» al entrenar; con series que cambian en el tiempo, evaluar sobre el bloque más reciente, fuera de la muestra de entrenamiento, es la opción más segura [@bergmeir2012]. Se adoptó una partición temporal 70/15/15 por fecha de lanzamiento (decisión 0003), aplicada sobre la muestra de §7.4.
 
 Los cortes se calculan con los cuantiles de la fecha de lanzamiento al 70 % y al 85 %; los juegos con la fecha del corte quedan en el conjunto anterior y, como todos los juegos de un mismo día van al mismo conjunto, nunca se parte un día. La asignación no usa aleatoriedad ni ninguna columna distinta de la fecha.
 
@@ -218,28 +218,10 @@ Con la proporción positiva previa del desarrollador y del publisher, la correla
 ## 7.9 Limitaciones
 
 - **Sesgo de selección.** La muestra incluye únicamente juegos con al menos 50 reseñas y lanzados hasta 2024; los resultados no se generalizan al catálogo completo ni a lanzamientos de 2025 en adelante.
-- **Variables Pre\*.** Reflejan el valor de la tienda al 24 de noviembre de 2026, no el del lanzamiento; la ablación del Sprint 2 evaluará su efecto.
+- **Variables Pre\*.** Reflejan el valor de la tienda al 24 de noviembre de 2026, no el del lanzamiento. Su efecto se mide con la ablación de §10.3 (Tabla 6.2) y se discute en §10.4.
 - **Cobertura del historial.** Solo alrededor de un tercio de los juegos tiene historial calificado de desarrollador; los demás (*cold start*) se representan con un indicador.
-- **Historial acumulado.** Aunque solo cuentan los juegos anteriores con al menos 12 meses de antigüedad, la proporción de positivas de cada uno se calcula con las reseñas acumuladas hasta la fecha de la base congelada, no con las que tenía en ese momento (D-011). La ablación del Sprint 2 (S2-06) evaluará el efecto.
+- **Historial acumulado.** Aunque solo cuentan los juegos anteriores con al menos 12 meses de antigüedad, la proporción de positivas de cada uno se calcula con las reseñas acumuladas hasta la fecha de la base congelada, no con las que tenía en ese momento (D-011). Su efecto se mide en la sensibilidad a la madurez del historial de §10.3 (Tabla 6.7).
 - **Ceros sospechosos.** Entre el 23 % y el 38 % de los juegos de 2021 a 2024 no tiene reseñas; puede deberse a falta de exposición o a datos de SteamSpy sin actualizar, y está pendiente auditarlo contra la tienda.
 - **Duplicados de contenido.** Se conservan todas las fichas con el mismo nombre, fecha y desarrollador, porque cada una tiene reseñas propias (D-035).
 - **Sensibilidad de la partición.** Los cortes dependen de los cuantiles de fecha y se desplazan unos días con cualquier cambio de la muestra; se recalculan automáticamente, pero las cifras de §7.7 cambian si se modifican el umbral o el periodo.
 - **Datos observacionales.** Los resultados son asociaciones, no efectos causales; no hay datos de seguidores, listas de deseos, presupuesto de marketing ni búsquedas previas, que la literatura señala como predictores importantes.
-
----
-
-## Referencias
-
-- Bergmeir, C. y Benítez, J. M. (2012). On the use of cross-validation for time series predictor evaluation. *Information Sciences*, 191, 192-213. https://doi.org/10.1016/j.ins.2011.12.028
-- Kaufman, S., Rosset, S., Perlich, C. y Stitelman, O. (2012). Leakage in data mining: formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data*, 6(4), art. 15. https://doi.org/10.1145/2382577.2382579
-- Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the American Statistical Association*, 22(158), 209-212. https://doi.org/10.1080/01621459.1927.10502953
-- Sidorowicz, H. (s. f.). *Steam Games Dataset – All Games* [conjunto de datos]. Kaggle. https://www.kaggle.com/datasets/hubertsidorowicz/steam-games-dataset-daily-updates (versión congelada del 24 de noviembre de 2026; licencia MIT).
-
----
-
-## Pendientes para completar el borrador (no forma parte del reporte)
-
-| # | Pendiente | Depende de | Sección |
-|---|---|---|---|
-| 1 | Verificar el formato de las referencias | Lineamientos del curso | Referencias |
-| 2 | Que Diana y cada responsable validen las filas de la Tabla 7.3 y las limitaciones | Revisión del PR | §7.5 y §7.9 |
