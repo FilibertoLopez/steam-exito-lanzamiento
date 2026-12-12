@@ -1,0 +1,54 @@
+{
+  "n_prueba": 4299,
+  "n_predictores": 81,
+  "rmse_base": 0.1243715249988792,
+  "max_diferencia_pred": 0.0,
+  "max_diferencia_prob": 1.1102230246251565e-16,
+  "sha256": {
+    "modelo_final": "d36b44f1ff1290ff4f0d53b13760d92e74b7903fb15b4aee9cdf7fa0ccdf0be2",
+    "clasificador_final": "41210cf2cfb22b3df8010c91423f7f131ce597ad9e769d5d7191882979d718db"
+  },
+  "commit_s2_07": "6ffe2fe6e2242c6bbc5e42f1cb2c0fc4b1de380a",
+  "parametros_interpretacion": {
+    "precio_anclas_usd": {
+      "precio_gratis": 0,
+      "precio_bajo": 5,
+      "precio_medio_1": 10,
+      "precio_medio_2": 20,
+      "precio_alto": 40
+    },
+    "idiomas_anclas": {
+      "idiomas_bajo": 1,
+      "idiomas_medio": 6,
+      "idiomas_alto": 11
+    },
+    "historial_cuantiles": [
+      0.25,
+      0.75
+    ],
+    "pdp_cuantiles": [
+      0.05,
+      0.95
+    ],
+    "pdp_puntos": 25,
+    "min_soporte_ancla": 10,
+    "precio_vecindad_usd": 1.0,
+    "contrastes_binarios": {
+      "casual": "gen_Casual",
+      "mmo": "gen_Massively_Multiplayer",
+      "early_access": "gen_mkt_EarlyAccess",
+      "logros": "cat_steam_achievements",
+      "cloud": "cat_steam_cloud",
+      "control": "cat_full_controller_support"
+    },
+    "columnas_plataforma": [
+      "ficha_mac",
+      "ficha_linux",
+      "ficha_n_plataformas"
+    ],
+    "pred_atol": 1e-09,
+    "pred_rtol": 1e-09,
+    "top_figura": 20,
+    "simulacro_n": 600
+  }
+}

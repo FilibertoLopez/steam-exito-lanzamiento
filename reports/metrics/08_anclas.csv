@@ -1,0 +1,17 @@
+ancla,variable,valor,n_soporte,pred_media_o_contraste,soporte_suficiente
+precio_gratis,precio_log,0.0,305,0.8253827568105828,True
+precio_bajo,precio_log,1.791759469228055,419,0.8049188514828728,True
+precio_medio_1,precio_log,2.3978952727983707,451,0.7965100150922307,True
+precio_medio_2,precio_log,3.044522437723423,561,0.7963332819481566,True
+precio_alto,precio_log,3.713572066704308,121,0.7881970593443313,True
+idiomas_bajo,idi_n_idiomas,1,1232,0.8079044761759582,True
+idiomas_medio,idi_n_idiomas,6,226,0.7988428971080738,True
+idiomas_alto,idi_n_idiomas,11,210,0.8065126500463426,True
+historial_q25,dev_pct_pos_previo,0.7537162902535282,1663,0.801316366792682,True
+historial_q75,dev_pct_pos_previo,0.8888554187565716,1663,0.8332264614976629,True
+casual,gen_Casual,1-0,1484,0.017382197731826476,True
+mmo,gen_Massively_Multiplayer,1-0,114,-0.030573338864092747,True
+early_access,gen_mkt_EarlyAccess,1-0,384,-0.03520971871697687,True
+logros,cat_steam_achievements,1-0,1310,0.007873633239237177,True
+cloud,cat_steam_cloud,1-0,2134,0.019336444837795508,True
+control,cat_full_controller_support,1-0,1606,0.014358847173342237,True

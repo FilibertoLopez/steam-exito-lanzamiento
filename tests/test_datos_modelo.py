@@ -390,3 +390,83 @@ def testCvTemporalDesordenada(configuracion):
             fechas.iloc[indicesTrain].max()
             <= fechas.iloc[indicesValid].min()
         )
+
+
+def testCvTemporalNoParteDias(configuracion):
+
+    # 10 días con 3 juegos cada uno: con 30 juegos y 5 folds,
+    # TimeSeriesSplit corta en las posiciones 5, 10, 15, 20 y 25,
+    # y cuatro de esos cortes caen a mitad de un día
+    fechas = pd.Series(
+        np.repeat(
+            pd.date_range("2020-01-01", periods=10),
+            3
+        )
+    )
+
+    fechas = fechas.sample(
+        frac=1,
+        random_state=config.SEMILLA
+    ).reset_index(drop=True)
+
+    folds = datos_modelo.cvTemporal(fechas, nSplits=5)
+
+    assert len(folds) == 5
+
+    for indicesTrain, indicesValid in folds:
+
+        fechasTrain = fechas.iloc[indicesTrain]
+        fechasValid = fechas.iloc[indicesValid]
+
+        # ningún día aparece a la vez en train y en validación
+        assert fechasTrain.max() < fechasValid.min()
+        assert not set(fechasTrain) & set(fechasValid)
+
+        # cada día de la validación queda completo en ella
+        for dia in fechasValid.unique():
+            assert (fechas == dia).sum() == (fechasValid == dia).sum()
+
+    # la validación de cada fold empieza donde acaba su train
+    # y el último fold llega hasta el último juego
+    inicios = [len(indicesTrain) for indicesTrain, _ in folds]
+    fines = [
+        len(indicesTrain) + len(indicesValid)
+        for indicesTrain, indicesValid in folds
+    ]
+
+    assert inicios == sorted(inicios)
+    assert inicios[1:] == fines[:-1]
+    assert fines[-1] == len(fechas)
+
+
+def testCvTemporalDiasConHora(configuracion):
+
+    # dos juegos del mismo día con distinta hora cuentan como el mismo día
+    fechas = pd.Series(
+        pd.to_datetime([
+            "2020-01-01 08:00", "2020-01-01 20:00",
+            "2020-01-02 08:00", "2020-01-02 20:00",
+            "2020-01-03 08:00", "2020-01-03 20:00",
+            "2020-01-04 08:00", "2020-01-04 20:00",
+            "2020-01-05 08:00",
+        ])
+    )
+
+    folds = datos_modelo.cvTemporal(fechas, nSplits=2)
+    dias = fechas.dt.normalize()
+
+    for indicesTrain, indicesValid in folds:
+        assert dias.iloc[indicesTrain].max() < dias.iloc[indicesValid].min()
+
+
+def testCvTemporalDiaQueAbsorbeUnFold(configuracion):
+
+    # un solo día con casi todos los juegos deja un fold sin validación
+    fechas = pd.Series(
+        pd.to_datetime(
+            ["2020-01-01"] + ["2020-01-02"] * 10 + ["2020-01-03"]
+        )
+    )
+
+    with pytest.raises(ValueError, match="quedó sin validación"):
+        datos_modelo.cvTemporal(fechas, nSplits=3)

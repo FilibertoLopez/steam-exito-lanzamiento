@@ -11,7 +11,7 @@ actualizado: 2026-12-01
 
 > **Cierre previo del Sprint 1.** Este sprint depende de que `main` tenga S1-07, S1-08 y la integración S1-14. Ver S2-00 y los riesgos.
 >
-> **Fechas.** La entrega del reporte y del repositorio es el **domingo 13 de diciembre, a más tardar a las 11:59 p. m.** (D-032, confirmada el 2026-12-03; los lineamientos decían martes 8). La presentación sigue el martes 15; falta confirmar su hora y orden (A-022). Para que el reporte no espere al final, cada quien redacta su sección en `docs/` al terminar su tarea.
+> **Fechas.** La entrega del reporte, del repositorio y del archivo `.pptx` de la presentación es el **domingo 13 de diciembre, a más tardar a las 11:59 p. m.** (D-032, confirmada el 2026-12-03; los lineamientos decían martes 8). La presentación es el martes 15 de diciembre, de 10:00 a 12:45, en el salón 111 de Río Hondo (A-022). Para que el reporte no espere al final, cada quien redacta su sección en `docs/` al terminar su tarea.
 
 ## 1. Principios (no se negocian)
 
