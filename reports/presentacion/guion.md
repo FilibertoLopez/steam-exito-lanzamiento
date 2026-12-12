@@ -5,7 +5,7 @@ presentacion: reports/presentacion/presentacion.pptx
 fecha: 2026-12-15
 duracion: 15 min de exposición + 5 min de preguntas
 estado: plantilla (bloques 1, 2 y 7 en borrador; 3 a 6 como marcadores)
-actualizado: 2026-12-09
+actualizado: 2026-12-12
 ---
 
 # Guion de la presentación final
@@ -36,10 +36,10 @@ Presentar al equipo y la pregunta: con lo que se sabe antes de lanzar un juego, 
 
 ### 2. Resumen ejecutivo · Filiberto · 0:30
 
-Dar la respuesta completa antes del detalle: el mercado está saturado, el modelo usa solo datos previos al lanzamiento y, en validación, supera a la media de la cohorte previa (RMSE 0.124 contra 0.136, cifras provisionales).
+Dar la respuesta completa antes del detalle: el mercado está saturado, el modelo usa solo datos previos al lanzamiento y supera a la media de la cohorte previa en juegos que no vio.
 
-- [PENDIENTE S2-07] Resultado en prueba.
-- [PENDIENTE S2-08] Los dos o tres factores con más peso.
+- **Prueba (S2-07):** 4,299 juegos lanzados de ago 2023 a dic 2024. RMSE 0.1244 contra 0.1357 de la media de la cohorte previa; diferencia −0.0113, IC de 95 % de −0.0136 a −0.0093 con bootstrap por desarrollador. Se rechaza la hipótesis nula general (`09_contraste_h0.csv`).
+- **Factores (S2-08):** categorías y géneros son los grupos con más importancia por permutación (`08_importancia_grupos.csv`); Steam Cloud y control completo suman, Early Access resta (`08_anclas.csv`).
 
 ### 3. Saturación del mercado · Filiberto · 0:50
 
@@ -84,13 +84,13 @@ Transición: «Filiberto cierra con lo que esto significa para quien invierte».
 
 ### 11. Recomendaciones · Filiberto · 1:00
 
-Tres recomendaciones al evaluar un proyecto, con la ablación de S2-05 y S2-06 en validación (#89 y #90):
+Tres recomendaciones al evaluar un proyecto, con la interpretación de S2-08 en prueba. Los contrastes son el cambio en la proporción positiva predicha con y sin la característica, en puntos porcentuales (`08_anclas.csv`).
 
-- **Producto:** categorías de Steam, precio, idiomas y géneros son los grupos que más aportan; sin cualquiera de ellos, el RMSE sube entre 0.0014 y 0.0023 (`05_decision_grupos.csv`).
-- **Historial del estudio:** con historial el RMSE es 0.113, contra 0.131 sin él; 1,663 de 4,311 juegos de validación (39 %) lo tienen (`05_cold_start.csv`).
-- **Fecha y ficha técnica:** mes, día, plataformas, logros, sitio y soporte salieron del modelo por la regla D-026 (`GRUPOS_FINALES`, #86). Quedaron en el límite de la regla (ΔRMSE ≈ 1 EE).
+- **Funciones de la plataforma:** categorías es el grupo con más importancia (ΔRMSE 0.0067) y H5 queda respaldada. Steam Cloud +1.9 puntos, control completo +1.4 y logros +0.8.
+- **Género y acceso:** géneros es el segundo grupo (ΔRMSE 0.0053). Early Access −3.5 puntos y multijugador masivo −3.1; Casual +1.7. H2 queda no concluyente porque el subbloque de marketing no aporta por sí solo.
+- **Historial como apoyo:** publisher (ΔRMSE 0.0036) pesa más que desarrollador (0.0019), y los dos quedan por debajo de categorías y géneros, así que H1 no se sostiene (`08_contraste_hipotesis.csv`).
 
-Aclarar que la ablación mide cuánta información aporta cada grupo, no en qué dirección: si conviene un precio u otro lo explica Luis en el bloque 6 con S2-08.
+Aclarar que son asociaciones, no causas. Si preguntan por el precio: como grupo es el de menor importancia (ΔRMSE 0.0007) y H3 queda no concluyente.
 
 ### 12. Siguientes pasos · Filiberto · 0:30
 
@@ -98,10 +98,8 @@ Es una primera versión útil para filtrar proyectos (D-031). Mejora con wishlis
 
 ## Pendientes de la plantilla
 
-- [ ] Cifras de prueba en las diapositivas 2 y 11 (S2-07).
-- [x] Recomendaciones de la diapositiva 11 con la ablación de S2-05 y S2-06 (2026-12-09).
-- [ ] Factores principales y dirección de los efectos en el resumen ejecutivo (S2-08).
-- [ ] Revisar las cifras de la diapositiva 11 si cambian al fusionar #89 y #90.
+- [x] Cifras de prueba en la diapositiva 2 (S2-07, 2026-12-12).
+- [x] Recomendaciones de la diapositiva 11 con la interpretación de S2-08 (2026-12-12).
 - [ ] Fechas de los siguientes pasos de la diapositiva 12.
 - [ ] Ensamblar los bloques 3 a 6 el domingo 13 y revisar que las cifras coincidan con el reporte.
 - [ ] Ensayo cronometrado: total ≤ 15 min (S3-17).
