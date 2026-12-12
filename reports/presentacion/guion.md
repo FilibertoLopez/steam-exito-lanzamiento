@@ -4,7 +4,7 @@ ubicacion: reports/presentacion/guion.md
 presentacion: reports/presentacion/presentacion.pptx
 fecha: 2026-12-15
 duracion: 15 min de exposición + 5 min de preguntas
-estado: plantilla (bloques 1, 2 y 7 en borrador; 3 a 6 como marcadores)
+estado: plantilla (bloques 1, 2, 5 y 7 en borrador; 3, 4 y 6 como marcadores)
 actualizado: 2026-12-12
 ---
 
@@ -21,9 +21,9 @@ Presentación ejecutiva para posibles inversionistas (lineamientos §4.3). Expon
 | 2 Objetivos | 6 | Filiberto | 1:00 | 3:15 | S3-13 |
 | 3 Datos y metodología | 7 (2–3 diapositivas) | Luis | 3:00 | 6:15 | S3-14 |
 | 4 Modelos desarrollados (incluye ablación) | 8 (2–3 diapositivas) | Diana | 3:00 | 9:15 | S3-15 |
-| 5 Evaluación y resultados | 9 (2–3 diapositivas) | Alejandra | 3:00 | 12:15 | S3-16 |
-| 6 Hallazgos e interpretación | 10 (1–2 diapositivas) | Luis | 1:15 | 13:30 | S3-14 |
-| 7 Conclusiones y recomendaciones | 11–12 | Filiberto | 1:30 | 15:00 | S3-13 |
+| 5 Evaluación y resultados | 9–11 | Alejandra | 3:00 | 12:15 | S3-16 |
+| 6 Hallazgos e interpretación | 12 (1–2 diapositivas) | Luis | 1:15 | 13:30 | S3-14 |
+| 7 Conclusiones y recomendaciones | 13–14 | Filiberto | 1:30 | 15:00 | S3-13 |
 
 > [!note] Ajuste de tiempos
 > El plan da 2 min al contexto, 1 a objetivos y 1.5 a hallazgos (15.5 min en total). Para quedar en 15 min, la portada y el resumen salen del tiempo del bloque 1 y el bloque 6 queda en 1:15. Confirmar en el ensayo (S3-17).
@@ -72,17 +72,33 @@ Transición: «Luis les explica de dónde salen estos 28,708 juegos y qué varia
 
 [PENDIENTE S3-15] Tabla comparativa de modelos frente a los baselines y figura de ablación por grupo (Pre\* e historial). Depende de S2-05 y S2-06.
 
-### 9. Bloque 5 · Alejandra · 3:00
+### 9. Resultado en prueba · Alejandra · 1:10
 
-[PENDIENTE S3-16] Tabla final en prueba con intervalos de confianza y calibración o errores por subgrupo. Cifras de `reports/metrics/09_*`; depende de S2-07.
+Estas cifras salen de la única vez que se abrió la prueba: 4,299 juegos lanzados después de todo lo que vio el modelo. RMSE 0.1244, unos 12 puntos de reseñas positivas. Supera a los tres baselines: media de entrenamiento (0.1504, 17 % menos error), media de la cohorte previa (0.1357, 8.3 % menos) y regresión lineal (0.1293, 3.8 % menos). Contra la cohorte previa, la comparación fijada de antemano, la diferencia es −0.0113 con IC de 95 % de −0.0136 a −0.0093 (bootstrap por desarrollador): se rechaza H0. El clasificador del cuartil superior tiene AUC 0.738; de cada 100 juegos que señala, 43 lo son, contra 26 al azar. Mejora clara, pero modesta en tamaño.
 
-### 10. Bloque 6 · Luis · 1:15
+Fuente: `09_resultados_prueba.csv`, `09_contraste_h0.csv`, `09_resultados_prueba_clasificacion.csv`.
+
+### 10. Errores por subgrupo · Alejandra · 0:55
+
+El modelo gana a la cohorte previa en casi todos los subgrupos con al menos 100 juegos. La mejora es casi tres veces mayor cuando el estudio tiene historial (0.115 contra 0.134) que cuando no lo tiene (0.130 contra 0.137), pero el 63 % de los juegos de prueba no tiene historial. En precio gana más en los extremos (gratis y más de 40 USD). La excepción es Early Access (0.150 contra 0.147, sesgo +0.051): el juego cambia después del lanzamiento.
+
+Fuente: `09_errores_por_historial.csv`, `09_errores_por_precio.csv`, `09_errores_por_genero.csv`.
+
+### 11. Calibración y deriva · Alejandra · 0:55
+
+Por deciles de la predicción, lo observado sube junto con lo predicho: el modelo ordena bien. Pero siempre queda por debajo (sesgo +0.024) y el sesgo crece por trimestre, de +0.018 a +0.033, porque la proporción positiva de Steam sube con el tiempo (0.764 en entrenamiento, 0.831 en prueba). Uso recomendado: comparar y ordenar proyectos, no prometer un porcentaje exacto. Recalibrar por cohorte queda como trabajo futuro.
+
+Fuente: `09_calibracion.csv`, `09_errores_por_cohorte.csv`.
+
+Transición: «Luis les cuenta qué factores explican estas predicciones».
+
+### 12. Bloque 6 · Luis · 1:15
 
 [PENDIENTE S3-14] Factores con más peso (importancia por permutación) y estado de H1 a H6. Depende de S2-08.
 
 Transición: «Filiberto cierra con lo que esto significa para quien invierte».
 
-### 11. Recomendaciones · Filiberto · 1:00
+### 13. Recomendaciones · Filiberto · 1:00
 
 Tres recomendaciones al evaluar un proyecto, con la interpretación de S2-08 en prueba. Los contrastes son el cambio en la proporción positiva predicha con y sin la característica, en puntos porcentuales (`08_anclas.csv`).
 
@@ -92,7 +108,7 @@ Tres recomendaciones al evaluar un proyecto, con la interpretación de S2-08 en 
 
 Aclarar que son asociaciones, no causas. Si preguntan por el precio: como grupo es el de menor importancia (ΔRMSE 0.0007) y H3 queda no concluyente.
 
-### 12. Siguientes pasos · Filiberto · 0:30
+### 14. Siguientes pasos · Filiberto · 0:30
 
 Es una primera versión útil para filtrar proyectos (D-031). Los plazos son horizontes propuestos por fase, contados desde el inicio de la siguiente versión, no fechas comprometidas:
 
@@ -107,7 +123,8 @@ Abrir la ronda de preguntas.
 ## Pendientes de la plantilla
 
 - [x] Cifras de prueba en la diapositiva 2 (S2-07, 2026-12-12).
-- [x] Recomendaciones de la diapositiva 11 con la interpretación de S2-08 (2026-12-12).
-- [x] Horizontes de los siguientes pasos en la diapositiva 12 (2026-12-12).
+- [x] Recomendaciones de la diapositiva 13 con la interpretación de S2-08 (2026-12-12).
+- [x] Horizontes de los siguientes pasos en la diapositiva 14 (2026-12-12).
+- [x] Bloque 5 en las diapositivas 9 a 11 (S3-16, 2026-12-12).
 - [ ] Ensamblar los bloques 3 a 6 el domingo 13 y revisar que las cifras coincidan con el reporte.
 - [ ] Ensayo cronometrado: total ≤ 15 min (S3-17).
