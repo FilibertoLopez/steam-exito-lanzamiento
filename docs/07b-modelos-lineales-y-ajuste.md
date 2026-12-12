@@ -1,6 +1,6 @@
 ---
 titulo: Metodología y modelos (§8) y resultados en validación (§10.1–10.2)
-estado: borrador
+estado: en revisión
 secciones: 8, 10.1, 10.2
 notebook: notebooks/06b_modelos_lineales.ipynb, notebooks/07_ajuste_hiperparametros.ipynb
 ---
@@ -15,7 +15,7 @@ Este archivo contiene dos secciones del reporte final: **§8 Metodología y mode
 
 El problema se plantea como una **regresión supervisada**: predecir la proporción de reseñas positivas de un juego en Steam (`y_pct_pos`, decisión 0001) a partir de información disponible al momento de su lanzamiento. Como objetivo secundario se plantea una **clasificación binaria**: si el juego queda en el cuartil superior de su cohorte de lanzamiento (`y_bueno`), cuyos resultados se reportan en §10.4.
 
-La unidad de análisis es el juego. La muestra son 28,708 juegos lanzados hasta 2024 con al menos 50 reseñas (decisiones 0002 y 0004), divididos por fecha de lanzamiento en entrenamiento (20,098 juegos, hasta el 2021-11-01), validación (4,311, hasta el 2023-08-02) y prueba (4,299). Cada modelo recibe las mismas **95 variables predictoras**, organizadas en ocho grupos por prefijo: precio (`precio_`), fecha de lanzamiento (`fecha_`, solo mes y día de la semana, sin año), ficha de la tienda (`ficha_`), géneros (`gen_`), categorías (`cat_`), idiomas (`idi_`), historial del desarrollador (`dev_`) e historial del publisher (`pub_`). No entran el año de lanzamiento, la antigüedad del juego ni variables posteriores al lanzamiento (D-012, D-013).
+La unidad de análisis es el juego. La muestra son 28,708 juegos lanzados hasta 2024 con al menos 50 reseñas (decisiones 0002 y 0004), divididos por fecha de lanzamiento en entrenamiento (20,098 juegos, hasta el 2021-11-01), validación (4,311, hasta el 2023-08-02) y prueba (4,299). Cada modelo recibe las mismas **95 variables predictoras**, organizadas en ocho grupos por prefijo: precio (`precio_`), fecha de lanzamiento (`fecha_`, solo mes y día de la semana, sin año), ficha de la tienda (`ficha_`), géneros (`gen_`), categorías (`cat_`), idiomas (`idi_`), historial del desarrollador (`dev_`) e historial del publisher (`pub_`). No entran el año de lanzamiento, la antigüedad del juego ni variables posteriores al lanzamiento (D-012, D-013). La comparación de esta sección usa las 95 variables; después, la ablación (§10.3) dejó fuera los grupos de fecha y de ficha (D-026, `config.GRUPOS_FINALES`), así que el modelo final que se evalúa en prueba usa 81 variables de seis grupos.
 
 El protocolo es el mismo para todos los modelos (D-024): los hiperparámetros se eligen con validación cruzada temporal **dentro de entrenamiento**, los modelos se comparan en **validación** y el conjunto de prueba se usa **una sola vez**, con el modelo ya congelado (§10.4).
 
@@ -23,7 +23,7 @@ El protocolo es el mismo para todos los modelos (D-024): los hiperparámetros se
 
 Se evaluaron tres modelos de referencia y cinco modelos candidatos, en orden creciente de complejidad (Tabla 8.1).
 
-**Tabla 8.1.** Modelos evaluados para `y_pct_pos`.
+**Tabla 8.1.** Modelos evaluados para `y_pct_pos` (fuente: `config.PARAMS_BASE`, `config.ALPHAS_RIDGE`, `config.ALPHAS_LASSO` y `config.L1_RATIOS` en `src/steam_exito/config.py`).
 
 | Modelo | Familia | Hiperparámetros | Preprocesamiento | Razón de inclusión |
 |---|---|---|---|---|
@@ -36,7 +36,7 @@ Se evaluaron tres modelos de referencia y cinco modelos candidatos, en orden cre
 | RF - Bosque aleatorio | Ensamble de árboles (*bagging*) | `n_estimators` 300, `min_samples_leaf` 5, `max_features` 0.5 | Imputación por mediana con indicadores (sin escalar) | Capta no linealidades e interacciones sin especificarlas; robusto a variables binarias |
 | HGB - Gradient boosting por histogramas | Ensamble de árboles (*boosting*) | `learning_rate` 0.05, `max_iter` 300, `max_leaf_nodes` 31, `min_samples_leaf` 50, `l2_regularization` 1 | Ninguno: maneja faltantes de forma nativa | Mismas ventajas que RF, con árboles secuenciales que corrigen los errores previos; rápido con 20 mil juegos |
 
-Fuente: `config.PARAMS_BASE`, `config.ALPHAS_RIDGE`, `config.ALPHAS_LASSO` y `config.L1_RATIOS` en [config.py](../src/steam_exito/config.py); constructores en `baselines.py`, `modelos_lineales.py` y `modelos_arboles.py`. Los hiperparámetros de RF y HGB son los valores base de S2-03; el ajuste de HGB se describe en §8.4.
+Los constructores están en `baselines.py`, `modelos_lineales.py` y `modelos_arboles.py`. Los hiperparámetros de RF y HGB son los valores base de S2-03; el ajuste de HGB se describe en §8.4.
 
 **Modelos lineales.** Ridge, Lasso y ElasticNet minimizan el error cuadrático más una penalización sobre los coeficientes estandarizados: la suma de cuadrados (L2) en Ridge, la suma de valores absolutos (L1) en Lasso y una combinación de ambas en ElasticNet. El parámetro $\alpha$ controla la fuerza de la penalización: valores grandes dan modelos más simples (más sesgo y menos varianza) y valores pequeños se acercan a OLS. Se incluyen porque el conjunto tiene muchas variables binarias correlacionadas entre sí y porque Lasso produce una lista explícita de variables relevantes, útil para la interpretación (§11).
 
@@ -62,29 +62,20 @@ Con el modelo y sus parámetros decididos, se congelan en `config.PARAMS_CANDIDA
 
 Los lineamientos del proyecto piden el modelo más sencillo que resuelva el problema («entre más minimalista, mejor», §6). Con ese criterio se descartaron:
 
-- **K vecinos más cercanos (KNN):** depende de que la distancia entre juegos distinga a los parecidos de los diferentes, y eso se pierde al crecer la dimensión: bajo condiciones muy generales, la distancia al vecino más cercano se aproxima a la distancia al más lejano, y el efecto ya aparece con 10 a 15 dimensiones ([Beyer et al., 1999](https://doi.org/10.1007/3-540-49257-7_15)). Aquí hay 95 variables, en su mayoría binarias y de escalas distintas. Además, KNN no ofrece una interpretación por variable.
-- **Máquinas de soporte vectorial (SVM):** con kernel no lineal, el tiempo de ajuste crece más que cuadráticamente con el número de observaciones, lo que según la documentación de scikit-learn dificulta usarlas con más de un par de decenas de miles de muestras ([scikit-learn, 2026a](https://scikit-learn.org/stable/modules/generated/sklearn.svm.SVR.html)); el entrenamiento tiene 20,098 juegos y cada configuración se ajusta cinco veces en la validación cruzada. También exigen elegir kernel y dos hiperparámetros más.
-- **Redes neuronales:** en un banco de 45 conjuntos de datos tabulares, los modelos de árboles siguieron siendo los mejores en datos de tamaño medio (≈ 10 mil observaciones), aun sin contar su menor costo de cómputo ([Grinsztajn et al., 2022](https://proceedings.neurips.cc/paper_files/paper/2022/hash/0378c7692da36807bdec87ab043cdadc-Abstract-Datasets_and_Benchmarks.html)); otra comparación encontró que XGBoost supera a modelos profundos propuestos para datos tabulares y necesita mucho menos ajuste de hiperparámetros ([Shwartz-Ziv y Armon, 2022](https://doi.org/10.1016/j.inffus.2021.11.011)). Con 20 mil juegos y variables tabulares, una red añadiría complejidad sin una ganancia esperada.
-- **XGBoost y LightGBM:** son bibliotecas de gradient boosting de la misma familia que HGB. El `HistGradientBoostingRegressor` de scikit-learn está inspirado en LightGBM ([scikit-learn, 2026b](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingRegressor.html); [Ke et al., 2017](https://proceedings.neurips.cc/paper_files/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html)), maneja los faltantes de forma nativa y comparte la interfaz del resto del proyecto, así que no se agregan dependencias.
+- **K vecinos más cercanos (KNN):** depende de que la distancia entre juegos distinga a los parecidos de los diferentes, y eso se pierde al crecer la dimensión: bajo condiciones muy generales, la distancia al vecino más cercano se aproxima a la distancia al más lejano, y el efecto ya aparece con 10 a 15 dimensiones [@beyer1999]. Aquí hay 95 variables, en su mayoría binarias y de escalas distintas. Además, KNN no ofrece una interpretación por variable.
+- **Máquinas de soporte vectorial (SVM):** con kernel no lineal, el tiempo de ajuste crece más que cuadráticamente con el número de observaciones, lo que según la documentación de scikit-learn dificulta usarlas con más de un par de decenas de miles de muestras [@sklearnSVR]; el entrenamiento tiene 20,098 juegos y cada configuración se ajusta cinco veces en la validación cruzada. También exigen elegir kernel y dos hiperparámetros más.
+- **Redes neuronales:** en un banco de 45 conjuntos de datos tabulares, los modelos de árboles siguieron siendo los mejores en datos de tamaño medio (≈ 10 mil observaciones), aun sin contar su menor costo de cómputo [@grinsztajn2022]; otra comparación encontró que XGBoost supera a modelos profundos propuestos para datos tabulares y necesita mucho menos ajuste de hiperparámetros [@shwartzziv2022]. Con 20 mil juegos y variables tabulares, una red añadiría complejidad sin una ganancia esperada.
+- **XGBoost y LightGBM:** son bibliotecas de gradient boosting de la misma familia que HGB. El `HistGradientBoostingRegressor` de scikit-learn está inspirado en LightGBM [@sklearnHGB; @ke2017], maneja los faltantes de forma nativa y comparte la interfaz del resto del proyecto, así que no se agregan dependencias.
 - **Métodos no supervisados (agrupamiento, reducción de dimensión):** el problema tiene un objetivo observado, así que no se necesitan; la estructura de variables ya está agrupada por prefijos.
 - **Procesamiento de lenguaje natural:** se descartó desde el inicio (D-007); las descripciones y reseñas no se usan como variables.
-
-### Referencias de §8
-
-- Beyer, K., Goldstein, J., Ramakrishnan, R. y Shaft, U. (1999). When is "nearest neighbor" meaningful? En C. Beeri y P. Buneman (Eds.), *Database Theory — ICDT'99* (Lecture Notes in Computer Science, vol. 1540, pp. 217–235). Springer. https://doi.org/10.1007/3-540-49257-7_15
-- Grinsztajn, L., Oyallon, E. y Varoquaux, G. (2022). Why do tree-based models still outperform deep learning on typical tabular data? En *Advances in Neural Information Processing Systems 35* (NeurIPS 2022, Datasets and Benchmarks Track, pp. 507–520). https://doi.org/10.52202/068431-0037
-- Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q. y Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. En *Advances in Neural Information Processing Systems 30* (NIPS 2017). https://proceedings.neurips.cc/paper_files/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html
-- scikit-learn. (2026a). *sklearn.svm.SVR* (versión 1.9.1). Consultado el 7 de diciembre de 2026. https://scikit-learn.org/stable/modules/generated/sklearn.svm.SVR.html
-- scikit-learn. (2026b). *sklearn.ensemble.HistGradientBoostingRegressor* (versión 1.9.1). Consultado el 7 de diciembre de 2026. https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingRegressor.html
-- Shwartz-Ziv, R. y Armon, A. (2022). Tabular data: Deep learning is not all you need. *Information Fusion*, *81*, 84–90. https://doi.org/10.1016/j.inffus.2021.11.011
 
 # 10. Resultados
 
 ## 10.1 Comparación de modelos en validación
 
-La Tabla 10.1 resume el desempeño de todos los modelos en los 4,311 juegos de validación (lanzados entre el 2021-11-01 y el 2023-08-02), entrenados con los 20,098 juegos anteriores.
+La Tabla 10.1 resume el desempeño de todos los modelos en los 4,311 juegos de validación (lanzados entre el 2021-11-02 y el 2023-08-02), entrenados con los 20,098 juegos anteriores.
 
-**Tabla 10.1.** Desempeño de los modelos de regresión en validación. Brecha = RMSE de validación − RMSE de entrenamiento. $\Delta$RMSE es la diferencia contra HGB y EE su error estándar (bootstrap pareado por juego; entre paréntesis, por desarrollador).
+**Tabla 10.1.** Desempeño de los modelos de regresión en validación (fuente: `06_comparacion_validacion.csv` y `07_seleccion.csv`). Brecha = RMSE de validación − RMSE de entrenamiento. $\Delta$RMSE es la diferencia contra HGB y EE su error estándar (bootstrap pareado por juego; entre paréntesis, por desarrollador).
 
 | Modelo | RMSE | MAE | Sesgo | Brecha | Supera B1 y B2 | $\Delta$RMSE vs. HGB (EE) |
 |---|---:|---:|---:|---:|:---:|---:|
@@ -97,7 +88,7 @@ La Tabla 10.1 resume el desempeño de todos los modelos en los 4,311 juegos de v
 | B2 - Cohorte previa | 0.136461 | 0.108944 | +0.003659 | — | — | — |
 | B1 - Media de train | 0.145354 | 0.122433 | +0.050301 | −0.015023 | — | — |
 
-Fuente: [06_comparacion_validacion.csv](../reports/metrics/06_comparacion_validacion.csv) (RMSE, MAE, sesgo, brecha y `supera_baselines`) y [07_seleccion.csv](../reports/metrics/07_seleccion.csv) (diferencias y errores estándar). El sesgo es la media de $y - \hat{y}$: positivo significa que el modelo subestima.
+RMSE, MAE, sesgo, brecha y `supera_baselines` salen de `06_comparacion_validacion.csv`; las diferencias y sus errores estándar, de `07_seleccion.csv`. El sesgo es la media de $y - \hat{y}$: positivo significa que el modelo subestima. La clasificación de `y_bueno` (regresión logística, RF y HGB) se compara en §10.4.
 
 Cuatro lecturas:
 
@@ -114,7 +105,7 @@ Con la regla de §8.4, **HGB es el modelo seleccionado**: ningún modelo más si
 
 La búsqueda aleatoria de §8.4 probó 40 combinaciones de hiperparámetros de HGB. La superficie de error resultó plana: el RMSE medio de la validación cruzada va de 0.1404 a 0.1550, y las cinco mejores combinaciones quedan en un intervalo de 0.0005, muy por debajo de la variación entre folds (≈ 0.008). La mejor combinación (`learning_rate` 0.026, `max_iter` 200, `max_leaf_nodes` 63, `min_samples_leaf` 100, `l2_regularization` 1) aprende más despacio que la configuración base y con hojas más grandes.
 
-**Tabla 10.2.** Confirmación del ajuste de HGB en validación.
+**Tabla 10.2.** Confirmación del ajuste de HGB en validación (fuente: `07_candidato.csv`).
 
 | | RMSE de validación |
 |---|---:|
@@ -124,19 +115,17 @@ La búsqueda aleatoria de §8.4 probó 40 combinaciones de hiperparámetros de H
 | Error estándar de la mejora (por juego; por desarrollador) | 0.00027; 0.00045 |
 | ¿Se acepta el ajuste? | **No**: la mejora es menor que 1 error estándar |
 
-Fuente: [07_candidato.csv](../reports/metrics/07_candidato.csv); bitácora completa de las 40 combinaciones en [07_bitacora_busqueda.csv](../reports/metrics/07_bitacora_busqueda.csv) (anexos, §15).
+La bitácora completa de las 40 combinaciones está en `07_bitacora_busqueda.csv` (anexos, §15).
 
 La mejora de la búsqueda (0.2 milésimas de RMSE) no se distingue del ruido de muestreo de validación, así que **se conservan los parámetros base**. Es el mismo resultado que en el clasificador (§10.4): HGB con su configuración base ya está cerca del óptimo para estos datos.
 
-**Figura 10.1.** Curva de validación de HGB según el número de árboles (`max_iter`), con los demás hiperparámetros en sus valores congelados. Puntos: RMSE medio de los cinco folds de la validación cruzada temporal; barras: ±1 desviación estándar entre folds; línea punteada: valor congelado (300).
+![Figura 10.1. Curva de validación de HGB según el número de árboles (fuente: `07_curva_validacion.csv`)](../reports/figures/07_curva_validacion.png)
 
-![Curva de validación de HGB](../reports/figures/07_curva_validacion.png)
-
-Fuente: [07_curva_validacion.csv](../reports/metrics/07_curva_validacion.csv).
+En la Figura 10.1, los demás hiperparámetros están en sus valores congelados. Los puntos son el RMSE medio de los cinco folds de la validación cruzada temporal, las barras marcan ±1 desviación estándar entre folds y la línea punteada, el valor congelado (300).
 
 La curva ilustra el compromiso entre sesgo y varianza. Con 50 árboles, el error de entrenamiento (0.139) casi iguala al de validación cruzada (0.142): el modelo es demasiado simple (sesgo). Con más árboles, el error de entrenamiento baja sin parar (0.069 con 1,600), pero el de validación cruzada deja de mejorar hacia los 100 árboles (0.1407) y luego sube (0.147 con 1,600): el modelo empieza a memorizar el entrenamiento (varianza). El valor congelado, 300 árboles, queda a 0.001 del mínimo, dentro de la variación entre folds (≈ 0.009); como los folds entrenan con menos datos que el modelo final, el número óptimo de árboles del modelo completo tiende a ser mayor que el de la curva.
 
-El modelo candidato queda congelado como **HGB con sus parámetros base** (`config.PARAMS_CANDIDATO = {"modelo": "hgb", "params": {}}`, etiqueta `candidato-v1`). Con él se hacen la ablación de variables (§10.3), la evaluación final en prueba (§10.4) y la interpretación (§11).
+El modelo candidato queda congelado como **HGB con sus parámetros base** (`config.PARAMS_CANDIDATO = {"modelo": "hgb", "params": {}}`, etiqueta `candidato-v1`). Con él se hacen la ablación de variables (§10.3); con los grupos que deja la ablación, la evaluación final en prueba (§10.4) y la interpretación (§11).
 
 # Anexo técnico: modelos lineales y ajuste de hiperparámetros
 
@@ -249,7 +238,7 @@ $$
 \text{Brecha} = RMSE_{valid} - RMSE_{train}
 $$
 
-Una brecha positiva y grande indica sobreajuste. Debe interpretarse con cuidado: en los modelos base, el RMSE de validación es menor que el de entrenamiento (Tabla 7.2 de [07-exploracion-modelos.md](07-exploracion-modelos.md)) porque ambos conjuntos corresponden a periodos distintos, con distinta distribución del objetivo. Por eso la brecha de los modelos regularizados se compara contra la de B3 (OLS) y no contra cero.
+Una brecha positiva y grande indica sobreajuste. Debe interpretarse con cuidado: en los modelos base, el RMSE de validación es menor que el de entrenamiento (tabla de desempeño de los modelos base, §9) porque ambos conjuntos corresponden a periodos distintos, con distinta distribución del objetivo. Por eso la brecha de los modelos regularizados se compara contra la de B3 (OLS) y no contra cero.
 
 ### Comparación con los modelos base
 
