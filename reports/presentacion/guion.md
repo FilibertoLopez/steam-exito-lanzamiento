@@ -94,12 +94,20 @@ Aclarar que son asociaciones, no causas. Si preguntan por el precio: como grupo 
 
 ### 12. Siguientes pasos · Filiberto · 0:30
 
-Es una primera versión útil para filtrar proyectos (D-031). Mejora con wishlists y seguidores, con la validación en lanzamientos de 2025 y con un piloto en proyectos en desarrollo. Abrir la ronda de preguntas.
+Es una primera versión útil para filtrar proyectos (D-031). Los plazos son horizontes propuestos por fase, contados desde el inicio de la siguiente versión, no fechas comprometidas:
+
+| Paso | Quién | Horizonte |
+| --- | --- | --- |
+| Agregar listas de deseados y seguidores | Equipo | 0–3 meses |
+| Validar con lanzamientos de 2025, cuando acumulen reseñas | Equipo | 3–6 meses |
+| Probar el modelo en proyectos en desarrollo | Con estudios | 6–12 meses |
+
+Abrir la ronda de preguntas.
 
 ## Pendientes de la plantilla
 
 - [x] Cifras de prueba en la diapositiva 2 (S2-07, 2026-12-12).
 - [x] Recomendaciones de la diapositiva 11 con la interpretación de S2-08 (2026-12-12).
-- [ ] Fechas de los siguientes pasos de la diapositiva 12.
+- [x] Horizontes de los siguientes pasos en la diapositiva 12 (2026-12-12).
 - [ ] Ensamblar los bloques 3 a 6 el domingo 13 y revisar que las cifras coincidan con el reporte.
 - [ ] Ensayo cronometrado: total ≤ 15 min (S3-17).
