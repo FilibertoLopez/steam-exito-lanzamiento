@@ -432,16 +432,7 @@ La superficie es plana: las 40 combinaciones van de 0.1404 a 0.1550 y las mejore
 
 La mejor combinación se reajusta con todo train y se compara en validación contra HGB con `config.PARAMS_BASE["hgb"]` (`learning_rate` = 0.05, `max_iter` = 300, `max_leaf_nodes` = 31, `min_samples_leaf` = 50, `l2_regularization` = 1). Para no sobreajustar a la validación cruzada, el ajuste solo se acepta si mejora el RMSE de validación por más de 1 error estándar de la diferencia (`ajuste.compararAjuste`).
 
-**Tabla 7b.9.** Confirmación del ajuste de HGB en validación (fuente: `07_candidato.csv`).
-
-| | RMSE valid |
-|---|---:|
-| HGB base (`PARAMS_BASE`) | 0.124297 |
-| HGB con la mejor combinación de la búsqueda | 0.124077 |
-| Mejora | 0.00022 |
-| Error estándar de la mejora (por juego, el de la regla) | 0.00027 |
-| Error estándar de la mejora (por desarrollador) | 0.00045 |
-| ¿Se acepta el ajuste? | **No** (0.00022 < 1 EE con ambos) |
+El resultado está en la Tabla 10.2 (§10.2): la mejora es de 0.00022, menor que 1 error estándar con el bootstrap por juego (0.00027) y con el bootstrap por desarrollador (0.00045).
 
 La búsqueda no mejora al modelo base de forma distinguible del ruido de muestreo de validación, así que **se congelan los parámetros base**. Es el mismo resultado que obtuvo S2-09 con el clasificador (el ajuste no mejoró el AUC de HGB; ver `docs/07d-clasificacion.md`, #80). El candidato supera con holgura a B1 (0.145) y B2 (0.136) en validación, que es el criterio de aceptación de S2-04.
 
